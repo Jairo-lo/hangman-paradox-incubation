@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Guía del equipo · Hangman Paradox</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #111318;
+        --panel: #1a2028;
+        --ink: #ebe9e0;
+        --muted: #b8c3c7;
+        --edge: #3e4b54;
+        --accent: #dfc397;
+        --light: #a8d3c0;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          1rem/1.55 system-ui,
+          sans-serif;
+      }
+      a {
+        color: var(--light);
+        text-underline-offset: 0.22em;
+      }
+      header {
+        border-bottom: 1px solid var(--edge);
+        background: linear-gradient(115deg, #252c33, #181d28 65%, #2e2338);
+      }
+      header > div,
+      main,
+      footer {
+        width: min(100% - 2.5rem, 1060px);
+        margin: auto;
+      }
+      header > div {
+        padding: 3rem 0 2rem;
+      }
+      h1,
+      h2 {
+        line-height: 1.12;
+        margin: 0.4rem 0 0.7rem;
+      }
+      h1 {
+        font-size: clamp(2.5rem, 8vw, 5.4rem);
+        letter-spacing: -0.06em;
+      }
+      h2 {
+        font-size: clamp(1.55rem, 4vw, 2.4rem);
+        letter-spacing: -0.03em;
+      }
+      p {
+        color: var(--muted);
+        margin: 0.55rem 0 1rem;
+      }
+      .brand {
+        color: var(--accent);
+        font-size: 0.76rem;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        font-weight: 750;
+      }
+      nav {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+        margin-top: 1.3rem;
+      }
+      nav a {
+        font-size: 0.91rem;
+      }
+      main {
+        padding: 1.6rem 0 2rem;
+        display: grid;
+        gap: 1.15rem;
+      }
+      section {
+        padding: clamp(1rem, 4vw, 2rem);
+        background: var(--panel);
+        border: 1px solid var(--edge);
+        border-radius: 0.3rem;
+      }
+      pre {
+        padding: 1rem;
+        overflow: auto;
+        background: #10161c;
+        border-left: 3px solid var(--accent);
+      }
+      code {
+        color: #eee0c6;
+      }
+      ol {
+        padding-left: 1.5rem;
+      }
+      .flow {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 0.5rem;
+        list-style: none;
+        padding: 0;
+      }
+      .flow li {
+        display: grid;
+        align-items: center;
+        min-height: 4.25rem;
+        text-align: center;
+        border: 1px solid var(--edge);
+        border-bottom: 2px solid var(--light);
+        padding: 0.45rem;
+        background: #151c24;
+      }
+      .table-wrap {
+        overflow: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      td,
+      th {
+        text-align: left;
+        padding: 0.55rem 0.35rem;
+        border-bottom: 1px solid var(--edge);
+      }
+      th {
+        color: var(--accent);
+      }
+      .checklist {
+        display: grid;
+        gap: 0.45rem;
+      }
+      .checklist label {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.75rem;
+        padding: 0.67rem;
+        border: 1px solid var(--edge);
+        cursor: pointer;
+      }
+      input[type='checkbox'] {
+        margin: 0.15rem 0 0;
+        width: 1.12rem;
+        height: 1.12rem;
+        accent-color: var(--light);
+        flex: none;
+      }
+      progress {
+        max-width: 100%;
+        width: 18rem;
+        accent-color: var(--light);
+      }
+      footer {
+        padding: 0 0 2rem;
+        color: var(--muted);
+      }
+      @media (max-width: 700px) {
+        .flow {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <p class="brand">Hangman Paradox</p>
+        <h1>Guía del equipo</h1>
+        <p>Arranque local, flujo de cambios y entregables de Incubación.</p>
+        <nav aria-label="Secciones">
+          <a href="#arranque">Arranque</a><a href="#flujo">Flujo Git</a
+          ><a href="#roles">Equipo y formatos</a><a href="#revision">Revisión</a>
+        </nav>
+      </div>
+    </header>
+    <main>
+      <section id="arranque">
+        <h2>Arranque local</h2>
+        <ol>
+          <li>
+            Clona el repositorio del equipo después de aceptar la invitación.
+            <pre><code>git clone https://github.com/Jairo-lo/hangman-paradox-incubation.git hangman-paradox
+cd hangman-paradox
+git switch develop</code></pre>
+          </li>
+          <li>
+            Inicia el juego, la API y la base de datos.
+            <pre><code>docker compose up --build phaser-dev telemetry-backend</code></pre>
+          </li>
+          <li>
+            Abre <a href="http://localhost:5173">el cliente de juego</a>. Comprueba
+            <a href="http://localhost:3000/api/health">la salud de la API</a>.
+          </li>
+          <li>
+            Ejecuta la misma validación del CI.
+            <pre><code>docker compose run --build --rm ci-test-runner
+npm ci
+npm run test:coverage</code></pre>
+            <p>
+              Los comandos de Node generan un reporte visual en <code>coverage/index.html</code>.
+            </p>
+          </li>
+        </ol>
+      </section>
+      <section id="flujo">
+        <h2>Flujo Git</h2>
+        <ol class="flow">
+          <li><code>develop</code></li>
+          <li><code>feat/janine-ft02.1-lane-physics</code></li>
+          <li>PR a <code>develop</code> con checklist</li>
+          <li>2 aprobaciones y CI con cobertura ≥ 90 %</li>
+          <li>Promoción de <code>develop</code> a <code>main</code></li>
+        </ol>
+        <p>
+          Abre una rama asignada desde <code>develop</code>. El PR enlaza EP, FT, REQ, CA, TSK y
+          TST. Adjunta la evidencia Dado/Cuando/Entonces del CA y pruebas de casos borde. Ambas
+          ramas requieren dos aprobaciones, revisión de Code Owners, conversaciones resueltas y CI
+          verde. <code>main</code> recibe promociones desde <code>develop</code>.
+        </p>
+        <a href="../github.md">Configuración de las protecciones</a>
+      </section>
+      <section id="roles">
+        <h2>Equipo y formatos</h2>
+        <p>
+          La línea base ya contiene los tres niveles, Survivor, las mecánicas, la IA, la
+          presentación, la API y Docker. Los recursos visuales y sonoros actuales son provisionales.
+          Cada programador asume la auditoría y el refinamiento de su módulo. El equipo creativo
+          entrega y valida los recursos y textos finales.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Integrante</th>
+                <th scope="col">Cuenta o área</th>
+                <th scope="col">Ramas asignadas</th>
+                <th scope="col">Dominio</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Jairo</td>
+                <td>@Jairo-lo</td>
+                <td>
+                  <code>feat/jairo-ft01.1-integracion-gobernanza</code><br /><code
+                    >feat/jairo-ft01.2-campana-survivor</code
+                  >
+                </td>
+                <td>Arquitectura, eventos, infraestructura, campaña y Survivor</td>
+              </tr>
+              <tr>
+                <td>Janine</td>
+                <td>janine.sanchez@epn.edu.ec · login por verificar</td>
+                <td>
+                  <code>feat/janine-ft02.1-lane-physics</code><br /><code
+                    >feat/janine-ft02.2-combate-shooter</code
+                  >
+                </td>
+                <td>Físicas, colisiones, combate, inventario y shooter</td>
+              </tr>
+              <tr>
+                <td>María</td>
+                <td>@Maria-Alq</td>
+                <td>
+                  <code>feat/maria-ft03.1-inestabilidad</code><br /><code
+                    >feat/maria-ft03.2-hud-accesibilidad-localizacion</code
+                  >
+                </td>
+                <td>Inestabilidad, HUD, accesibilidad y localización</td>
+              </tr>
+              <tr>
+                <td>Britt</td>
+                <td>@Britney1306</td>
+                <td>
+                  <code>feat/britt-ft04.1-multitudes</code><br /><code
+                    >feat/britt-ft04.2-persecucion-escondites</code
+                  >
+                </td>
+                <td>Multitudes, persecución, escondites y escaleras</td>
+              </tr>
+              <tr>
+                <td>Leonardo</td>
+                <td>@scorguss</td>
+                <td>
+                  <code>feat/leonardo-ft05.1-realidad-activos</code><br /><code
+                    >feat/leonardo-ft05.2-audio-narrativa</code
+                  >
+                </td>
+                <td>Tiled, PostFX, WebAudio, activos y narrativa</td>
+              </tr>
+              <tr>
+                <td>Mely</td>
+                <td>Arte y animación</td>
+                <td>—</td>
+                <td>Atlas, sprites, escenarios e iconos</td>
+              </tr>
+              <tr>
+                <td>Angel y Amaru</td>
+                <td>Música y audio</td>
+                <td>—</td>
+                <td>BGM, SFX y voz final del cuy</td>
+              </tr>
+              <tr>
+                <td>Daniel, Paula, David y Marco</td>
+                <td>Guion y diseño</td>
+                <td>—</td>
+                <td>Textos ES/EN y diseño de escenas y mapas</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          El titular de cada ruta aprueba los cambios en su dominio. Jairo mantiene el bus de
+          eventos tipados. Britt verifica las escaleras con el mapa completo y María revisa textos
+          largos en ES/EN. Los activos definitivos requieren calibración de pivotes, hitboxes, clips
+          y BPM.
+        </p>
+        <p>
+          <a href="../../specs/README.md#matriz-maestra">Matriz maestra de trazabilidad</a> ·
+          <a href="../../specs/README.md#propiedad-exclusiva">Propiedad exclusiva</a> ·
+          <a href="../../specs/README.md#protocolo-de-adaptación-de-activos-definitivos"
+            >Protocolo de activos</a
+          >
+        </p>
+      </section>
+      <section id="revision">
+        <h2>Checklist previa al PR</h2>
+        <form class="checklist">
+          <label
+            ><input type="checkbox" /> Trazabilidad completa declarada. Los seis IDs enlazan a la
+            matriz y aparecen en las pruebas asociadas.</label
+          >
+          <label
+            ><input type="checkbox" /> CA verificados manualmente y mediante pruebas automatizadas.
+            Adjunté resultados, pasos y evidencia reproducible.</label
+          >
+          <label
+            ><input type="checkbox" /> Cobertura de <code>npm run test:coverage</code> ≥ 90 % por
+            módulo ejecutable de <code>src/domain/</code> en líneas, ramas, funciones y
+            sentencias.</label
+          >
+          <label
+            ><input type="checkbox" /> <code>npm run lint</code> y
+            <code>npm run build</code> limpios, sin errores ni advertencias.</label
+          >
+          <label
+            ><input type="checkbox" /> Propiedad exclusiva respetada. Adjunté la aprobación del
+            titular si toqué sus rutas. <code>src/domain/</code> se mantiene libre de importaciones
+            de <code>phaser</code>.</label
+          >
+          <label
+            ><input type="checkbox" /> Protocolo de adaptación aplicado cuando corresponde.
+            Verifiqué hitboxes, offsets, <code>origin</code>, tiempos de animación, BPM, crossfades
+            y formatos de entrega.</label
+          >
+          <label
+            ><input type="checkbox" /> <code>es.json</code> y <code>en.json</code> mantienen
+            paridad. Revisé desbordamientos en la interfaz y las opciones de accesibilidad
+            afectadas.</label
+          >
+          <label
+            ><input type="checkbox" /> Código limpio. Revisé <code>console.log()</code> residuales,
+            código comentado y fechas calendario.</label
+          >
+          <label
+            ><input type="checkbox" /> Escaleras del Nivel 2 verificadas en el mapa completo cuando
+            el cambio afecta rutas, hitboxes o marcadores.</label
+          >
+        </form>
+        <p>
+          <progress id="progress" max="9" value="0" aria-label="Puntos completados"></progress>
+          <output id="total" aria-live="polite">0 / 9</output>
+        </p>
+      </section>
+    </main>
+    <footer><a href="../../README.md">Volver al índice del proyecto</a></footer>
+    <script>
+      const boxes = [...document.querySelectorAll('input[type=checkbox]')];
+      const progress = document.querySelector('#progress');
+      const total = document.querySelector('#total');
+      function render() {
+        const checked = boxes.filter((box) => box.checked).length;
+        progress.value = checked;
+        total.value = checked + ' / ' + boxes.length;
+      }
+      boxes.forEach((box) => box.addEventListener('change', render));
+      render();
+    </script>
+  </body>
+</html>

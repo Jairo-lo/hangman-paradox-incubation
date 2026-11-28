@@ -1,0 +1,45 @@
+import { describe, expect, it } from 'vitest';
+import Ajv from 'ajv';
+import es from '../../public/assets/locales/es.json';
+import en from '../../public/assets/locales/en.json';
+import balance from '../../src/domain/config/balance.json';
+import localesSchema from '../../specs/schemas/locales.schema.json';
+import balanceSchema from '../../specs/schemas/balance.schema.json';
+import street from '../../public/assets/tilemaps/street.json';
+import building from '../../public/assets/tilemaps/building.json';
+import apartment from '../../public/assets/tilemaps/apartment.json';
+import survivor from '../../public/assets/tilemaps/survivor.json';
+import characters from '../../public/assets/sprites/characters.json';
+
+describe('creative inputs', () => {
+  // Trazabilidad de la suite. REQ-03.2.2 · CA-03.2.2.1 · TSK-03.2.2.1 · TST-03.2.2.1
+  // Trazabilidad de la suite. REQ-05.1.1 · CA-05.1.1.1 · TSK-05.1.1.1 · TST-05.1.1.1
+  const validator = new Ajv();
+  // Trazabilidad del caso. REQ-03.2.2 · CA-03.2.2.1 · TSK-03.2.2.1 · TST-03.2.2.1
+  it('enforces the bilingual dictionary and balance schemas', () => {
+    const localized = validator.compile(localesSchema);
+    expect(localized(es), JSON.stringify(localized.errors)).toBe(true);
+    expect(localized(en), JSON.stringify(localized.errors)).toBe(true);
+    const validateBalance = validator.compile(balanceSchema);
+    expect(validateBalance(balance), JSON.stringify(validateBalance.errors)).toBe(true);
+    expect(balance.movement.walk).toBeLessThan(balance.movement.run);
+    expect(balance.instability.recovery).toBeLessThan(balance.instability.threshold);
+  });
+
+  // Trazabilidad del caso. REQ-05.1.1 · CA-05.1.1.1 · TSK-05.1.1.1 · TST-05.1.1.1
+  it('keeps atlas frames within texture bounds and Tiled map lanes valid', () => {
+    for (const atlas of Object.values(characters.frames)) {
+      expect(atlas.frame.x + atlas.frame.w).toBeLessThanOrEqual(characters.meta.size.w);
+      expect(atlas.frame.y + atlas.frame.h).toBeLessThanOrEqual(characters.meta.size.h);
+    }
+    for (const map of [street, building, apartment, survivor]) {
+      expect(map.layers[0].name).toBe('Gameplay');
+      const objects = map.layers[0].objects;
+      expect(new Set(objects.map((object) => object.id)).size).toBe(objects.length);
+      for (const object of objects) {
+        expect([0, 1, 2]).toContain(object.properties.find((item) => item.name === 'lane')?.value);
+      }
+    }
+    expect(building.layers[0].objects.filter((object) => object.type === 'door')).toHaveLength(27);
+  });
+});

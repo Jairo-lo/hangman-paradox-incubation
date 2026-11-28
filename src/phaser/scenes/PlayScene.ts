@@ -1,0 +1,325 @@
+import Phaser from 'phaser';
+import type { GameFrame, GameEvents } from '../../domain/state/GameState';
+import type { Direction } from '../../domain/state/LaneMovementLogic';
+import { HEIGHT, WIDTH } from '../config/LaneConstants';
+import { PlayerSprite } from '../entities/PlayerSprite';
+import { PedestrianEntity } from '../entities/PedestrianEntity';
+import { PursuerEntity } from '../entities/PursuerEntity';
+import { InteractableItems } from '../entities/InteractableItem';
+import type { GameApp } from '../GameApp';
+import { DialogueBubbleRenderer } from '../systems/DialogueBubbleRenderer';
+import { PostFXPipeline } from '../systems/PostFXPipeline';
+
+type Area = 'street' | 'building' | 'apartment';
+
+class PlayScene extends Phaser.Scene {
+  private app!: GameApp;
+  private frame!: GameFrame;
+  private normal: Phaser.GameObjects.TileSprite[] = [];
+  private fracture: Phaser.GameObjects.TileSprite[] = [];
+  private player!: PlayerSprite;
+  private pursuer!: PursuerEntity;
+  private interactions!: InteractableItems;
+  private bubbles!: DialogueBubbleRenderer;
+  private fx!: PostFXPipeline;
+  private effects!: Phaser.GameObjects.Graphics;
+  private reticle!: Phaser.GameObjects.Image;
+  private cuy!: Phaser.GameObjects.Image;
+  private actors = new Map<number, PedestrianEntity>();
+  private targets = new Map<number, Phaser.GameObjects.Image>();
+  private keys!: Record<'a' | 'd' | 'left' | 'right' | 'shift', Phaser.Input.Keyboard.Key>;
+  private scroll = 0;
+  private visualTime = 0;
+  private accumulator = 0;
+  private playedReveal = false;
+  private lastVisualStage?: GameFrame['stage'];
+  private outro: [number, number][] = [];
+
+  constructor(
+    key: string,
+    private readonly area: Area,
+  ) {
+    super(key);
+  }
+
+  create(): void {
+    this.app = this.registry.get('app') as GameApp;
+    if (!this.app.state) return;
+    this.frame = this.app.state.snapshot();
+    this.scroll = 0;
+    this.visualTime = 0;
+    this.accumulator = 0;
+    this.playedReveal = false;
+    this.lastVisualStage = undefined;
+    this.actors.clear();
+    this.targets.clear();
+    this.outro = [];
+    this.normal = this.landscape('n');
+    this.fracture = this.landscape('f');
+    for (const layer of this.fracture) layer.setAlpha(0);
+    this.effects = this.add.graphics().setDepth(34);
+    this.player = new PlayerSprite(this);
+    this.pursuer = new PursuerEntity(this);
+    this.interactions = new InteractableItems(this);
+    this.bubbles = new DialogueBubbleRenderer(this);
+    this.fx = new PostFXPipeline(this);
+    this.reticle = this.add.image(0, 0, 'reticle').setDepth(130).setVisible(false);
+    this.cuy = this.add.image(1435, 721, 'cuy').setDepth(32).setScale(0.84).setVisible(false);
+    const keyboard = this.input.keyboard;
+    if (!keyboard) throw new Error('Keyboard unavailable');
+    this.keys = keyboard.addKeys({
+      a: 'A',
+      d: 'D',
+      left: 'LEFT',
+      right: 'RIGHT',
+      shift: 'SHIFT',
+    }) as typeof this.keys;
+    keyboard.on('keydown', this.action);
+    this.input.on('pointerdown', this.fire, this);
+    this.input.mouse?.disableContextMenu();
+    this.app.audio.playArea(this.area);
+    const offFrame = this.app.events.on('frame', (frame) => {
+      this.frame = frame;
+    });
+    const offSound = this.app.events.on('sound', (sound) => {
+      this.animate(sound);
+    });
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      offFrame();
+      offSound();
+      keyboard.off('keydown', this.action);
+      this.input.off('pointerdown', this.fire, this);
+      this.input.setDefaultCursor('default');
+    });
+    if (this.frame.stage === 'street' && !this.app.settings.flashes)
+      this.cameras.main.fadeIn(1100, 9, 12, 19);
+  }
+
+  private landscape(variant: string): Phaser.GameObjects.TileSprite[] {
+    return [0, 1, 2, 3].map((i) =>
+      this.add
+        .tileSprite(0, 0, WIDTH, HEIGHT, this.area + '-' + variant + '-' + String(i))
+        .setOrigin(0)
+        .setDepth(i - 12),
+    );
+  }
+
+  private readonly fire = (pointer: Phaser.Input.Pointer): void => {
+    if (!pointer.leftButtonDown() || this.app.paused) return;
+    if (this.frame.stage === 'shooter' && this.outro.length < 48)
+      this.outro.push([pointer.x, pointer.y]);
+    this.app.command({
+      type: 'attack',
+      x: pointer.x + (this.frame.stage === 'shooter' ? 0 : this.scroll),
+      y: pointer.y,
+    });
+  };
+
+  private readonly action = (event: KeyboardEvent): void => {
+    if (event.repeat || this.app.paused) return;
+    switch (event.code) {
+      case 'KeyW':
+      case 'ArrowUp':
+        this.app.command({ type: 'lane', direction: -1 });
+        break;
+      case 'KeyS':
+      case 'ArrowDown':
+        this.app.command({ type: 'lane', direction: 1 });
+        break;
+      case 'KeyE':
+        if (this.frame.stage === 'reveal' && this.app.dialogue.active) this.app.dialogue.skipLine();
+        else this.app.command({ type: 'interact' });
+        break;
+      case 'KeyQ':
+        this.app.command({ type: 'calm' });
+        break;
+    }
+  };
+
+  private animate(sound: GameEvents['sound']): void {
+    if (sound.startsWith('strike-'))
+      this.player.animate(sound === 'strike-stone' ? 'throw_stone' : 'attack_melee');
+    if (sound === 'collision') this.player.animate('hurt');
+  }
+
+  update(_time: number, delta: number): void {
+    if (!this.app.state || this.app.paused) return;
+    const dt = Math.min(0.1, delta / 1000);
+    this.visualTime += dt;
+    const k = this.keys;
+    const direction = (Number(k.d.isDown || k.right.isDown) -
+      Number(k.a.isDown || k.left.isDown)) as Direction;
+    this.accumulator += dt;
+    const step = 1 / 60;
+    while (this.accumulator >= step) {
+      this.app.command({ type: 'step', seconds: step, direction, sprint: k.shift.isDown });
+      this.accumulator -= step;
+    }
+    const next = this.app.frame(this.frame, this.sys.settings.key);
+    if (!next) return;
+    if (next !== this.sys.settings.key) {
+      this.scene.start(next);
+      return;
+    }
+    const fractured =
+      this.frame.stage === 'shooter' ||
+      (this.frame.stage !== 'reveal' && this.frame.reality.reality === 'fracture');
+    const blend = this.fx.render(fractured, dt, this.app.settings.shake, this.app.settings.flashes);
+    this.app.audio.tick(dt, this.frame.reality.value / 100, fractured);
+    const fixed = this.frame.stage === 'shooter' || this.frame.stage === 'reveal';
+    const offset = fixed
+      ? 0
+      : Math.max(
+          0,
+          Math.min(
+            this.frame.stage === 'survivor' ? Infinity : this.frame.length - WIDTH,
+            this.frame.player.x - 570,
+          ),
+        );
+    this.scroll = offset;
+    for (let i = 0; i < 4; i++) {
+      const parallax = [0.04, 0.13, 0.58, 1][i];
+      this.normal[i].tilePositionX = offset * parallax;
+      this.fracture[i].setAlpha(blend).tilePositionX = offset * parallax;
+    }
+    if (this.lastVisualStage !== this.frame.stage) {
+      this.input.setDefaultCursor(this.frame.stage === 'shooter' ? 'none' : 'default');
+      this.lastVisualStage = this.frame.stage;
+    }
+    this.effects.clear();
+    if (fixed) this.drawMinigame();
+    else this.drawWorld();
+    const line = this.app.tickDialogue(dt);
+    this.bubbles.update(
+      line,
+      fixed ? (this.frame.stage === 'reveal' ? 1340 : 960) : this.player.sprite.x,
+      fixed ? 465 : this.player.sprite.y - 186,
+    );
+  }
+
+  private drawWorld(): void {
+    const frame = this.frame;
+    this.player.update(frame.player, this.scroll, frame.hidden);
+    this.pursuer.update(
+      frame.pursuer,
+      this.scroll,
+      frame.reality.reality === 'fracture',
+      this.visualTime,
+      frame.player.x,
+    );
+    this.interactions.draw(frame, this.scroll);
+    const active = new Set(frame.actors.map((actor) => actor.id));
+    for (const [id, entity] of this.actors)
+      if (!active.has(id)) {
+        entity.destroy();
+        this.actors.delete(id);
+      }
+    for (const actor of frame.actors) {
+      let entity = this.actors.get(actor.id);
+      if (!entity) {
+        entity = new PedestrianEntity(this);
+        this.actors.set(actor.id, entity);
+      }
+      entity.update(actor, this.scroll, frame.reality.reality === 'fracture', this.visualTime);
+    }
+    if (this.area === 'street' && !this.app.settings.flashes) {
+      const g = this.effects;
+      g.lineStyle(1, 0x9eabbf, 0.18);
+      for (let i = 0; i < 91; i++) {
+        const x = (i * 197.3 + WIDTH - ((this.visualTime * (45 + (i % 5) * 20)) % WIDTH)) % WIDTH;
+        const y = (i * 163.7 + this.visualTime * (330 + (i % 4) * 56)) % HEIGHT;
+        g.lineBetween(x, y, x - 12, y + 33);
+      }
+    }
+  }
+
+  private drawMinigame(): void {
+    this.player.sprite.setVisible(false);
+    const active = new Set(this.frame.shooter.targets.map((target) => target.id));
+    const shooting = this.frame.stage === 'shooter';
+    for (const [id, target] of this.targets)
+      if (!active.has(id) || !shooting) {
+        target.destroy();
+        this.targets.delete(id);
+      }
+    const pointer = this.input.activePointer;
+    this.reticle.setVisible(shooting).setPosition(pointer.x, pointer.y);
+    const g = this.effects;
+    g.fillStyle(0x302634).fillRoundedRect(35, 770, 370, 219, 16);
+    g.fillStyle(0x5e4a53).fillRoundedRect(78, 796, 278, 112, 10);
+    g.fillStyle(0x513e44)
+      .fillRect(870, 805, 336, 39)
+      .fillRect(886, 844, 26, 132)
+      .fillRect(1167, 844, 26, 131);
+    if (shooting) {
+      for (const target of this.frame.shooter.targets) {
+        let sprite = this.targets.get(target.id);
+        if (!sprite) {
+          sprite = this.add.image(target.x, target.y, 'characters', 'red-0').setDepth(70);
+          this.targets.set(target.id, sprite);
+        }
+        sprite
+          .setFrame('red-' + String(Math.floor(this.visualTime * 9) % 4))
+          .setScale(1.8 - target.ttl * 0.25);
+        g.lineStyle(4, 0xea859b, 0.9).strokeCircle(target.x, target.y, 85 + target.ttl * 7);
+        g.fillStyle(0xe38499).fillRect(target.x - 40, target.y + 106, target.ttl * 30, 4);
+      }
+      return;
+    }
+    if (!this.playedReveal) {
+      this.playedReveal = true;
+      if (!this.app.settings.flashes) this.cameras.main.fadeIn(550, 17, 15, 22);
+    }
+    for (const [x, y] of this.outro) {
+      g.fillStyle(0x201924)
+        .fillTriangle(x - 6, y - 4, x + 5, y - 9, x + 11, y + 6)
+        .fillCircle(x, y, 9);
+      g.lineStyle(2, 0xa08a84, 0.66)
+        .lineBetween(x - 7, y - 6, x - 26, y - 21)
+        .lineBetween(x + 4, y + 6, x + 25, y + 9);
+    }
+    for (let i = 0; i < 14; i++) {
+      const x = 810 + i * 47;
+      const y = 893 + (i % 4) * 18;
+      g.fillStyle(0x8a7a7c, 0.67).fillTriangle(x, y, x + 21, y - 25, x + 35, y - 5);
+    }
+    this.cuy
+      .setVisible(true)
+      .setY(721 + (this.app.settings.shake ? 0 : Math.sin(this.visualTime * 5) * 3));
+    g.lineStyle(5, 0x88958e, 0.85).strokeRect(1315, 665, 251, 146);
+    for (let i = 0; i <= 10; i++) g.lineBetween(1316 + i * 25, 665, 1316 + i * 25, 810);
+    g.fillStyle(0xb6ae93).fillRoundedRect(950, 727, 190, 86, 7);
+    g.lineStyle(4, 0x6a625c)
+      .lineBetween(974, 790, 1019, 760)
+      .lineBetween(1019, 760, 1070, 781)
+      .lineBetween(1070, 781, 1119, 752);
+    g.fillStyle(0x954a64).fillCircle(1119, 752, 9).fillCircle(972, 791, 5);
+    g.lineStyle(3, 0x693c55).lineBetween(1113, 752, 1125, 752).lineBetween(1119, 746, 1119, 757);
+  }
+}
+
+export class Level1Scene extends PlayScene {
+  constructor() {
+    super('Level1Scene', 'street');
+  }
+}
+export class Level2Scene extends PlayScene {
+  constructor() {
+    super('Level2Scene', 'building');
+  }
+}
+export class Level3Scene extends PlayScene {
+  constructor() {
+    super('Level3Scene', 'apartment');
+  }
+}
+export class ShooterMinigameScene extends PlayScene {
+  constructor() {
+    super('ShooterMinigameScene', 'apartment');
+  }
+}
+export class SurvivorScene extends PlayScene {
+  constructor() {
+    super('SurvivorScene', 'street');
+  }
+}

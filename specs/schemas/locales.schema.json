@@ -1,0 +1,657 @@
+{
+  "type": "object",
+  "required": [
+    "dialogue",
+    "menu",
+    "settings",
+    "hud",
+    "stage",
+    "objective",
+    "marker",
+    "result",
+    "ranking",
+    "credits"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "dialogue": {
+      "type": "object",
+      "required": [
+        "wake",
+        "news",
+        "lanes",
+        "fracture",
+        "recover",
+        "pursuit",
+        "entry",
+        "doors",
+        "axe",
+        "shadow",
+        "home",
+        "refuge",
+        "drawer",
+        "shooter",
+        "reveal"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "wake": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "news": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "lanes": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "fracture": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "recover": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "pursuit": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "entry": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "doors": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "axe": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "shadow": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "home": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "refuge": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "drawer": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "shooter": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "reveal": {
+          "type": "array",
+          "minItems": 8,
+          "maxItems": 8,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "menu": {
+      "type": "object",
+      "required": [
+        "title",
+        "intro",
+        "story",
+        "storyDetail",
+        "resume",
+        "survivor",
+        "survivorDetail",
+        "credits",
+        "settings",
+        "quit",
+        "rank",
+        "back",
+        "restart",
+        "resumeGame",
+        "menu",
+        "pause",
+        "closed",
+        "return",
+        "controls",
+        "content",
+        "desktop"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "intro": {
+          "type": "string",
+          "minLength": 1
+        },
+        "story": {
+          "type": "string",
+          "minLength": 1
+        },
+        "storyDetail": {
+          "type": "string",
+          "minLength": 1
+        },
+        "resume": {
+          "type": "string",
+          "minLength": 1
+        },
+        "survivor": {
+          "type": "string",
+          "minLength": 1
+        },
+        "survivorDetail": {
+          "type": "string",
+          "minLength": 1
+        },
+        "credits": {
+          "type": "string",
+          "minLength": 1
+        },
+        "settings": {
+          "type": "string",
+          "minLength": 1
+        },
+        "quit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rank": {
+          "type": "string",
+          "minLength": 1
+        },
+        "back": {
+          "type": "string",
+          "minLength": 1
+        },
+        "restart": {
+          "type": "string",
+          "minLength": 1
+        },
+        "resumeGame": {
+          "type": "string",
+          "minLength": 1
+        },
+        "menu": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pause": {
+          "type": "string",
+          "minLength": 1
+        },
+        "closed": {
+          "type": "string",
+          "minLength": 1
+        },
+        "return": {
+          "type": "string",
+          "minLength": 1
+        },
+        "controls": {
+          "type": "string",
+          "minLength": 1
+        },
+        "content": {
+          "type": "string",
+          "minLength": 1
+        },
+        "desktop": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "settings": {
+      "type": "object",
+      "required": ["language", "shake", "flashes", "mute", "volume", "telemetry"],
+      "additionalProperties": false,
+      "properties": {
+        "language": {
+          "type": "string",
+          "minLength": 1
+        },
+        "shake": {
+          "type": "string",
+          "minLength": 1
+        },
+        "flashes": {
+          "type": "string",
+          "minLength": 1
+        },
+        "mute": {
+          "type": "string",
+          "minLength": 1
+        },
+        "volume": {
+          "type": "string",
+          "minLength": 1
+        },
+        "telemetry": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "hud": {
+      "type": "object",
+      "required": [
+        "life",
+        "stamina",
+        "mind",
+        "points",
+        "victims",
+        "time",
+        "weapon",
+        "calmers",
+        "none",
+        "wave",
+        "floor",
+        "normal",
+        "fracture",
+        "hidden",
+        "hits"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "life": {
+          "type": "string",
+          "minLength": 1
+        },
+        "stamina": {
+          "type": "string",
+          "minLength": 1
+        },
+        "mind": {
+          "type": "string",
+          "minLength": 1
+        },
+        "points": {
+          "type": "string",
+          "minLength": 1
+        },
+        "victims": {
+          "type": "string",
+          "minLength": 1
+        },
+        "time": {
+          "type": "string",
+          "minLength": 1
+        },
+        "weapon": {
+          "type": "string",
+          "minLength": 1
+        },
+        "calmers": {
+          "type": "string",
+          "minLength": 1
+        },
+        "none": {
+          "type": "string",
+          "minLength": 1
+        },
+        "wave": {
+          "type": "string",
+          "minLength": 1
+        },
+        "floor": {
+          "type": "string",
+          "minLength": 1
+        },
+        "normal": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fracture": {
+          "type": "string",
+          "minLength": 1
+        },
+        "hidden": {
+          "type": "string",
+          "minLength": 1
+        },
+        "hits": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "stage": {
+      "type": "object",
+      "required": [
+        "street",
+        "building",
+        "apartment",
+        "shooter",
+        "reveal",
+        "survivor",
+        "complete",
+        "defeat"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "street": {
+          "type": "string",
+          "minLength": 1
+        },
+        "building": {
+          "type": "string",
+          "minLength": 1
+        },
+        "apartment": {
+          "type": "string",
+          "minLength": 1
+        },
+        "shooter": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reveal": {
+          "type": "string",
+          "minLength": 1
+        },
+        "survivor": {
+          "type": "string",
+          "minLength": 1
+        },
+        "complete": {
+          "type": "string",
+          "minLength": 1
+        },
+        "defeat": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "objective": {
+      "type": "object",
+      "required": [
+        "collision",
+        "survive",
+        "street",
+        "building",
+        "apartment",
+        "shooter",
+        "reveal",
+        "survivor"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "collision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "survive": {
+          "type": "string",
+          "minLength": 1
+        },
+        "street": {
+          "type": "string",
+          "minLength": 1
+        },
+        "building": {
+          "type": "string",
+          "minLength": 1
+        },
+        "apartment": {
+          "type": "string",
+          "minLength": 1
+        },
+        "shooter": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reveal": {
+          "type": "string",
+          "minLength": 1
+        },
+        "survivor": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "marker": {
+      "type": "object",
+      "required": [
+        "bottle",
+        "branch",
+        "stone",
+        "axe",
+        "calmer",
+        "drawer",
+        "exit",
+        "stairs",
+        "door",
+        "elevator",
+        "lamp",
+        "tv",
+        "tutorial"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "bottle": {
+          "type": "string",
+          "minLength": 1
+        },
+        "branch": {
+          "type": "string",
+          "minLength": 1
+        },
+        "stone": {
+          "type": "string",
+          "minLength": 1
+        },
+        "axe": {
+          "type": "string",
+          "minLength": 1
+        },
+        "calmer": {
+          "type": "string",
+          "minLength": 1
+        },
+        "drawer": {
+          "type": "string",
+          "minLength": 1
+        },
+        "exit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "stairs": {
+          "type": "string",
+          "minLength": 1
+        },
+        "door": {
+          "type": "string",
+          "minLength": 1
+        },
+        "elevator": {
+          "type": "string",
+          "minLength": 1
+        },
+        "lamp": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tv": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tutorial": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "result": {
+      "type": "object",
+      "required": ["complete", "captured", "timeout", "life", "shooter"],
+      "additionalProperties": false,
+      "properties": {
+        "complete": {
+          "type": "string",
+          "minLength": 1
+        },
+        "captured": {
+          "type": "string",
+          "minLength": 1
+        },
+        "timeout": {
+          "type": "string",
+          "minLength": 1
+        },
+        "life": {
+          "type": "string",
+          "minLength": 1
+        },
+        "shooter": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "ranking": {
+      "type": "object",
+      "required": ["nickname", "requirements", "submit", "saved", "error", "loading", "empty"],
+      "additionalProperties": false,
+      "properties": {
+        "nickname": {
+          "type": "string",
+          "minLength": 1
+        },
+        "requirements": {
+          "type": "string",
+          "minLength": 1
+        },
+        "submit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "saved": {
+          "type": "string",
+          "minLength": 1
+        },
+        "error": {
+          "type": "string",
+          "minLength": 1
+        },
+        "loading": {
+          "type": "string",
+          "minLength": 1
+        },
+        "empty": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "credits": {
+      "type": "object",
+      "required": ["technical", "art", "audio", "script"],
+      "additionalProperties": false,
+      "properties": {
+        "technical": {
+          "type": "string",
+          "minLength": 1
+        },
+        "art": {
+          "type": "string",
+          "minLength": 1
+        },
+        "audio": {
+          "type": "string",
+          "minLength": 1
+        },
+        "script": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

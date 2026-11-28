@@ -1,0 +1,37 @@
+{
+  "movement": {
+    "walk": 235,
+    "run": 365,
+    "staminaDrain": 28,
+    "staminaRecovery": 21,
+    "restartSprintAt": 24
+  },
+  "instability": {
+    "threshold": 100,
+    "collision": 20,
+    "civilian": 15,
+    "calmer": 30,
+    "recovery": 35,
+    "fractureSeconds": 13,
+    "cooldownSeconds": 5
+  },
+  "difficulty": [
+    { "density": 20, "speed": 25, "pressure": 10 },
+    { "density": 35, "speed": 35, "pressure": 20 },
+    { "density": 50, "speed": 45, "pressure": 35 },
+    { "density": 65, "speed": 55, "pressure": 50 },
+    { "density": 75, "speed": 65, "pressure": 65 },
+    { "density": 85, "speed": 75, "pressure": 80 }
+  ],
+  "weapons": {
+    "bottle": { "damage": 45, "durability": 3, "range": 110 },
+    "branch": { "damage": 30, "durability": 5, "range": 140 },
+    "stone": { "damage": 65, "durability": 1, "range": 450 },
+    "axe": { "damage": 100, "durability": 5, "range": 150 }
+  },
+  "score": { "evade": 10, "red": 100, "wave": 500, "cleanWave": 1000, "civilian": -500 },
+  "campaign": { "streetSeconds": 300, "buildingSeconds": 240, "hideSeconds": 7, "maxCalmers": 3 },
+  "pursuit": { "baseSpeed": 83, "maxSpeed": 216, "captureDistance": 41, "detectionRange": 1100 },
+  "survivor": { "waveSeconds": 36 },
+  "shooter": { "waves": [4, 6, 8], "targetSeconds": 2.6, "spawnSeconds": 0.68, "missDamage": 16 }
+}

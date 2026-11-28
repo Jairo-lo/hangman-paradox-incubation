@@ -1,0 +1,152 @@
+{
+  "dialogue": {
+    "wake": [
+      "¡Oie! ¡Ya despierta!",
+      "¿Qué pasó anoche?",
+      "¡Ja, ja, ja! Parece que fue una gran fiesta.",
+      "¿De dónde viene esa voz? Será mejor que vuelva a casa."
+    ],
+    "news": [
+      "Última hora. Las autoridades investigan una masacre ocurrida anoche. La policía continúa buscando al responsable."
+    ],
+    "lanes": [
+      "Usa W/S o ↑/↓ para cambiar de carril y esquivar a los peatones.",
+      "¡Oie ñaño! No querrás chocar contra esa gente, ¿verdad?"
+    ],
+    "fracture": [
+      "¿Qué demonios es esto? ¿Qué les pasó a esas personas?",
+      "¡No te quedes mirando! ¡Defiéndete o corre!"
+    ],
+    "recover": [
+      "¿Qué pasó? ¿Qué acabo de hacer?",
+      "No tenemos tiempo para eso. ¡Mejor vuelve a casa!"
+    ],
+    "pursuit": [
+      "Es mejor que no te dejes coger, mi ñaño.",
+      "¡Corre! ¡Esa cosa viene detrás de nosotros!"
+    ],
+    "entry": ["Solo necesito llegar a mi apartamento.", "¡Entonces mueve las piernas, mi ñaño!"],
+    "doors": ["¡Una puerta! ¡Escóndete ahí hasta que pasen!"],
+    "axe": ["¡Mira eso! Nunca está de más tener algo para defenderse."],
+    "shadow": ["Creo que alguien nos siguió. ¡No mires atrás!"],
+    "home": ["Por favor... que todo termine aquí."],
+    "refuge": ["¿Qué me está pasando? ¿Por qué no recuerdo nada?"],
+    "drawer": ["¿Por qué tengo un arma aquí?"],
+    "shooter": ["¡Ahí vienen! ¡Dispárales!"],
+    "reveal": [
+      "No... ¿Qué hice?",
+      "¡Mi ñaño, tenemos que salir de aquí! ¡La policía viene!",
+      "¿Tú... eres el que me ha estado hablando?",
+      "¡Pues claro, mi ñaño! ¿Quién más iba a ser?",
+      "¡Escúchame! Tienes que salir por el techo.",
+      "¿Qué son esos monstruos? ¿De dónde vienen?",
+      "Esa es la pregunta que tenemos que responder. Y creo que sé dónde buscar.",
+      "Tenemos que ir allí."
+    ]
+  },
+  "menu": {
+    "title": "HANGMAN\nPARADOX",
+    "intro": "Terror psicológico · Acción y evasión",
+    "story": "Historia",
+    "storyDetail": "Tres niveles. Una voz. Ningún recuerdo.",
+    "resume": "Continuar historia",
+    "survivor": "Survivor",
+    "survivorDetail": "Oleadas sin fin y clasificación global.",
+    "credits": "Créditos",
+    "settings": "Opciones",
+    "quit": "Salir",
+    "rank": "Clasificación",
+    "back": "Volver",
+    "restart": "Reintentar",
+    "resumeGame": "Reanudar",
+    "menu": "Menú principal",
+    "pause": "En pausa",
+    "closed": "Sesión finalizada",
+    "return": "Volver al juego",
+    "controls": "A/D o ←/→ moverse · W/S o ↑/↓ esquivar · Shift correr · E interactuar · Q calmante · Clic atacar · Esc pausa",
+    "content": "Terror psicológico, violencia ficticia y efectos visuales ajustables.",
+    "desktop": "Requiere teclado y ratón."
+  },
+  "settings": {
+    "language": "Idioma",
+    "shake": "Reducir vibración",
+    "flashes": "Reducir destellos",
+    "mute": "Silenciar audio",
+    "volume": "Volumen",
+    "telemetry": "Compartir estadísticas anónimas de la partida"
+  },
+  "hud": {
+    "life": "Vida",
+    "stamina": "Estamina",
+    "mind": "Inestabilidad",
+    "points": "Puntos",
+    "victims": "Víctimas reales",
+    "time": "Tiempo",
+    "weapon": "Equipo",
+    "calmers": "Calmantes",
+    "none": "Sin arma",
+    "wave": "Oleada",
+    "floor": "Planta",
+    "normal": "Realidad",
+    "fracture": "Fractura",
+    "hidden": "Oculto · el reloj sigue corriendo",
+    "hits": "Aciertos"
+  },
+  "stage": {
+    "street": "La calle",
+    "building": "El edificio",
+    "apartment": "El apartamento",
+    "shooter": "La fractura",
+    "reveal": "La voz",
+    "survivor": "Survivor",
+    "complete": "Fin de la historia",
+    "defeat": "Fin de la partida"
+  },
+  "objective": {
+    "collision": "Acércate al peatón marcado para iniciar el tutorial",
+    "survive": "Sobrevive a la fractura. Rojo: amenaza. Blanco: civil.",
+    "street": "Llega al edificio antes de que te atrapen",
+    "building": "Sube por las escaleras, esquiva a los vecinos y encuentra tu apartamento",
+    "apartment": "Explora y abre la gaveta",
+    "shooter": "Apunta y dispara a las sombras antes de que alcancen tu posición",
+    "reveal": "Escucha al cuy y revisa el mapa",
+    "survivor": "Esquiva el tráfico peatonal y sobrevive a las oleadas"
+  },
+  "marker": {
+    "bottle": "Botella",
+    "branch": "Rama",
+    "stone": "Piedra",
+    "axe": "Hacha",
+    "calmer": "Calmante ficticio",
+    "drawer": "Abrir gaveta",
+    "exit": "Entrar",
+    "stairs": "Subir escaleras",
+    "door": "Usar puerta",
+    "elevator": "Ascensor",
+    "lamp": "Farola",
+    "tv": "Televisor",
+    "tutorial": "Peatón"
+  },
+  "result": {
+    "complete": "El mapa señala el hospital psiquiátrico. La salida está en la azotea.",
+    "captured": "El perseguidor te alcanzó.",
+    "timeout": "Se agotó el tiempo.",
+    "life": "Te quedaste sin vida.",
+    "shooter": "Las sombras te alcanzaron."
+  },
+  "ranking": {
+    "nickname": "Alias público",
+    "requirements": "Usa entre 2 y 24 letras, números, espacios, guiones o guiones bajos.",
+    "submit": "Publicar puntuación",
+    "saved": "Puntuación publicada",
+    "error": "Servicio de clasificación no disponible. Puedes volver a intentarlo.",
+    "loading": "Cargando clasificación…",
+    "empty": "Aún no hay puntuaciones."
+  },
+  "credits": {
+    "technical": "Desarrollo",
+    "art": "Arte y animación",
+    "audio": "Música y audio",
+    "script": "Guion y diseño"
+  }
+}

@@ -1,0 +1,11 @@
+/node_modules/
+/dist/
+/backend/dist/
+/coverage/
+/release/
+/_HISTORICO_DEMO_UNITY/
+/Incubación/
+/.env
+/.env.*
+!/.env.example
+*.tsbuildinfo

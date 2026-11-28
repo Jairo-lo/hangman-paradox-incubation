@@ -1,0 +1,316 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "movement",
+    "instability",
+    "difficulty",
+    "weapons",
+    "score",
+    "campaign",
+    "pursuit",
+    "survivor",
+    "shooter"
+  ],
+  "properties": {
+    "movement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["walk", "run", "staminaDrain", "staminaRecovery", "restartSprintAt"],
+      "properties": {
+        "walk": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "run": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "staminaDrain": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "staminaRecovery": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "restartSprintAt": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        }
+      }
+    },
+    "instability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "threshold",
+        "collision",
+        "civilian",
+        "calmer",
+        "recovery",
+        "fractureSeconds",
+        "cooldownSeconds"
+      ],
+      "properties": {
+        "threshold": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "collision": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "civilian": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "calmer": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "recovery": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "fractureSeconds": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "cooldownSeconds": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "difficulty": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["density", "speed", "pressure"],
+        "properties": {
+          "density": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "speed": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "pressure": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          }
+        }
+      }
+    },
+    "weapons": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["bottle", "branch", "stone", "axe"],
+      "properties": {
+        "bottle": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["damage", "durability", "range"],
+          "properties": {
+            "damage": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "durability": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "range": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          }
+        },
+        "branch": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["damage", "durability", "range"],
+          "properties": {
+            "damage": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "durability": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "range": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          }
+        },
+        "stone": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["damage", "durability", "range"],
+          "properties": {
+            "damage": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "durability": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "range": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          }
+        },
+        "axe": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["damage", "durability", "range"],
+          "properties": {
+            "damage": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "durability": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "range": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          }
+        }
+      }
+    },
+    "score": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["evade", "red", "wave", "cleanWave", "civilian"],
+      "properties": {
+        "evade": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "red": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "wave": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "cleanWave": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "civilian": {
+          "type": "integer",
+          "maximum": 0
+        }
+      }
+    },
+    "campaign": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["streetSeconds", "buildingSeconds", "hideSeconds", "maxCalmers"],
+      "properties": {
+        "streetSeconds": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "buildingSeconds": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "hideSeconds": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "maxCalmers": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "pursuit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["baseSpeed", "maxSpeed", "captureDistance", "detectionRange"],
+      "properties": {
+        "baseSpeed": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "maxSpeed": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "captureDistance": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "detectionRange": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      }
+    },
+    "survivor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["waveSeconds"],
+      "properties": {
+        "waveSeconds": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      }
+    },
+    "shooter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["waves", "targetSeconds", "spawnSeconds", "missDamage"],
+      "properties": {
+        "waves": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "targetSeconds": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "spawnSeconds": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "missDamage": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        }
+      }
+    }
+  }
+}

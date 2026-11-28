@@ -1,0 +1,149 @@
+{
+  "dialogue": {
+    "wake": [
+      "Hey! Wake up already!",
+      "What happened last night?",
+      "Ha, ha, ha! Must have been one hell of a party.",
+      "Where is that voice coming from? I should go home."
+    ],
+    "news": [
+      "Breaking news. Authorities are investigating a massacre that took place last night. Police are still searching for the culprit."
+    ],
+    "lanes": [
+      "Press W/S or ↑/↓ to change lanes and dodge pedestrians.",
+      "Hey, buddy! You don’t want to bump into those people, do you?"
+    ],
+    "fracture": [
+      "What the hell is this? What happened to those people?",
+      "Don’t just stand there! Fight or run!"
+    ],
+    "recover": ["What happened? What did I just do?", "We don’t have time for that. Get home!"],
+    "pursuit": [
+      "You’d better not let them catch you, buddy.",
+      "Run! That thing is right behind us!"
+    ],
+    "entry": ["I just need to reach my apartment.", "Then get those legs moving, buddy!"],
+    "doors": ["A door! Hide there until they pass!"],
+    "axe": ["Look at that! It never hurts to have something to defend yourself."],
+    "shadow": ["I think someone followed us. Don’t look back!"],
+    "home": ["Please... let it all end here."],
+    "refuge": ["What’s happening to me? Why can’t I remember anything?"],
+    "drawer": ["Why do I have a gun here?"],
+    "shooter": ["Here they come! Shoot them!"],
+    "reveal": [
+      "No... What have I done?",
+      "Buddy, we need to get out of here! The police are coming!",
+      "You... you’re the one who’s been talking to me?",
+      "Of course, buddy! Who else would it be?",
+      "Listen to me! You need to get out through the roof.",
+      "What are those monsters? Where do they come from?",
+      "That’s what we need to find out. And I think I know where to look.",
+      "We need to go there."
+    ]
+  },
+  "menu": {
+    "title": "HANGMAN\nPARADOX",
+    "intro": "Psychological horror · Dodge and survive",
+    "story": "Story",
+    "storyDetail": "Three levels. One voice. No memories.",
+    "resume": "Continue story",
+    "survivor": "Survivor",
+    "survivorDetail": "Endless waves and a global leaderboard.",
+    "credits": "Credits",
+    "settings": "Settings",
+    "quit": "Exit",
+    "rank": "Leaderboard",
+    "back": "Back",
+    "restart": "Retry",
+    "resumeGame": "Resume",
+    "menu": "Main menu",
+    "pause": "Paused",
+    "closed": "Session ended",
+    "return": "Return to game",
+    "controls": "A/D or ←/→ move · W/S or ↑/↓ dodge · Shift sprint · E interact · Q calmer · Click attack · Esc pause",
+    "content": "Psychological horror, fictional violence, and adjustable visual effects.",
+    "desktop": "Keyboard and mouse required."
+  },
+  "settings": {
+    "language": "Language",
+    "shake": "Reduce camera shake",
+    "flashes": "Reduce flashes",
+    "mute": "Mute audio",
+    "volume": "Volume",
+    "telemetry": "Share anonymous playtest statistics"
+  },
+  "hud": {
+    "life": "Health",
+    "stamina": "Stamina",
+    "mind": "Instability",
+    "points": "Score",
+    "victims": "Real victims",
+    "time": "Time",
+    "weapon": "Gear",
+    "calmers": "Calmers",
+    "none": "Unarmed",
+    "wave": "Wave",
+    "floor": "Floor",
+    "normal": "Reality",
+    "fracture": "Fracture",
+    "hidden": "Hidden · the timer keeps running",
+    "hits": "Hits"
+  },
+  "stage": {
+    "street": "The Street",
+    "building": "The Building",
+    "apartment": "The Apartment",
+    "shooter": "The Fracture",
+    "reveal": "The Voice",
+    "survivor": "Survivor",
+    "complete": "End of story",
+    "defeat": "Game over"
+  },
+  "objective": {
+    "collision": "Approach the marked pedestrian to start the tutorial",
+    "survive": "Survive the fracture. Red: threat. White: civilian.",
+    "street": "Reach the building before you are caught",
+    "building": "Take the stairs, dodge the neighbors, and reach your apartment",
+    "apartment": "Explore and open the drawer",
+    "shooter": "Aim and shoot at the shadows before they reach you",
+    "reveal": "Listen to the guinea pig and look at the map",
+    "survivor": "Dodge pedestrians and survive the waves"
+  },
+  "marker": {
+    "bottle": "Bottle",
+    "branch": "Branch",
+    "stone": "Stone",
+    "axe": "Axe",
+    "calmer": "Fictional calmer",
+    "drawer": "Open drawer",
+    "exit": "Enter",
+    "stairs": "Take stairs",
+    "door": "Use door",
+    "elevator": "Elevator",
+    "lamp": "Streetlight",
+    "tv": "Television",
+    "tutorial": "Pedestrian"
+  },
+  "result": {
+    "complete": "The map points to the psychiatric hospital. The exit is on the roof.",
+    "captured": "The pursuer caught you.",
+    "timeout": "Time ran out.",
+    "life": "You ran out of health.",
+    "shooter": "The shadows reached you."
+  },
+  "ranking": {
+    "nickname": "Public nickname",
+    "requirements": "Use 2–24 letters, numbers, spaces, hyphens, or underscores.",
+    "submit": "Post score",
+    "saved": "Score posted",
+    "error": "Leaderboard unavailable. You can try again.",
+    "loading": "Loading leaderboard…",
+    "empty": "No scores yet."
+  },
+  "credits": {
+    "technical": "Development",
+    "art": "Art and animation",
+    "audio": "Music and audio",
+    "script": "Writing and design"
+  }
+}

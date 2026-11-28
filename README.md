@@ -1,0 +1,28 @@
+## Por dónde empezar
+
+¿Eres del equipo? Empieza por la [guía del equipo](docs/guia-equipo/guia.html) para clonar, arrancar y desarrollar tu parte. Versión visual en `docs/guia-equipo/guia.html`.
+
+1. [Qué es y para quién](docs/00-project-overview.md).
+2. [Las reglas que no se rompen](docs/05-business-rules.md).
+3. [Qué está decidido y qué falta](decisions/README.md).
+4. [Cómo se trabaja](specs/README.md).
+5. [Qué sigue](planning/roadmap.md).
+
+## Arranque rápido
+
+```sh
+docker compose up --build phaser-dev telemetry-backend
+docker compose run --build --rm ci-test-runner
+```
+
+Abre [el juego en desarrollo](http://localhost:5173). `docker-compose up phaser-dev` también inicia el cliente si tu instalación usa el comando antiguo. Para jugar Historia o Survivor en local sin conexión a la clasificación basta con el cliente.
+
+Con Node compatible instalado puedes trabajar con `npm ci`, `npm run dev` y `npm run test:coverage`. La comprobación completa incluye `npm run lint`, `npm run build` y `npm run build:backend`. El reporte queda en `coverage/index.html`. Usa `npm run preview` para jugar la compilación en [el visor local](http://127.0.0.1:4173).
+
+```sh
+docker compose --profile production up --build -d phaser-prod
+```
+
+Abre [la compilación de producción](http://localhost:8080). Para publicar en Internet, sirve la interfaz y `/api` bajo el mismo origen HTTPS y configura `POSTGRES_PASSWORD` con un secreto administrado. La clasificación se comparte entre clientes del mismo despliegue. Los puntos de control de Historia se guardan localmente y las estadísticas de pruebas se envían si el jugador activa esa opción.
+
+Consulta [la configuración del remoto y las protecciones](docs/github.md) y [la verificación de la entrega](docs/verification.md).

@@ -1,0 +1,37 @@
+name: CI
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+    types: [opened, synchronize, reopened, ready_for_review]
+permissions:
+  contents: read
+jobs:
+  validation:
+    name: Validación Docker
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lint, pruebas, cobertura y compilación
+        run: docker compose run --build --rm ci-test-runner
+      - name: Construir imágenes publicables
+        run: docker compose build phaser-prod telemetry-backend
+      - name: Comprobar producción y persistencia
+        run: |
+          docker compose up --no-build --wait phaser-prod
+          python3 tools/smoke-api.py
+      - name: Detener servicios
+        if: always()
+        run: docker compose down
+  promotion:
+    name: Origen de promoción
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verificar rama de origen
+        if: github.event_name == 'pull_request' && github.base_ref == 'main'
+        env:
+          BASE_REPO: ${{ github.repository }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          HEAD_BRANCH: ${{ github.head_ref }}
+        run: test "$BASE_REPO" = "$HEAD_REPO" && test "$HEAD_BRANCH" = develop

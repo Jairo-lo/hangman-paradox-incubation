@@ -1,0 +1,41 @@
+{
+  "name": "hangman-paradox",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "scripts": {
+    "dev": "node node_modules/vite5/bin/vite.js",
+    "build": "tsc --noEmit && node node_modules/vite5/bin/vite.js build",
+    "build:backend": "tsc -p backend/tsconfig.json",
+    "lint": "eslint . --max-warnings 0 && prettier --check .",
+    "format": "prettier --write .",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "preview": "node node_modules/vite5/bin/vite.js preview"
+  },
+  "dependencies": {
+    "@fastify/rate-limit": "10.3.0",
+    "fastify": "5.12.8",
+    "pg": "8.16.3",
+    "phaser": "3.90.0"
+  },
+  "devDependencies": {
+    "@types/node": "20.19.25",
+    "@types/pg": "8.15.6",
+    "@typescript-eslint/eslint-plugin": "8.74.0",
+    "@typescript-eslint/parser": "8.74.0",
+    "@vitest/coverage-v8": "4.1.12",
+    "ajv": "8.20.0",
+    "eslint": "8.57.1",
+    "eslint-config-prettier": "9.1.2",
+    "jsdom": "26.1.0",
+    "prettier": "3.7.4",
+    "typescript": "5.9.3",
+    "vite": "8.4.0",
+    "vite5": "npm:vite@5.4.21",
+    "vitest": "4.1.12"
+  }
+}
