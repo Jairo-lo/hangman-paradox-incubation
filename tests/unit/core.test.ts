@@ -95,6 +95,29 @@ describe('instability and movement', () => {
     motion.tick(20, 0, false, [0, 600]);
     expect(motion.snapshot().stamina).toBe(100);
   });
+
+  // REQ-02.1.1 · CA-02.1.1.2 · TSK-02.1.1.2 · TST-02.1.1.2
+  it('restarts sprint only after crossing the recovery threshold', () => {
+    const motion = new LaneMovementLogic();
+    motion.place({ x: 500, lane: 1 });
+    motion.tick(4, 1, true, [0, 5000]);
+    expect(motion.snapshot().stamina).toBe(0);
+
+    motion.tick(1, 0, false, [0, 5000]);
+    motion.tick(2 / 21, 0, false, [0, 5000]);
+    expect(motion.snapshot().stamina).toBeCloseTo(23);
+    motion.tick(0.1, 1, true, [0, 5000]);
+    expect(motion.snapshot()).toMatchObject({ running: false, lane: 1 });
+
+    motion.tick(0.1, 0, false, [0, 5000]);
+    expect(motion.snapshot().stamina).toBeGreaterThanOrEqual(balance.movement.restartSprintAt);
+    motion.tick(0.1, -1, true, [0, 5000]);
+    expect(motion.snapshot().running).toBe(true);
+    motion.tick(0.1, 0, false, [0, 5000]);
+    expect(motion.snapshot().running).toBe(false);
+    motion.tick(0.1, 1, true, [0, 5000]);
+    expect(motion.snapshot().running).toBe(true);
+  });
 });
 
 describe('crowd, hideouts and pursuit', () => {
