@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { shooterHitRadius } from '../../domain/combat/ShooterWaveLogic';
 import type { GameFrame, GameEvents } from '../../domain/state/GameState';
 import type { Direction } from '../../domain/state/LaneMovementLogic';
 import { HEIGHT, WIDTH } from '../config/LaneConstants';
@@ -24,6 +25,7 @@ class PlayScene extends Phaser.Scene {
   private fx!: PostFXPipeline;
   private effects!: Phaser.GameObjects.Graphics;
   private reticle!: Phaser.GameObjects.Image;
+  private pistol!: Phaser.GameObjects.Image;
   private cuy!: Phaser.GameObjects.Image;
   private actors = new Map<number, PedestrianEntity>();
   private targets = new Map<number, Phaser.GameObjects.Image>();
@@ -64,6 +66,12 @@ class PlayScene extends Phaser.Scene {
     this.bubbles = new DialogueBubbleRenderer(this);
     this.fx = new PostFXPipeline(this);
     this.reticle = this.add.image(0, 0, 'reticle').setDepth(130).setVisible(false);
+    this.pistol = this.add
+      .image(WIDTH - 120, HEIGHT - 100, 'pistol')
+      .setOrigin(0.2, 0.7)
+      .setDepth(129)
+      .setScale(1.8)
+      .setVisible(false);
     this.cuy = this.add.image(1435, 721, 'cuy').setDepth(32).setScale(0.84).setVisible(false);
     const keyboard = this.input.keyboard;
     if (!keyboard) throw new Error('Keyboard unavailable');
@@ -244,6 +252,9 @@ class PlayScene extends Phaser.Scene {
       }
     const pointer = this.input.activePointer;
     this.reticle.setVisible(shooting).setPosition(pointer.x, pointer.y);
+    this.pistol
+      .setVisible(shooting)
+      .setRotation(Phaser.Math.Angle.Between(this.pistol.x, this.pistol.y, pointer.x, pointer.y));
     const g = this.effects;
     g.fillStyle(0x302634).fillRoundedRect(35, 770, 370, 219, 16);
     g.fillStyle(0x5e4a53).fillRoundedRect(78, 796, 278, 112, 10);
@@ -261,7 +272,11 @@ class PlayScene extends Phaser.Scene {
         sprite
           .setFrame('red-' + String(Math.floor(this.visualTime * 9) % 4))
           .setScale(1.8 - target.ttl * 0.25);
-        g.lineStyle(4, 0xea859b, 0.9).strokeCircle(target.x, target.y, 85 + target.ttl * 7);
+        g.lineStyle(4, 0xea859b, 0.9).strokeCircle(
+          target.x,
+          target.y,
+          shooterHitRadius(target.ttl),
+        );
         g.fillStyle(0xe38499).fillRect(target.x - 40, target.y + 106, target.ttl * 30, 4);
       }
       return;

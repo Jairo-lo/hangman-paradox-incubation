@@ -174,6 +174,13 @@ describe('combat, progression and score', () => {
     expect(inventory.snapshot()).toEqual({ weapon: null, calmers: 2, durability: 0 });
     inventory.restore({ weapon: 'axe', calmers: 1, durability: 5 });
     expect(inventory.snapshot()).toMatchObject({ weapon: 'axe', calmers: 1 });
+    inventory.restore({ weapon: 'bottle', calmers: 20, durability: 20 });
+    expect(inventory.snapshot()).toEqual({ weapon: 'bottle', durability: 3, calmers: 3 });
+    inventory.restore({ weapon: 'axe', calmers: Number.NaN, durability: 0 });
+    inventory.swing();
+    expect(inventory.snapshot()).toEqual({ weapon: null, durability: 0, calmers: 0 });
+    inventory.restore({ weapon: null, calmers: -2, durability: Number.NaN });
+    expect(inventory.snapshot()).toEqual({ weapon: null, durability: 0, calmers: 0 });
   });
 
   // Trazabilidad del caso. REQ-02.2.1 · CA-02.2.1.1 · TSK-02.2.1.1 · TST-02.2.1.1
@@ -182,6 +189,7 @@ describe('combat, progression and score', () => {
     const target = { id: 1, x: 350, lane: 1, hp: 70, kind: 'civilian' } as const;
     expect(resolveStrike('normal', 'axe', player, 350, [target])).toBeNull();
     expect(resolveStrike('fracture', null, player, 350, [target])).toBeNull();
+    expect(resolveStrike('fracture', 'axe', player, player.x, [target])).toBeNull();
     expect(resolveStrike('fracture', 'axe', player, 250, [target])).toBeNull();
     expect(
       resolveStrike('fracture', 'axe', player, 450, [
@@ -242,5 +250,24 @@ describe('combat, progression and score', () => {
     const lose = new ShooterWaveLogic();
     for (let i = 0; i < 120; i++) lose.tick(0.25);
     expect(lose.snapshot()).toMatchObject({ life: 0, result: 'lost' });
+  });
+
+  // REQ-02.2.2 · CA-02.2.2.2 · TSK-02.2.2.2 · TST-02.2.2.2
+  it('uses the visible target boundary and records one hit per shot', () => {
+    const shooter = new ShooterWaveLogic();
+    shooter.tick(0.5);
+    const [target] = shooter.snapshot().targets;
+    const radius = 85 + target.ttl * 7;
+    expect(shooter.fire(target.x + radius + 0.01, target.y)).toBe(false);
+    expect(shooter.fire(target.x + radius - 0.01, target.y)).toBe(true);
+    expect(shooter.fire(target.x, target.y)).toBe(false);
+    expect(shooter.snapshot()).toMatchObject({ hits: 1, targets: [] });
+
+    const aged = new ShooterWaveLogic();
+    aged.tick(0.5);
+    aged.tick(2);
+    const [olderTarget] = aged.snapshot().targets;
+    expect(aged.fire(olderTarget.x + 95, olderTarget.y)).toBe(false);
+    expect(aged.fire(olderTarget.x + 85, olderTarget.y)).toBe(true);
   });
 });
