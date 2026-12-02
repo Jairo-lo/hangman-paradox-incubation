@@ -42,9 +42,13 @@ button:disabled {
 }
 button:focus-visible,
 input:focus-visible,
-select:focus-visible {
+select:focus-visible,
+.panel-title:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 4px;
+}
+#game canvas:focus {
+  outline: none;
 }
 #app,
 #game,
@@ -181,9 +185,6 @@ select:focus-visible {
     Impact,
     sans-serif;
   letter-spacing: 0.025em;
-}
-.panel-title:focus {
-  outline: none;
 }
 .panel > button {
   margin: 0.65rem 0.45rem 0 0;
@@ -422,4 +423,14 @@ progress.mind {
     animation: none !important;
     transition: none !important;
   }
+}
+:root[data-reduce-flashes='true'] *,
+:root[data-reduce-flashes='true'] *::before,
+:root[data-reduce-flashes='true'] *::after,
+:root[data-reduce-shake='true'] *,
+:root[data-reduce-shake='true'] *::before,
+:root[data-reduce-shake='true'] *::after {
+  scroll-behavior: auto !important;
+  animation: none !important;
+  transition: none !important;
 }
