@@ -60,6 +60,7 @@ export class GameApp {
     this.view.append(this.hud.root, this.overlay);
     this.overlay.className = 'overlay';
     this.overlay.append(element('p', 'loading', 'Hangman Paradox'));
+    document.documentElement.lang = this.settings.language;
     this.events.on('cue', (cue) => {
       this.dialogue.add(cue, this.locale);
     });
@@ -304,6 +305,11 @@ export class GameApp {
     this.options.update(key, value);
     document.documentElement.lang = this.settings.language;
     this.audio.apply(this.settings, this.paused);
+    if (key === 'language' && this.state) {
+      const current = this.state.snapshot();
+      if (current.stage !== 'complete' && current.stage !== 'defeat')
+        this.hud.render(current, this.locale);
+    }
   }
 
   private showSettings(inGame: boolean): void {
