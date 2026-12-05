@@ -423,6 +423,11 @@ export class GameApp {
   private change<K extends keyof Settings>(key: K, value: Settings[K]): void {
     this.options.update(key, value);
     this.audio.apply(this.settings, this.paused);
+    if (key === 'language' && this.state) {
+      const current = this.state.snapshot();
+      if (current.stage !== 'complete' && current.stage !== 'defeat')
+        this.hud.render(current, this.locale);
+    }
   }
 
   private showSettings(inGame: boolean): void {
