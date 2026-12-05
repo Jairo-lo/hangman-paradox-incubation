@@ -48,6 +48,10 @@ describe('instability and movement', () => {
     mind.collide(true);
     mind.collide(true);
     expect(mind.snapshot()).toMatchObject({ value: 100, fractures: 1, reality: 'fracture' });
+    mind.tick(0);
+    mind.tick(-2);
+    mind.tick(Number.NaN);
+    expect(mind.snapshot().remaining).toBe(13);
     mind.calm();
     mind.defeatCivilian();
     expect(mind.snapshot().value).toBe(85);
@@ -55,12 +59,19 @@ describe('instability and movement', () => {
     expect(mind.snapshot().remaining).toBe(12);
     mind.tick(12);
     expect(mind.snapshot()).toMatchObject({ value: 35, reality: 'normal', cooldown: 5 });
-    for (let i = 0; i < 4; i++) mind.collide();
+    mind.collide(true);
+    expect(mind.snapshot()).toMatchObject({ value: 55, reality: 'normal', fractures: 1 });
+    for (let i = 0; i < 3; i++) mind.collide();
     expect(mind.snapshot()).toMatchObject({ value: 100, reality: 'normal' });
     mind.tick(4);
     expect(mind.snapshot().reality).toBe('normal');
     mind.tick(1);
     expect(mind.snapshot().fractures).toBe(2);
+    mind.tick(13);
+    mind.collide();
+    mind.calm();
+    mind.tick(5);
+    expect(mind.snapshot()).toMatchObject({ reality: 'normal', cooldown: 0, fractures: 2 });
   });
 
   // Trazabilidad del caso. REQ-03.1.1 · CA-03.1.1.2 · TSK-03.1.1.2 · TST-03.1.1.2
@@ -68,6 +79,12 @@ describe('instability and movement', () => {
     const mind = new InstabilityManager();
     for (let i = 0; i < 5; i++) mind.collide();
     expect(mind.snapshot().reality).toBe('fracture');
+    for (let i = 0; i < balance.difficulty.length; i++) {
+      mind.restore({ ...mind.snapshot(), fractures: i });
+      expect(mind.difficulty()).toEqual(balance.difficulty[i]);
+    }
+    mind.restore({ ...mind.snapshot(), fractures: -3 });
+    expect(mind.difficulty()).toEqual(balance.difficulty[0]);
     mind.restore({ ...mind.snapshot(), fractures: 99 });
     expect(mind.difficulty()).toEqual({ density: 85, speed: 75, pressure: 80 });
   });
