@@ -12,10 +12,10 @@ Cada fila enlaza el caso y sus evidencias. `REQ`, `CA`, `TSK` y `TST` comparten 
 | [EP-01](#ep-01) | [FT-01.1](#ft-011) | [REQ-01.1.1](#req-0111) | [CA-01.1.1.2](#ca-01112) | [TSK-01.1.1.2](#tsk-01112) | [TST-01.1.1.2](#tst-01112) | `feat/jairo-ft01.1-integracion-gobernanza`         | `vitest.config.ts`, `package.json`                                                                               | Jairo    | —                                     | [FASE-0](../planning/roadmap.md#fase-0) | CI existente                 |
 | [EP-01](#ep-01) | [FT-01.1](#ft-011) | [REQ-01.1.2](#req-0112) | [CA-01.1.2.1](#ca-01121) | [TSK-01.1.2.1](#tsk-01121) | [TST-01.1.2.1](#tst-01121) | `feat/jairo-ft01.1-integracion-gobernanza`         | `src/domain/events/TypedEventBus.ts`                                                                             | Jairo    | —                                     | [FASE-0](../planning/roadmap.md#fase-0) | Base unitaria                |
 | [EP-01](#ep-01) | [FT-01.1](#ft-011) | [REQ-01.1.2](#req-0112) | [CA-01.1.2.2](#ca-01122) | [TSK-01.1.2.2](#tsk-01122) | [TST-01.1.2.2](#tst-01122) | `feat/jairo-ft01.1-integracion-gobernanza`         | `.github/CODEOWNERS`, `.github/workflows/ci.yml`, `.github/PULL_REQUEST_TEMPLATE.md`                             | Jairo    | —                                     | [FASE-0](../planning/roadmap.md#fase-0) | Sujeto a verificación remota |
-| [EP-01](#ep-01) | [FT-01.2](#ft-012) | [REQ-01.2.1](#req-0121) | [CA-01.2.1.1](#ca-01211) | [TSK-01.2.1.1](#tsk-01211) | [TST-01.2.1.1](#tst-01211) | `feat/jairo-ft01.2-campana-survivor`               | `src/domain/progression/LevelFlow.ts`                                                                            | Jairo    | —                                     | [FASE-2](../planning/roadmap.md#fase-2) | Base unitaria                |
-| [EP-01](#ep-01) | [FT-01.2](#ft-012) | [REQ-01.2.1](#req-0121) | [CA-01.2.1.2](#ca-01212) | [TSK-01.2.1.2](#tsk-01212) | [TST-01.2.1.2](#tst-01212) | `feat/jairo-ft01.2-campana-survivor`               | `src/domain/progression/LevelFlow.ts`, `src/phaser/scenes/PlayScene.ts`                                          | Jairo    | —                                     | [FASE-2](../planning/roadmap.md#fase-2) | Base unitaria                |
-| [EP-01](#ep-01) | [FT-01.2](#ft-012) | [REQ-01.2.2](#req-0122) | [CA-01.2.2.1](#ca-01221) | [TSK-01.2.2.1](#tsk-01221) | [TST-01.2.2.1](#tst-01221) | `feat/jairo-ft01.2-campana-survivor`               | `src/domain/progression/SurvivorModeManager.ts`, `src/domain/progression/ScoreCalculator.ts`                     | Jairo    | —                                     | [FASE-3](../planning/roadmap.md#fase-3) | Base unitaria                |
-| [EP-01](#ep-01) | [FT-01.2](#ft-012) | [REQ-01.2.2](#req-0122) | [CA-01.2.2.2](#ca-01222) | [TSK-01.2.2.2](#tsk-01222) | [TST-01.2.2.2](#tst-01222) | `feat/jairo-ft01.2-campana-survivor`               | `backend/src/api.ts`, `src/services/TelemetryClient.ts`                                                          | Jairo    | —                                     | [FASE-3](../planning/roadmap.md#fase-3) | Smoke existente              |
+| [EP-01](#ep-01) | [FT-01.2](#ft-012) | [REQ-01.2.1](#req-0121) | [CA-01.2.1.1](#ca-01211) | [TSK-01.2.1.1](#tsk-01211) | [TST-01.2.1.1](#tst-01211) | `feat/jairo-ft01.2-campana-survivor`               | `src/domain/progression/LevelFlow.ts`                                                                            | Jairo    | —                                     | [FASE-2](../planning/roadmap.md#fase-2) | Regresiones verificadas      |
+| [EP-01](#ep-01) | [FT-01.2](#ft-012) | [REQ-01.2.1](#req-0121) | [CA-01.2.1.2](#ca-01212) | [TSK-01.2.1.2](#tsk-01212) | [TST-01.2.1.2](#tst-01212) | `feat/jairo-ft01.2-campana-survivor`               | `src/domain/progression/LevelFlow.ts`, `src/phaser/scenes/PlayScene.ts`                                          | Jairo    | —                                     | [FASE-2](../planning/roadmap.md#fase-2) | Restauración verificada      |
+| [EP-01](#ep-01) | [FT-01.2](#ft-012) | [REQ-01.2.2](#req-0122) | [CA-01.2.2.1](#ca-01221) | [TSK-01.2.2.1](#tsk-01221) | [TST-01.2.2.1](#tst-01221) | `feat/jairo-ft01.2-campana-survivor`               | `src/domain/progression/SurvivorModeManager.ts`, `src/domain/progression/ScoreCalculator.ts`                     | Jairo    | —                                     | [FASE-3](../planning/roadmap.md#fase-3) | Regresiones verificadas      |
+| [EP-01](#ep-01) | [FT-01.2](#ft-012) | [REQ-01.2.2](#req-0122) | [CA-01.2.2.2](#ca-01222) | [TSK-01.2.2.2](#tsk-01222) | [TST-01.2.2.2](#tst-01222) | `feat/jairo-ft01.2-campana-survivor`               | `backend/src/api.ts`, `src/services/TelemetryClient.ts`                                                          | Jairo    | —                                     | [FASE-3](../planning/roadmap.md#fase-3) | API verificada con Compose   |
 | [EP-02](#ep-02) | [FT-02.1](#ft-021) | [REQ-02.1.1](#req-0211) | [CA-02.1.1.1](#ca-02111) | [TSK-02.1.1.1](#tsk-02111) | [TST-02.1.1.1](#tst-02111) | `feat/janine-ft02.1-lane-physics`                  | `src/domain/state/LaneMovementLogic.ts`                                                                          | Janine   | —                                     | [FASE-1](../planning/roadmap.md#fase-1) | Base unitaria                |
 | [EP-02](#ep-02) | [FT-02.1](#ft-021) | [REQ-02.1.1](#req-0211) | [CA-02.1.1.2](#ca-02112) | [TSK-02.1.1.2](#tsk-02112) | [TST-02.1.1.2](#tst-02112) | `feat/janine-ft02.1-lane-physics`                  | `src/domain/state/LaneMovementLogic.ts`                                                                          | Janine   | —                                     | [FASE-1](../planning/roadmap.md#fase-1) | Pendiente de ejecución       |
 | [EP-02](#ep-02) | [FT-02.1](#ft-021) | [REQ-02.1.2](#req-0212) | [CA-02.1.2.1](#ca-02121) | [TSK-02.1.2.1](#tsk-02121) | [TST-02.1.2.1](#tst-02121) | `feat/janine-ft02.1-lane-physics`                  | `src/phaser/entities/PlayerSprite.ts`, `src/phaser/config/LaneConstants.ts`                                      | Janine   | Mely y Leonardo                       | [FASE-1](../planning/roadmap.md#fase-1) | Pendiente de ejecución       |
@@ -180,7 +180,7 @@ Auditar las transiciones de LevelFlow. Titular Jairo. Objetivos `src/domain/prog
 
 ###### TST-01.2.1.1
 
-Campaña simulada y bloqueo de etapas terminales. Vincula [REQ-01.2.1](#req-0121), [CA-01.2.1.1](#ca-01211) y [TSK-01.2.1.1](#tsk-01211). Estado de evidencia: Base unitaria. Evidencia existente en [campaign.test.ts](../tests/unit/campaign.test.ts), [core.test.ts](../tests/unit/core.test.ts).
+Campaña simulada y bloqueo de etapas terminales. Vincula [REQ-01.2.1](#req-0121), [CA-01.2.1.1](#ca-01211) y [TSK-01.2.1.1](#tsk-01211). Verificado en Vitest con [campaña simulada](../tests/unit/campaign.test.ts) y [regresiones de etapas terminales](../tests/unit/progression.test.ts). En Chromium se completó la campaña con [distancias reducidas para la prueba](../tools/smoke-browser.py).
 
 ##### CA-01.2.1.2
 
@@ -194,7 +194,7 @@ Verificar restauración e integración del flujo de campaña. Titular Jairo. Obj
 
 ###### TST-01.2.1.2
 
-Restauración y derrota aislada. Vincula [REQ-01.2.1](#req-0121), [CA-01.2.1.2](#ca-01212) y [TSK-01.2.1.2](#tsk-01212). Estado de evidencia: Base unitaria. Evidencia existente en [campaign.test.ts](../tests/unit/campaign.test.ts).
+Restauración y derrota aislada. Vincula [REQ-01.2.1](#req-0121), [CA-01.2.1.2](#ca-01212) y [TSK-01.2.1.2](#tsk-01212). Verificado en Vitest con [restauración del apartamento y aislamiento de la derrota del shooter](../tests/unit/campaign.test.ts).
 
 #### REQ-01.2.2
 
@@ -212,7 +212,7 @@ Revisar puntuación y progresión de oleadas. Titular Jairo. Objetivos `src/doma
 
 ###### TST-01.2.2.1
 
-Puntuación y oleadas consecutivas. Vincula [REQ-01.2.2](#req-0122), [CA-01.2.2.1](#ca-01221) y [TSK-01.2.2.1](#tsk-01221). Estado de evidencia: Base unitaria. Evidencia existente en [core.test.ts](../tests/unit/core.test.ts), [campaign.test.ts](../tests/unit/campaign.test.ts).
+Puntuación y oleadas consecutivas. Vincula [REQ-01.2.2](#req-0122), [CA-01.2.2.1](#ca-01221) y [TSK-01.2.2.1](#tsk-01221). Verificado en Vitest con [oleadas, intervalos inválidos y recompensa única](../tests/unit/progression.test.ts).
 
 ##### CA-01.2.2.2
 
@@ -226,7 +226,7 @@ Validar clasificación y persistencia a través del proxy. Titular Jairo. Objeti
 
 ###### TST-01.2.2.2
 
-Smoke Nginx y PostgreSQL; ejecutar tools/smoke-api.py. Vincula [REQ-01.2.2](#req-0122), [CA-01.2.2.2](#ca-01222) y [TSK-01.2.2.2](#tsk-01222). Estado de evidencia: Smoke existente. Evidencia del smoke existente en [tools/smoke-api.py](../tools/smoke-api.py).
+Smoke Nginx y PostgreSQL; ejecutar tools/smoke-api.py. Vincula [REQ-01.2.2](#req-0122), [CA-01.2.2.2](#ca-01222) y [TSK-01.2.2.2](#tsk-01222). Verificado con Nginx y PostgreSQL. La [prueba de API](../tools/smoke-api.py) comprueba envíos concurrentes, reintento idéntico, conflicto de contenido para el mismo ID y una única entrada persistida.
 
 ## EP-02
 
