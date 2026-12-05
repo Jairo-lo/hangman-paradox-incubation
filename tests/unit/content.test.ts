@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import Ajv from 'ajv';
 import es from '../../public/assets/locales/es.json';
 import en from '../../public/assets/locales/en.json';
+import { flattenLocaleKeys } from '../../src/phaser/systems/i18n';
 import balance from '../../src/domain/config/balance.json';
 import localesSchema from '../../specs/schemas/locales.schema.json';
 import balanceSchema from '../../specs/schemas/balance.schema.json';
@@ -20,6 +21,7 @@ describe('creative inputs', () => {
     const localized = validator.compile(localesSchema);
     expect(localized(es), JSON.stringify(localized.errors)).toBe(true);
     expect(localized(en), JSON.stringify(localized.errors)).toBe(true);
+    expect(flattenLocaleKeys(es)).toEqual(flattenLocaleKeys(en));
     const validateBalance = validator.compile(balanceSchema);
     expect(validateBalance(balance), JSON.stringify(validateBalance.errors)).toBe(true);
     expect(balance.movement.walk).toBeLessThan(balance.movement.run);
