@@ -22,7 +22,7 @@ export class InstabilityManager {
 
   collide(force = false): void {
     this.increase(settings.collision);
-    if (force) this.fracture();
+    if (force && this.state.cooldown === 0) this.fracture();
   }
 
   defeatCivilian(): void {
@@ -34,6 +34,7 @@ export class InstabilityManager {
   }
 
   tick(seconds: number): void {
+    if (!Number.isFinite(seconds) || seconds <= 0) return;
     if (this.state.reality === 'fracture') {
       this.state.remaining = Math.max(0, this.state.remaining - seconds);
       if (this.state.remaining === 0) {
@@ -48,7 +49,8 @@ export class InstabilityManager {
   }
 
   difficulty() {
-    return { ...balance.difficulty[Math.min(this.state.fractures, balance.difficulty.length - 1)] };
+    const index = Math.max(0, Math.min(this.state.fractures, balance.difficulty.length - 1));
+    return { ...balance.difficulty[index] };
   }
 
   private increase(delta: number): void {

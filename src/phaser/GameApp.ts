@@ -43,24 +43,67 @@ export class GameApp {
   world!: World;
   state?: GameState;
   paused = false;
-  private game!: Phaser.Game;
+  private game?: Phaser.Game;
   private mode: Mode = 'story';
   private initialCheckpoint: CampaignSave | null = null;
   private retryCheckpoint: CampaignSave | null = null;
-  private readonly overlay = element('div', ' overlay');
+  private readonly overlay = element('div', 'overlay');
   private readonly hud = new UIScene();
   private readonly view: HTMLElement;
+  private readonly offSettings: () => void;
   private result?: PlayResult;
   private scoreId?: string;
   private scoreSaved = false;
-  private ephemeralScreen = false;
+  private dismissOverlay?: () => void;
+
+  private readonly onKeyDown = (event: KeyboardEvent): void => {
+    if (event.key === 'Tab' && !this.overlay.hidden) {
+      const focusable = this.focusableElements();
+      if (focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const active = document.activeElement;
+      if (event.shiftKey) {
+        if (active === first || !this.overlay.contains(active)) {
+          event.preventDefault();
+          last.focus({ preventScroll: true });
+        }
+      } else if (active === last || !this.overlay.contains(active)) {
+        event.preventDefault();
+        first.focus({ preventScroll: true });
+      }
+      return;
+    }
+    if (event.key !== 'Escape' || event.repeat) return;
+    if (this.dismissOverlay) {
+      event.preventDefault();
+      this.dismissOverlay();
+      return;
+    }
+    if (!this.state) return;
+    const stage = this.state.snapshot().stage;
+    if (stage === 'complete' || stage === 'defeat') return;
+    event.preventDefault();
+    if (this.paused) this.unpause();
+    else this.pause();
+  };
+
+  private readonly onVisibilityChange = (): void => {
+    if (document.hidden && this.state && !this.paused) {
+      const stage = this.state.snapshot().stage;
+      if (stage !== 'complete' && stage !== 'defeat') this.pause();
+    }
+  };
 
   constructor(view: HTMLElement) {
     this.view = view;
     this.view.append(this.hud.root, this.overlay);
     this.overlay.className = 'overlay';
     this.overlay.append(element('p', 'loading', 'Hangman Paradox'));
-    document.documentElement.lang = this.settings.language;
+    this.syncAccessibility();
+    this.offSettings = this.options.subscribe(() => {
+      this.syncAccessibility();
+    });
     this.events.on('cue', (cue) => {
       this.dialogue.add(cue, this.locale);
     });
@@ -75,21 +118,16 @@ export class GameApp {
       this.result = result;
       if (this.options.current.telemetry) void reportPlaytest(result).catch(() => undefined);
     });
-    window.addEventListener('keydown', (event) => {
-      if (event.key !== 'Escape' || event.repeat || !this.state) return;
-      const stage = this.state.snapshot().stage;
-      if (stage === 'complete' || stage === 'defeat') return;
-      event.preventDefault();
-      if (this.ephemeralScreen) this.pause();
-      else if (this.paused) this.unpause();
-      else this.pause();
-    });
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden && this.state && !this.paused) {
-        const stage = this.state.snapshot().stage;
-        if (stage !== 'complete' && stage !== 'defeat') this.pause();
-      }
-    });
+    window.addEventListener('keydown', this.onKeyDown);
+    document.addEventListener('visibilitychange', this.onVisibilityChange);
+  }
+
+  dispose(): void {
+    this.state?.dispose();
+    this.state = undefined;
+    this.offSettings();
+    window.removeEventListener('keydown', this.onKeyDown);
+    document.removeEventListener('visibilitychange', this.onVisibilityChange);
   }
 
   bind(game: Phaser.Game): void {
@@ -104,15 +142,51 @@ export class GameApp {
     return this.options.current;
   }
 
-  private replace(layout: string, ...contents: HTMLElement[]): void {
+  private syncAccessibility(): void {
+    document.documentElement.lang = this.settings.language;
+    document.documentElement.dataset.reduceShake = String(this.settings.shake);
+    document.documentElement.dataset.reduceFlashes = String(this.settings.flashes);
+  }
+
+  private focusableElements(): HTMLElement[] {
+    return Array.from(
+      this.overlay.querySelectorAll<HTMLElement>(
+        'button:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      ),
+    );
+  }
+
+  private restoreGameFocus(): void {
+    if (document.activeElement instanceof HTMLElement && this.view.contains(document.activeElement))
+      document.activeElement.blur();
+    const canvas = this.game?.canvas;
+    if (canvas) {
+      if (canvas.tabIndex < 0) canvas.tabIndex = -1;
+      canvas.focus({ preventScroll: true });
+    }
+  }
+
+  private replace(
+    layout: string,
+    contents: HTMLElement[],
+    focusTarget: HTMLElement | null = null,
+  ): void {
     this.overlay.hidden = false;
     this.overlay.className = 'overlay ' + layout;
     this.overlay.replaceChildren(...contents);
+    const target = focusTarget ?? this.focusableElements().at(0);
+    if (target?.isConnected) target.focus({ preventScroll: true });
   }
 
-  private button(text: string, callback: () => void, className = ''): HTMLButtonElement {
+  private button(
+    text: string,
+    callback: () => void,
+    className = '',
+    action?: string,
+  ): HTMLButtonElement {
     const button = element('button', className, text);
     button.type = 'button';
+    if (action) button.dataset.action = action;
     button.addEventListener('click', () => {
       this.audio.unlock();
       callback();
@@ -123,25 +197,27 @@ export class GameApp {
   private panel(label: string): HTMLElement {
     const panel = element('section', 'panel');
     const heading = element('h2', 'panel-title', label);
+    heading.id = 'panel-title';
     heading.tabIndex = -1;
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-modal', 'true');
+    panel.setAttribute('aria-labelledby', heading.id);
     panel.append(heading);
-    requestAnimationFrame(() => {
-      if (heading.isConnected) heading.focus({ preventScroll: true });
-    });
     return panel;
   }
 
   loadingFailed(): void {
+    this.dismissOverlay = undefined;
     this.overlay.replaceChildren(
       element('p', 'loading', 'Hangman Paradox · Error de carga / Loading error'),
     );
   }
 
-  showMenu(): void {
+  showMenu(focusAction?: string): void {
     this.state?.dispose();
     this.state = undefined;
     this.paused = false;
-    this.ephemeralScreen = false;
+    this.dismissOverlay = undefined;
     this.hud.hide();
     this.audio.apply(this.settings, false);
     this.audio.playArea();
@@ -157,6 +233,7 @@ export class GameApp {
         this.start('story');
       },
       'choice primary',
+      'story',
     );
     story.append(element('small', '', locale.menu.storyDetail));
     const survivor = this.button(
@@ -165,6 +242,7 @@ export class GameApp {
         this.start('survivor');
       },
       'choice',
+      'survivor',
     );
     survivor.append(element('small', '', locale.menu.survivorDetail));
     choices.append(story, survivor);
@@ -177,37 +255,61 @@ export class GameApp {
             this.start('story', checkpoint);
           },
           'choice compact',
+          'resume',
         ),
       );
     const nav = element('nav', 'hero-nav');
-    nav.append(
-      this.button(locale.menu.rank, () => {
+    const rank = this.button(
+      locale.menu.rank,
+      () => {
         void this.ranking();
-      }),
-      this.button(locale.menu.credits, () => {
-        this.credits();
-      }),
-      this.button(locale.menu.settings, () => {
-        this.showSettings(false);
-      }),
-      this.button(locale.menu.quit, () => {
-        this.quit();
-      }),
-      this.button(
-        this.settings.language === 'en' ? 'ES' : 'EN',
-        () => {
-          this.change('language', this.settings.language === 'en' ? 'es' : 'en');
-          this.showMenu();
-        },
-        'language',
-      ),
+      },
+      '',
+      'rank',
     );
+    const credits = this.button(
+      locale.menu.credits,
+      () => {
+        this.credits();
+      },
+      '',
+      'credits',
+    );
+    const settings = this.button(
+      locale.menu.settings,
+      () => {
+        this.showSettings(false);
+      },
+      '',
+      'settings',
+    );
+    const quit = this.button(
+      locale.menu.quit,
+      () => {
+        this.quit();
+      },
+      '',
+      'quit',
+    );
+    const language = this.button(
+      this.settings.language === 'en' ? 'ES' : 'EN',
+      () => {
+        this.change('language', this.settings.language === 'en' ? 'es' : 'en');
+        this.showMenu('language');
+      },
+      'language',
+      'language',
+    );
+    nav.append(rank, credits, settings, quit, language);
     actions.append(meta, heading, choices, nav);
     page.append(
       actions,
       element('p', 'content-note', locale.menu.content + ' ' + locale.menu.desktop),
     );
-    this.replace('cover', page);
+    const focusTarget = focusAction
+      ? page.querySelector<HTMLElement>('[data-action="' + focusAction + '"]')
+      : story;
+    this.replace('cover', [page], focusTarget ?? story);
   }
 
   private start(mode: Mode, checkpoint?: CampaignSave): void {
@@ -226,15 +328,17 @@ export class GameApp {
     this.scoreSaved = false;
     this.retryCheckpoint = checkpoint ?? null;
     this.paused = false;
+    this.dismissOverlay = undefined;
     this.mode = mode;
     this.dialogue.reset();
     this.state = new GameState(this.events, this.world, mode, checkpoint);
     this.overlay.hidden = true;
     this.overlay.replaceChildren();
+    this.restoreGameFocus();
     this.audio.apply(this.settings, false);
-    this.game.scene.stop(previous);
+    this.game?.scene.stop(previous);
     const next = stageScenes[this.state.snapshot().stage];
-    this.game.scene.start(next);
+    this.game?.scene.start(next);
   }
 
   private lastScene = 'Level1Scene';
@@ -263,47 +367,61 @@ export class GameApp {
   private toMenu(): void {
     this.state?.dispose();
     this.state = undefined;
-    this.game.scene.stop(this.lastScene);
-    this.game.scene.start('MainMenuScene');
+    this.dismissOverlay = undefined;
+    this.game?.scene.stop(this.lastScene);
+    this.game?.scene.start('MainMenuScene');
   }
 
-  private pause(): void {
+  private pause(focusAction?: string): void {
     this.paused = true;
-    this.ephemeralScreen = false;
+    this.dismissOverlay = () => {
+      this.unpause();
+    };
     this.audio.apply(this.settings, true);
     const { menu } = this.locale;
     const panel = this.panel(menu.pause);
-    panel.append(
-      element('p', 'controls', menu.controls),
-      this.button(
-        menu.resumeGame,
-        () => {
-          this.unpause();
-        },
-        'primary',
-      ),
-      this.button(menu.settings, () => {
-        this.showSettings(true);
-      }),
-      this.button(menu.menu, () => {
-        this.toMenu();
-      }),
+    const resume = this.button(
+      menu.resumeGame,
+      () => {
+        this.unpause();
+      },
+      'primary',
+      'resume',
     );
-    this.replace('modal', panel);
+    const settings = this.button(
+      menu.settings,
+      () => {
+        this.showSettings(true);
+      },
+      '',
+      'settings',
+    );
+    const toMenu = this.button(
+      menu.menu,
+      () => {
+        this.toMenu();
+      },
+      '',
+      'menu',
+    );
+    panel.append(element('p', 'controls', menu.controls), resume, settings, toMenu);
+    const focusTarget = focusAction
+      ? panel.querySelector<HTMLElement>('[data-action="' + focusAction + '"]')
+      : resume;
+    this.replace('modal', [panel], focusTarget ?? resume);
   }
 
   private unpause(): void {
     this.paused = false;
-    this.ephemeralScreen = false;
+    this.dismissOverlay = undefined;
     this.audio.apply(this.settings, false);
     this.overlay.hidden = true;
     this.overlay.replaceChildren();
-    this.view.blur();
+    this.restoreGameFocus();
   }
 
   private change<K extends keyof Settings>(key: K, value: Settings[K]): void {
     this.options.update(key, value);
-    document.documentElement.lang = this.settings.language;
     this.audio.apply(this.settings, this.paused);
     if (key === 'language' && this.state) {
       const current = this.state.snapshot();
@@ -313,7 +431,11 @@ export class GameApp {
   }
 
   private showSettings(inGame: boolean): void {
-    this.ephemeralScreen = inGame;
+    const close = () => {
+      if (inGame) this.pause('settings');
+      else this.showMenu('settings');
+    };
+    this.dismissOverlay = close;
     const locale = this.locale;
     const panel = this.panel(locale.menu.settings);
     const select = element('select');
@@ -351,17 +473,15 @@ export class GameApp {
     });
     const volumeLabel = element('label', 'setting', locale.settings.volume);
     volumeLabel.append(volume);
-    panel.append(
-      volumeLabel,
-      this.button(locale.menu.back, () => {
-        if (inGame) this.pause();
-        else this.showMenu();
-      }),
-    );
-    this.replace(inGame ? 'modal' : 'cover modal', panel);
+    panel.append(volumeLabel, this.button(locale.menu.back, close, '', 'back'));
+    this.replace(inGame ? 'modal' : 'cover modal', [panel], select);
   }
 
   private credits(): void {
+    const close = () => {
+      this.showMenu('credits');
+    };
+    this.dismissOverlay = close;
     const { menu, credits } = this.locale;
     const panel = this.panel(menu.credits);
     const roles = element('dl', 'credits');
@@ -372,39 +492,36 @@ export class GameApp {
       [credits.script, 'Daniel · Paula · David · Marco'],
     ])
       roles.append(element('dt', '', label), element('dd', '', names));
-    panel.append(
-      roles,
-      this.button(menu.back, () => {
-        this.showMenu();
-      }),
-    );
-    this.replace('cover modal', panel);
+    const back = this.button(menu.back, close, '', 'back');
+    panel.append(roles, back);
+    this.replace('cover modal', [panel], back);
   }
 
   private quit(): void {
+    const close = () => {
+      this.showMenu('quit');
+    };
+    this.dismissOverlay = close;
     const { menu } = this.locale;
     const panel = this.panel(menu.closed);
-    panel.append(
-      this.button(menu.return, () => {
-        this.showMenu();
-      }),
-    );
-    this.replace('terminal modal', panel);
+    const back = this.button(menu.return, close, '', 'return');
+    panel.append(back);
+    this.replace('terminal modal', [panel], back);
   }
 
   private async ranking(fromResult = false): Promise<void> {
+    const close = () => {
+      const frame = this.state?.snapshot();
+      if (fromResult && frame) this.finish(frame);
+      else this.showMenu('rank');
+    };
+    this.dismissOverlay = close;
     const { menu, ranking, hud } = this.locale;
     const panel = this.panel(menu.rank);
     const table = element('div', 'rankings', ranking.loading);
-    panel.append(
-      table,
-      this.button(menu.back, () => {
-        const frame = this.state?.snapshot();
-        if (fromResult && frame) this.finish(frame);
-        else this.showMenu();
-      }),
-    );
-    this.replace(fromResult ? 'modal' : 'cover modal', panel);
+    const back = this.button(menu.back, close, '', 'back');
+    panel.append(table, back);
+    this.replace(fromResult ? 'modal' : 'cover modal', [panel], back);
     try {
       const scores = await leaderboard();
       if (scores.length === 0) {
@@ -434,6 +551,7 @@ export class GameApp {
 
   private finish(frame: GameFrame): void {
     this.paused = true;
+    this.dismissOverlay = undefined;
     this.audio.apply(this.settings, true);
     this.hud.hide();
     const locale = this.locale;
@@ -460,22 +578,29 @@ export class GameApp {
         }),
       );
     }
-    panel.append(
-      this.button(
-        locale.menu.restart,
-        () => {
-          this.openRun(
-            this.mode,
-            (frame.stage === 'defeat' ? this.retryCheckpoint : this.initialCheckpoint) ?? undefined,
-          );
-        },
-        'primary',
-      ),
-      this.button(locale.menu.menu, () => {
-        this.toMenu();
-      }),
+    const restart = this.button(
+      locale.menu.restart,
+      () => {
+        this.openRun(
+          this.mode,
+          (frame.stage === 'defeat' ? this.retryCheckpoint : this.initialCheckpoint) ?? undefined,
+        );
+      },
+      'primary',
+      'restart',
     );
-    this.replace('modal', panel);
+    panel.append(
+      restart,
+      this.button(
+        locale.menu.menu,
+        () => {
+          this.toMenu();
+        },
+        '',
+        'menu',
+      ),
+    );
+    this.replace('modal', [panel], restart);
   }
 
   private scoreForm(result: PlayResult): HTMLElement {
