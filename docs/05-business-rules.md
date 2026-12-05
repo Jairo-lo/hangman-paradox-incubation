@@ -11,16 +11,16 @@
 
 ## Integrantes y dominios
 
-| Integrante                   | Cuenta o identificador GitHub                     | Dominio                                                                 | Ramas desde develop                                                                   |
-| ---------------------------- | ------------------------------------------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| Jairo                        | `@Jairo-lo`                                       | Arquitectura, infraestructura, eventos, integración, campaña y Survivor | `feat/jairo-ft01.1-integracion-gobernanza`, `feat/jairo-ft01.2-campana-survivor`      |
-| Janine                       | `janine.sanchez@epn.edu.ec` · login por verificar | Físicas, colisiones, combate, inventario y shooter                      | `feat/janine-ft02.1-lane-physics`, `feat/janine-ft02.2-combate-shooter`               |
-| María                        | `@Maria-Alq`                                      | Inestabilidad, HUD, menús, accesibilidad y localización                 | `feat/maria-ft03.1-inestabilidad`, `feat/maria-ft03.2-hud-accesibilidad-localizacion` |
-| Britt                        | `@Britney1306`                                    | Generación, Policía/Sombra, escondites y escaleras                      | `feat/britt-ft04.1-multitudes`, `feat/britt-ft04.2-persecucion-escondites`            |
-| Leonardo                     | `@scorguss`                                       | Tiled, atlas finales, PostFX, WebAudio y burbujas                       | `feat/leonardo-ft05.1-realidad-activos`, `feat/leonardo-ft05.2-audio-narrativa`       |
-| Mely                         | Arte y animación                                  | Atlas, sprites, escenarios e iconos                                     | —                                                                                     |
-| Angel y Amaru                | Música y audio                                    | BGM, SFX y voz del cuy                                                  | —                                                                                     |
-| Daniel, Paula, David y Marco | Guion y diseño                                    | Textos y subtítulos ES/EN, secuencias y mapas                           | —                                                                                     |
+| Integrante                   | Cuenta o identificador GitHub | Dominio                                                                 | Ramas desde develop                                                                   |
+| ---------------------------- | ----------------------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Jairo                        | `@Jairo-lo`                   | Arquitectura, infraestructura, eventos, integración, campaña y Survivor | `feat/jairo-ft01.1-integracion-gobernanza`, `feat/jairo-ft01.2-campana-survivor`      |
+| Janine                       | `@Janine-Sanchez`             | Físicas, colisiones, combate, inventario y shooter                      | `feat/janine-ft02.1-lane-physics`, `feat/janine-ft02.2-combate-shooter`               |
+| María                        | `@Maria-Alq`                  | Inestabilidad, HUD, menús, accesibilidad y localización                 | `feat/maria-ft03.1-inestabilidad`, `feat/maria-ft03.2-hud-accesibilidad-localizacion` |
+| Britt                        | `@Britney1306`                | Generación, Policía/Sombra, escondites y escaleras                      | `feat/britt-ft04.1-multitudes`, `feat/britt-ft04.2-persecucion-escondites`            |
+| Leonardo                     | `@scorguss`                   | Tiled, atlas finales, PostFX, WebAudio y burbujas                       | `feat/leonardo-ft05.1-realidad-activos`, `feat/leonardo-ft05.2-audio-narrativa`       |
+| Mely                         | Arte y animación              | Atlas, sprites, escenarios e iconos                                     | —                                                                                     |
+| Angel y Amaru                | Música y audio                | BGM, SFX y voz del cuy                                                  | —                                                                                     |
+| Daniel, Paula, David y Marco | Guion y diseño                | Textos y subtítulos ES/EN, secuencias y mapas                           | —                                                                                     |
 
 ## Reglas de ingeniería
 
