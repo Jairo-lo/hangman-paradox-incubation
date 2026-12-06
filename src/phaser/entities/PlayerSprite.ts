@@ -14,24 +14,27 @@ export class PlayerSprite {
 
   update(player: MovementSnapshot, scroll: number, hidden: boolean): void {
     const dx = player.x - this.lastX;
-    const pose =
-      player.lane !== this.lastLane
-        ? 'switch_lane'
-        : player.running && dx !== 0
-          ? 'run'
-          : dx > 0
-            ? 'walk_forward'
-            : dx < 0
-              ? 'walk_backward'
-              : 'idle';
+    const laneChanged = player.lane !== this.lastLane;
+    const pose = laneChanged
+      ? 'switch_lane'
+      : player.running && dx !== 0
+        ? 'run'
+        : dx > 0
+          ? 'walk_forward'
+          : dx < 0
+            ? 'walk_backward'
+            : 'idle';
     if (dx !== 0) this.sprite.setFlipX(dx < 0);
-    const finishingAction =
-      this.sprite.anims.isPlaying && this.sprite.anims.currentAnim?.repeat === 0;
-    if (pose !== this.pose && !finishingAction) {
+    const finishingAction = this.sprite.anims.isPlaying && this.sprite.anims.repeat === 0;
+    if (laneChanged) {
+      // The logical collision lane changes immediately, so the visual foot must follow it.
+      this.sprite.play({ key: 'switch_lane', repeat: 0 });
+      this.pose = pose;
+    } else if (pose !== this.pose && !finishingAction) {
       this.pose = pose;
       this.sprite.play(pose);
     }
-    const y = this.sprite.y + (laneY(player.lane) - this.sprite.y) * 0.28;
+    const y = laneY(player.lane);
     this.sprite
       .setPosition(player.x - scroll, y)
       .setDepth(Math.round(y / 14))

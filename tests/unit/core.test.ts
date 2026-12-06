@@ -112,6 +112,29 @@ describe('instability and movement', () => {
     motion.tick(20, 0, false, [0, 600]);
     expect(motion.snapshot().stamina).toBe(100);
   });
+
+  // REQ-02.1.1 · CA-02.1.1.2 · TSK-02.1.1.2 · TST-02.1.1.2
+  it('restarts sprint only after crossing the recovery threshold', () => {
+    const motion = new LaneMovementLogic();
+    motion.place({ x: 500, lane: 1 });
+    motion.tick(4, 1, true, [0, 5000]);
+    expect(motion.snapshot().stamina).toBe(0);
+
+    motion.tick(1, 0, false, [0, 5000]);
+    motion.tick(2 / 21, 0, false, [0, 5000]);
+    expect(motion.snapshot().stamina).toBeCloseTo(23);
+    motion.tick(0.1, 1, true, [0, 5000]);
+    expect(motion.snapshot()).toMatchObject({ running: false, lane: 1 });
+
+    motion.tick(0.1, 0, false, [0, 5000]);
+    expect(motion.snapshot().stamina).toBeGreaterThanOrEqual(balance.movement.restartSprintAt);
+    motion.tick(0.1, -1, true, [0, 5000]);
+    expect(motion.snapshot().running).toBe(true);
+    motion.tick(0.1, 0, false, [0, 5000]);
+    expect(motion.snapshot().running).toBe(false);
+    motion.tick(0.1, 1, true, [0, 5000]);
+    expect(motion.snapshot().running).toBe(true);
+  });
 });
 
 describe('crowd, hideouts and pursuit', () => {
@@ -129,6 +152,20 @@ describe('crowd, hideouts and pursuit', () => {
       }
     }
     expect(new CrowdGenerator().row(100, 1)).toEqual([0, 2]);
+  });
+
+  // REQ-04.1.1 · CA-04.1.1.2 · TSK-04.1.1.2 · TST-04.1.1.2
+  it.each([1, 17, 42, 99])('keeps a continuous corridor at high density with seed %i', (seed) => {
+    let state = seed;
+    const crowd = new CrowdGenerator(() => {
+      state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+      return state / 2 ** 32;
+    });
+
+    for (const reserved of lanes) {
+      const occupied = new Set(lanes.flatMap(() => crowd.row(96, reserved)));
+      expect(occupied.has(reserved)).toBe(false);
+    }
   });
 
   // Trazabilidad del caso. REQ-04.2.2 · CA-04.2.2.1 · TSK-04.2.2.1 · TST-04.2.2.1
