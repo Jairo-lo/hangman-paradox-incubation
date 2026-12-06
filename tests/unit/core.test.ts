@@ -48,6 +48,10 @@ describe('instability and movement', () => {
     mind.collide(true);
     mind.collide(true);
     expect(mind.snapshot()).toMatchObject({ value: 100, fractures: 1, reality: 'fracture' });
+    mind.tick(0);
+    mind.tick(-2);
+    mind.tick(Number.NaN);
+    expect(mind.snapshot().remaining).toBe(13);
     mind.calm();
     mind.defeatCivilian();
     expect(mind.snapshot().value).toBe(85);
@@ -55,12 +59,19 @@ describe('instability and movement', () => {
     expect(mind.snapshot().remaining).toBe(12);
     mind.tick(12);
     expect(mind.snapshot()).toMatchObject({ value: 35, reality: 'normal', cooldown: 5 });
-    for (let i = 0; i < 4; i++) mind.collide();
+    mind.collide(true);
+    expect(mind.snapshot()).toMatchObject({ value: 55, reality: 'normal', fractures: 1 });
+    for (let i = 0; i < 3; i++) mind.collide();
     expect(mind.snapshot()).toMatchObject({ value: 100, reality: 'normal' });
     mind.tick(4);
     expect(mind.snapshot().reality).toBe('normal');
     mind.tick(1);
     expect(mind.snapshot().fractures).toBe(2);
+    mind.tick(13);
+    mind.collide();
+    mind.calm();
+    mind.tick(5);
+    expect(mind.snapshot()).toMatchObject({ reality: 'normal', cooldown: 0, fractures: 2 });
   });
 
   // Trazabilidad del caso. REQ-03.1.1 · CA-03.1.1.2 · TSK-03.1.1.2 · TST-03.1.1.2
@@ -68,6 +79,12 @@ describe('instability and movement', () => {
     const mind = new InstabilityManager();
     for (let i = 0; i < 5; i++) mind.collide();
     expect(mind.snapshot().reality).toBe('fracture');
+    for (let i = 0; i < balance.difficulty.length; i++) {
+      mind.restore({ ...mind.snapshot(), fractures: i });
+      expect(mind.difficulty()).toEqual(balance.difficulty[i]);
+    }
+    mind.restore({ ...mind.snapshot(), fractures: -3 });
+    expect(mind.difficulty()).toEqual(balance.difficulty[0]);
     mind.restore({ ...mind.snapshot(), fractures: 99 });
     expect(mind.difficulty()).toEqual({ density: 85, speed: 75, pressure: 80 });
   });
@@ -94,6 +111,29 @@ describe('instability and movement', () => {
     expect(motion.snapshot()).toMatchObject({ x: 0, running: true });
     motion.tick(20, 0, false, [0, 600]);
     expect(motion.snapshot().stamina).toBe(100);
+  });
+
+  // REQ-02.1.1 · CA-02.1.1.2 · TSK-02.1.1.2 · TST-02.1.1.2
+  it('restarts sprint only after crossing the recovery threshold', () => {
+    const motion = new LaneMovementLogic();
+    motion.place({ x: 500, lane: 1 });
+    motion.tick(4, 1, true, [0, 5000]);
+    expect(motion.snapshot().stamina).toBe(0);
+
+    motion.tick(1, 0, false, [0, 5000]);
+    motion.tick(2 / 21, 0, false, [0, 5000]);
+    expect(motion.snapshot().stamina).toBeCloseTo(23);
+    motion.tick(0.1, 1, true, [0, 5000]);
+    expect(motion.snapshot()).toMatchObject({ running: false, lane: 1 });
+
+    motion.tick(0.1, 0, false, [0, 5000]);
+    expect(motion.snapshot().stamina).toBeGreaterThanOrEqual(balance.movement.restartSprintAt);
+    motion.tick(0.1, -1, true, [0, 5000]);
+    expect(motion.snapshot().running).toBe(true);
+    motion.tick(0.1, 0, false, [0, 5000]);
+    expect(motion.snapshot().running).toBe(false);
+    motion.tick(0.1, 1, true, [0, 5000]);
+    expect(motion.snapshot().running).toBe(true);
   });
 });
 

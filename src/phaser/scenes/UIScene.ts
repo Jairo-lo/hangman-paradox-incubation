@@ -19,6 +19,10 @@ export function clock(seconds: number): string {
   );
 }
 
+function clampMeter(value: number): number {
+  return Number.isFinite(value) ? Math.min(100, Math.max(0, value)) : 0;
+}
+
 export class UIScene {
   readonly root = element('aside', 'hud');
   private readonly left = element('div', 'hud-left');
@@ -39,8 +43,13 @@ export class UIScene {
   }
 
   render(frame: GameFrame, locale: Locale): void {
+    const life = clampMeter(frame.life);
+    const stamina = clampMeter(frame.player.stamina);
+    const mind = clampMeter(frame.reality.value);
+    const shooterLife = clampMeter(frame.shooter.life);
     const key = [
       locale.menu.story,
+      locale.hud.life,
       frame.stage,
       frame.tutorial,
       frame.nearby,
@@ -48,17 +57,18 @@ export class UIScene {
       frame.inventory.weapon,
       frame.inventory.durability,
       frame.inventory.calmers,
-      Math.round(frame.life),
-      Math.round(frame.player.stamina),
-      Math.round(frame.reality.value),
+      Math.round(life),
+      Math.round(stamina),
+      Math.round(mind),
       frame.victims,
       frame.points,
       frame.floor,
+      frame.floors,
       frame.wave,
       Math.floor(frame.elapsed),
       frame.remaining === null ? '' : Math.ceil(frame.remaining),
       frame.reality.reality,
-      frame.shooter.life,
+      Math.round(shooterLife),
       frame.shooter.hits,
       frame.shooter.wave,
     ].join('|');
@@ -72,13 +82,10 @@ export class UIScene {
     this.root.classList.toggle('fractured', fractured);
     const shooting = frame.stage === 'shooter';
     this.left.replaceChildren(
-      this.meter(hud.life, shooting ? frame.shooter.life : frame.life, 'life'),
+      this.meter(hud.life, shooting ? shooterLife : life, 'life'),
       ...(shooting
         ? []
-        : [
-            this.meter(hud.stamina, frame.player.stamina, 'stamina'),
-            this.meter(hud.mind, frame.reality.value, 'mind'),
-          ]),
+        : [this.meter(hud.stamina, stamina, 'stamina'), this.meter(hud.mind, mind, 'mind')]),
     );
     const details = shooting
       ? [
@@ -124,12 +131,17 @@ export class UIScene {
   }
 
   private meter(name: string, value: number, cls: string): HTMLElement {
+    const clamped = clampMeter(value);
+    const rounded = Math.round(clamped);
     const row = element('div', 'meter-line');
-    row.append(element('span', '', name), element('strong', '', String(Math.round(value))));
+    row.append(element('span', '', name), element('strong', '', String(rounded)));
     const bar = element('progress', cls);
     bar.max = 100;
-    bar.value = value;
+    bar.value = clamped;
     bar.setAttribute('aria-label', name);
+    bar.setAttribute('aria-valuemin', '0');
+    bar.setAttribute('aria-valuemax', '100');
+    bar.setAttribute('aria-valuenow', String(rounded));
     row.append(bar);
     return row;
   }
