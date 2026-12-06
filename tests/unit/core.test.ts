@@ -154,6 +154,20 @@ describe('crowd, hideouts and pursuit', () => {
     expect(new CrowdGenerator().row(100, 1)).toEqual([0, 2]);
   });
 
+  // REQ-04.1.1 · CA-04.1.1.2 · TSK-04.1.1.2 · TST-04.1.1.2
+  it.each([1, 17, 42, 99])('keeps a continuous corridor at high density with seed %i', (seed) => {
+    let state = seed;
+    const crowd = new CrowdGenerator(() => {
+      state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+      return state / 2 ** 32;
+    });
+
+    for (const reserved of lanes) {
+      const occupied = new Set(lanes.flatMap(() => crowd.row(96, reserved)));
+      expect(occupied.has(reserved)).toBe(false);
+    }
+  });
+
   // Trazabilidad del caso. REQ-04.2.2 · CA-04.2.2.1 · TSK-04.2.2.1 · TST-04.2.2.1
   it('expires hideouts and allows leaving them, but refuses a closed door', () => {
     const door = new HideoutDoorLogic();
