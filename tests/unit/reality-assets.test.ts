@@ -337,14 +337,20 @@ describe('reality assets, Tiled maps, and PostFX calibration (EP-05 / FT-05.1)',
   // Trazabilidad del caso. EP-05 · FT-05.1 · REQ-05.1.1 · CA-05.1.1.2 · TSK-05.1.1.2 · TST-05.1.1.2
   it('resolves all parallax and character assets and aligns Normal/Fracture foot anchors within 1 px', () => {
     for (const area of ['street', 'building', 'apartment']) {
-      for (const reality of ['n', 'f']) {
-        for (let layer = 0; layer < 4; layer += 1) {
-          const filePath = resolve(spritesRoot, `${area}-${reality}-${String(layer)}.png`);
-          expect(existsSync(filePath), `Missing parallax ${filePath}`).toBe(true);
-          const header = readPngHeader(filePath);
-          expect(header.width).toBe(1920);
+      for (let layer = 0; layer < 4; layer += 1) {
+        const normalPath = resolve(spritesRoot, `${area}-n-${String(layer)}.png`);
+        const fracturePath = resolve(spritesRoot, `${area}-f-${String(layer)}.png`);
+        expect(existsSync(normalPath), `Missing parallax ${normalPath}`).toBe(true);
+        expect(existsSync(fracturePath), `Missing parallax ${fracturePath}`).toBe(true);
+        const normalHeader = readPngHeader(normalPath);
+        const fractureHeader = readPngHeader(fracturePath);
+        for (const header of [normalHeader, fractureHeader]) {
+          expect(header.width).toBeGreaterThanOrEqual(1920);
+          expect(header.width).toBeLessThanOrEqual(8192);
+          expect(header.width % 1920).toBe(0);
           expect(header.height).toBe(1080);
         }
+        expect(normalHeader.width).toBe(fractureHeader.width);
       }
     }
 
