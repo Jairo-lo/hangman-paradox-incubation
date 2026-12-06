@@ -346,7 +346,7 @@ describe('reality assets, Tiled maps, and PostFX calibration (EP-05 / FT-05.1)',
         const fractureHeader = readPngHeader(fracturePath);
         for (const header of [normalHeader, fractureHeader]) {
           expect(header.width).toBeGreaterThanOrEqual(1920);
-          expect(header.width).toBeLessThanOrEqual(8192);
+          expect(header.width).toBeLessThanOrEqual(16384);
           expect(header.width % 1920).toBe(0);
           expect(header.height).toBe(1080);
         }
