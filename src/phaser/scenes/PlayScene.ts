@@ -29,6 +29,7 @@ class PlayScene extends Phaser.Scene {
   private cuy!: Phaser.GameObjects.Image;
   private actors = new Map<number, PedestrianEntity>();
   private targets = new Map<number, Phaser.GameObjects.Image>();
+  private reticleHitUntil = 0;
   private keys!: Record<'a' | 'd' | 'left' | 'right' | 'shift', Phaser.Input.Keyboard.Key>;
   private scroll = 0;
   private visualTime = 0;
@@ -65,12 +66,12 @@ class PlayScene extends Phaser.Scene {
     this.interactions = new InteractableItems(this);
     this.bubbles = new DialogueBubbleRenderer(this);
     this.fx = new PostFXPipeline(this);
-    this.reticle = this.add.image(0, 0, 'reticle').setDepth(130).setVisible(false);
+    this.reticle = this.add.image(0, 0, 'reticle').setDepth(130).setScale(0.52).setVisible(false);
     this.pistol = this.add
       .image(WIDTH - 120, HEIGHT - 100, 'pistol')
       .setOrigin(0.2, 0.7)
       .setDepth(129)
-      .setScale(1.8)
+      .setScale(1.5)
       .setVisible(false);
     this.cuy = this.add.image(1435, 721, 'cuy').setDepth(32).setScale(0.84).setVisible(false);
     const keyboard = this.input.keyboard;
@@ -114,6 +115,13 @@ class PlayScene extends Phaser.Scene {
 
   private readonly fire = (pointer: Phaser.Input.Pointer): void => {
     if (!pointer.leftButtonDown() || this.app.paused) return;
+    if (this.frame.stage === 'shooter') {
+      const hit = this.frame.shooter.targets.some(
+        (target) =>
+          Math.hypot(pointer.x - target.x, pointer.y - target.y) <= shooterHitRadius(target.ttl),
+      );
+      if (hit) this.reticleHitUntil = this.visualTime + 0.12;
+    }
     if (this.frame.stage === 'shooter' && this.outro.length < 48)
       this.outro.push([pointer.x, pointer.y]);
     this.app.command({
@@ -251,7 +259,10 @@ class PlayScene extends Phaser.Scene {
         this.targets.delete(id);
       }
     const pointer = this.input.activePointer;
-    this.reticle.setVisible(shooting).setPosition(pointer.x, pointer.y);
+    this.reticle
+      .setTexture(this.reticleHitUntil > this.visualTime ? 'reticle-hit' : 'reticle')
+      .setVisible(shooting)
+      .setPosition(pointer.x, pointer.y);
     this.pistol
       .setVisible(shooting)
       .setRotation(Phaser.Math.Angle.Between(this.pistol.x, this.pistol.y, pointer.x, pointer.y));
