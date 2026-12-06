@@ -112,8 +112,8 @@ function measureFrameMetrics(
       const a = png.channels === 4 ? png.pixels[idx + 3] : 255;
       if (a > 0) {
         bottomY = localY + 1;
-        if (r === 255 && g === 255 && b === 255) hasWhiteEye = true;
-        if (r === 255 && g === 30 && b === 30) hasRedEye = true;
+        if (a > 128 && r >= 240 && g >= 240 && b >= 240) hasWhiteEye = true;
+        if (a > 128 && r >= 160 && g <= 65 && b <= 65) hasRedEye = true;
       }
     }
   }
