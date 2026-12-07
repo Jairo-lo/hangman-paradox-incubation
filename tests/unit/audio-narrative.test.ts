@@ -502,24 +502,55 @@ describe('dynamic audio mixer and narrative bubbles (EP-05 / FT-05.2)', () => {
       const triggeredVoices: string[] = [];
       const seenTexts: string[] = [];
 
-      // Simulate rapid player skipping across all 8 reveal lines.
+      // Simulate rapid player skipping across all 8 reveal lines (including voiced -> silent & last line).
       while (track.active) {
         const text = track.tick(0.05, locale, (key) => {
-          triggeredVoices.push(key);
+          if (key) triggeredVoices.push(key);
           mixer.voice(language, key);
         });
         seenTexts.push(text);
         await flushAsync();
+        const voicesBeforeSkip = harness.sources.length;
         track.skipLine();
+        if (voicesBeforeSkip === 1) {
+          // Next line (reveal-2) is unvoiced; ticking must immediately cut reveal-1's voice.
+          const unvoiced = track.tick(0.05, locale, (key) => {
+            if (key) triggeredVoices.push(key);
+            mixer.voice(language, key);
+          });
+          seenTexts.push(unvoiced);
+          expect(harness.sources[0].stoppedCount).toBe(1);
+          await flushAsync();
+          track.skipLine();
+        }
       }
+
+      // One tick after skipping the final voiced line (reveal-7) must stop the last voice cleanly.
+      expect(
+        track.tick(0.05, locale, (key) => {
+          if (key) triggeredVoices.push(key);
+          mixer.voice(language, key);
+        }),
+      ).toBe('');
 
       expect(seenTexts).toEqual(locale.dialogue.reveal);
       expect(triggeredVoices).toEqual(['reveal-1', 'reveal-3', 'reveal-4', 'reveal-6', 'reveal-7']);
-      // Every previous cuy voice must be stopped before the next starts (no overlap on fast skip).
+      // ALL 5 cuy voices (including the last one on exit) must be stopped with no trailing audio.
       expect(harness.sources).toHaveLength(5);
-      for (let i = 0; i < harness.sources.length - 1; i += 1) {
-        expect(harness.sources[i].stoppedCount).toBe(1);
+      for (const source of harness.sources) {
+        expect(source.stoppedCount).toBe(1);
       }
+
+      // Also verify pausing/finishing (as GameApp.finish does on reveal exit) cuts an active voice.
+      mixer.voice(language, 'reveal-7');
+      await flushAsync();
+      const trailingVoice = harness.sources.at(-1);
+      expect(trailingVoice?.stoppedCount).toBe(0);
+      mixer.apply(
+        { language, shake: false, flashes: false, mute: false, volume: 0.75, telemetry: false },
+        true,
+      );
+      expect(trailingVoice?.stoppedCount).toBe(1);
 
       // Confirm story completion transition once reveal dialogue finishes.
       const events = new TypedEventBus<GameEvents>();

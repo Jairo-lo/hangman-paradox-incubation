@@ -43,11 +43,15 @@ export class DialogueTrack {
   private queue: DialogueEntry[] = [];
   private remaining = 0;
   private startLine = false;
+  private currentVoiced = false;
+  private stopVoicePending = false;
 
   reset(): void {
+    if (this.currentVoiced) this.stopVoicePending = true;
     this.queue = [];
     this.remaining = 0;
     this.startLine = false;
+    this.currentVoiced = false;
   }
 
   add(cue: Cue, locale: Locale): void {
@@ -60,10 +64,16 @@ export class DialogueTrack {
 
   tick(seconds: number, locale: Locale, voice: (key: string) => void): string {
     const current = this.queue.at(0);
-    if (!current) return '';
+    if (!current) {
+      if (this.stopVoicePending) {
+        this.stopVoicePending = false;
+        voice('');
+      }
+      return '';
+    }
     const text = locale.dialogue[current.cue].at(current.line);
     if (text === undefined) {
-      this.skipLine();
+      this.advanceLine();
       return '';
     }
     const dt = Number.isFinite(seconds) && seconds > 0 ? seconds : 0;
@@ -71,11 +81,22 @@ export class DialogueTrack {
       this.startLine = false;
       this.remaining = Math.max(1.95, Math.min(4.6, text.length / 24 + 0.9));
       if (VOICED_LINES[current.cue]?.includes(current.line)) {
+        this.currentVoiced = true;
+        this.stopVoicePending = false;
         voice(current.cue + '-' + String(current.line));
+      } else {
+        this.currentVoiced = false;
+        if (this.stopVoicePending) {
+          this.stopVoicePending = false;
+          voice('');
+        }
       }
+    } else if (this.stopVoicePending) {
+      this.stopVoicePending = false;
+      voice('');
     }
     this.remaining = Math.max(0, this.remaining - dt);
-    if (this.remaining === 0) this.skipLine();
+    if (this.remaining === 0) this.advanceLine();
     return text;
   }
 
@@ -93,8 +114,14 @@ export class DialogueTrack {
   }
 
   skipLine(): void {
+    if (this.currentVoiced) this.stopVoicePending = true;
+    this.advanceLine();
+  }
+
+  private advanceLine(): void {
     this.queue.shift();
     this.remaining = 0;
+    this.currentVoiced = false;
     this.startLine = this.active;
   }
 }

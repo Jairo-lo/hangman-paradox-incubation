@@ -156,6 +156,10 @@ export class AudioMixerController {
 
   apply(settings: Settings, paused: boolean): void {
     this.settings = settings;
+    if (settings.mute || paused) {
+      this.voiceSerial += 1;
+      this.stopVoice();
+    }
     if (this.context && this.master) {
       const volume = Number.isFinite(settings.volume)
         ? Math.max(0, Math.min(1, settings.volume))
@@ -303,10 +307,11 @@ export class AudioMixerController {
   }
 
   voice(language: Language, key: string): void {
-    const clip = language + '-' + key;
-    this.lastVoice = clip;
     const serial = ++this.voiceSerial;
     this.stopVoice();
+    if (!key) return;
+    const clip = language + '-' + key;
+    this.lastVoice = clip;
     this.effect('voice/' + clip, VOICE_GAIN, true, Number.POSITIVE_INFINITY, serial);
   }
 
