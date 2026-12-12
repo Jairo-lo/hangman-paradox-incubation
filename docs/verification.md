@@ -30,6 +30,16 @@ El ZIP web contiene `index.html` en la raíz y recursos con rutas relativas. Sí
 
 ## Validación humana de Fase 4
 
+Antes de empezar, registra el commit de `develop`, el navegador y el idioma de cada partida. Abre la compilación de producción con los mapas completos. En cada caso anota el resultado observado, los pasos para repetirlo y, si ayuda a explicar el resultado, adjunta una captura o un video al TST de la matriz.
+
+| Recorrido                      | Evidencia de aceptación                                                                                                                                                                                                                                                                                            | Responsable de revisar el resultado |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------- |
+| La Calle                       | Recorrer los tres carriles y usar el corredor libre en multitudes densas ([CA-02.1.1.1](../specs/README.md#ca-02111), [CA-04.1.1.1](../specs/README.md#ca-04111)).                                                                                                                                                 | Janine y Britt                      |
+| El Edificio completo           | Activar el ascensor, probar persecución y puertas, subir una planta por cada interacción con las escaleras y salir en la tercera ([CA-04.1.2.1](../specs/README.md#ca-04121), [CA-04.2.1.2](../specs/README.md#ca-04212), [CA-04.2.2.1](../specs/README.md#ca-04221), [CA-04.2.2.2](../specs/README.md#ca-04222)). | Britt                               |
+| Apartamento y shooter          | Perder y restaurar el punto de control con los contadores conservados. Repetir la partida, ganar y llegar a la revelación ([CA-01.2.1.1](../specs/README.md#ca-01211), [CA-01.2.1.2](../specs/README.md#ca-01212)).                                                                                                | Jairo y Janine                      |
+| Survivor                       | Completar oleadas, comprobar sus recompensas y publicar un puntaje. Verificar el reintento y la consulta de clasificación con la prueba de API ([CA-01.2.2.1](../specs/README.md#ca-01221), [CA-01.2.2.2](../specs/README.md#ca-01222)).                                                                           | Jairo                               |
+| Presentación y cierre en ES/EN | Revisar el HUD y la navegación por teclado. Comparar Normal y Fractura con y sin reducción visual, y saltar una línea con voz antes de confirmar el final en ambos idiomas ([CA-03.2.1.1](../specs/README.md#ca-03211), [CA-05.1.2.2](../specs/README.md#ca-05122), [CA-05.2.2.2](../specs/README.md#ca-05222)).   | María y Leonardo                    |
+
 El equipo creativo debe revisar legibilidad de las dos realidades, interpretación y acento del cuy, mezcla y coherencia artística. Usa la opción de telemetría previa a cada sesión. En una instancia de pruebas se puede consultar el resultado agregado con:
 
 ```sh
