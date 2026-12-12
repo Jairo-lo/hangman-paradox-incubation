@@ -16,7 +16,17 @@ export class InventorySystem {
   }
 
   restore(state: InventorySnapshot): void {
-    this.state = { ...state };
+    const maxDurability = state.weapon ? balance.weapons[state.weapon].durability : 0;
+    const durability = Number.isFinite(state.durability)
+      ? Math.max(0, Math.min(maxDurability, Math.floor(state.durability)))
+      : 0;
+    this.state = {
+      weapon: durability > 0 ? state.weapon : null,
+      durability,
+      calmers: Number.isFinite(state.calmers)
+        ? Math.max(0, Math.min(balance.campaign.maxCalmers, Math.floor(state.calmers)))
+        : 0,
+    };
   }
 
   pick(item: Pickup): boolean {
@@ -38,7 +48,7 @@ export class InventorySystem {
 
   swing(): void {
     if (this.state.weapon === null) return;
-    this.state.durability -= 1;
+    this.state.durability = Math.max(0, this.state.durability - 1);
     if (this.state.durability === 0) this.state.weapon = null;
   }
 }

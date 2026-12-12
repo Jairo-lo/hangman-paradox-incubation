@@ -172,7 +172,7 @@ describe('campaign through the event bus', () => {
     ]);
     run.go(600);
     run.interact();
-    expect(run.frame().stage).toBe('shooter');
+    expect(run.frame()).toMatchObject({ stage: 'shooter', nearby: null });
     const campaign = run.frame();
     run.lane(1);
     run.send({ type: 'calm' });
@@ -220,6 +220,25 @@ describe('campaign through the event bus', () => {
       victims: 2,
     });
     expect(run.results[0]).toMatchObject({ mode: 'story', level: 3, outcome: 'shooter' });
+  });
+
+  // REQ-02.2.2 · CA-02.2.2.1 · TSK-02.2.2.1 · TST-02.2.2.1
+  it('allows the first shooter shot after a melee attack in the apartment', () => {
+    const run = start('story', {
+      ...checkpoint,
+      level: 3,
+      reality: { ...checkpoint.reality, reality: 'fracture', remaining: 13 },
+    });
+    run.go(600);
+    run.hit(610);
+    run.interact();
+    expect(run.frame().stage).toBe('shooter');
+    run.step(0.6);
+    const [target] = run.frame().shooter.targets;
+    expect(target).toBeDefined();
+    run.hit(target.x, target.y);
+    expect(run.frame().shooter.hits).toBe(1);
+    expect(run.frame()).toMatchObject({ life: 78, points: 100, victims: 2 });
   });
 
   // Trazabilidad del caso. REQ-04.2.1 · CA-04.2.1.1 · TSK-04.2.1.1 · TST-04.2.1.1
