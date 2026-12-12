@@ -1,6 +1,7 @@
 import balance from '../config/balance.json';
 
 const settings = balance.shooter;
+export const shooterHitRadius = (ttl: number): number => 85 + ttl * 7;
 const portals = [
   { x: 425, y: 505 },
   { x: 960, y: 415 },
@@ -33,7 +34,7 @@ export class ShooterWaveLogic {
   fire(x: number, y: number): boolean {
     if (this.state.result !== 'playing') return false;
     const hit = this.state.targets.findIndex(
-      (target) => Math.hypot(x - target.x, y - target.y) <= 95,
+      (target) => Math.hypot(x - target.x, y - target.y) <= shooterHitRadius(target.ttl),
     );
     if (hit < 0) return false;
     this.state.targets.splice(hit, 1);
