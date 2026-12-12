@@ -10,6 +10,8 @@
 
 ## Reproducir
 
+Los comandos locales requieren Node.js 22.12 o superior. Las imágenes Docker usan Node.js 22.
+
 ```sh
 npm ci
 npm run lint
