@@ -239,7 +239,7 @@ describe('reality assets, Tiled maps, and PostFX calibration (EP-05 / FT-05.1)',
     expect(characters.meta.size.w).toBeLessThanOrEqual(2048);
     expect(characters.meta.size.h).toBeLessThanOrEqual(2048);
 
-    const protagonistCycles = [
+    const standardCycles = [
       'idle',
       'walk_forward',
       'walk_backward',
@@ -249,15 +249,18 @@ describe('reality assets, Tiled maps, and PostFX calibration (EP-05 / FT-05.1)',
       'throw_stone',
       'hurt',
       'death',
+      'pedestrian',
+      'white',
+      'red',
+      'shadow',
     ] as const;
-    const pedestrianCycles = ['pedestrian', 'white', 'red'] as const;
-    const pursuerCycles = ['police', 'shadow'] as const;
+    const policeCycle = ['police'] as const;
     const frames = characters.frames as Record<
       string,
       { frame: { x: number; y: number; w: number; h: number } }
     >;
 
-    for (const cycle of protagonistCycles) {
+    for (const cycle of standardCycles) {
       for (let i = 0; i < 4; i += 1) {
         const entry = frames[`${cycle}-${String(i)}`];
         expect(entry, `Missing frame ${cycle}-${String(i)}`).toBeDefined();
@@ -265,15 +268,7 @@ describe('reality assets, Tiled maps, and PostFX calibration (EP-05 / FT-05.1)',
         expect(entry.frame.h).toBe(256);
       }
     }
-    for (const cycle of pedestrianCycles) {
-      for (let i = 0; i < 4; i += 1) {
-        const entry = frames[`${cycle}-${String(i)}`];
-        expect(entry, `Missing frame ${cycle}-${String(i)}`).toBeDefined();
-        expect(entry.frame.w).toBe(128);
-        expect(entry.frame.h).toBe(192);
-      }
-    }
-    for (const cycle of pursuerCycles) {
+    for (const cycle of policeCycle) {
       for (let i = 0; i < 4; i += 1) {
         const entry = frames[`${cycle}-${String(i)}`];
         expect(entry, `Missing frame ${cycle}-${String(i)}`).toBeDefined();
@@ -388,10 +383,14 @@ describe('reality assets, Tiled maps, and PostFX calibration (EP-05 / FT-05.1)',
       expect(white.hasWhiteEye).toBe(true);
       expect(red.hasRedEye).toBe(true);
 
-      const police = measureFrameMetrics(atlasPng, frames[`police-${String(i)}`].frame);
-      const shadow = measureFrameMetrics(atlasPng, frames[`shadow-${String(i)}`].frame);
+      const policeFrame = frames[`police-${String(i)}`].frame;
+      const shadowFrame = frames[`shadow-${String(i)}`].frame;
+      const police = measureFrameMetrics(atlasPng, policeFrame);
+      const shadow = measureFrameMetrics(atlasPng, shadowFrame);
       expect(police.bottomY).toBeGreaterThan(0);
-      expect(Math.abs(police.bottomY - shadow.bottomY)).toBeLessThanOrEqual(1);
+      const policeFootOffset = police.bottomY - policeFrame.h * 0.96;
+      const shadowFootOffset = shadow.bottomY - shadowFrame.h * 0.96;
+      expect(Math.abs(policeFootOffset - shadowFootOffset)).toBeLessThanOrEqual(1);
       expect(shadow.hasRedEye).toBe(true);
     }
   });
