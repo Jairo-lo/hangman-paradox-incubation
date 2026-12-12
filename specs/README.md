@@ -36,10 +36,10 @@ Cada fila enlaza el caso y sus evidencias. `REQ`, `CA`, `TSK` y `TST` comparten 
 | [EP-04](#ep-04) | [FT-04.1](#ft-041) | [REQ-04.1.1](#req-0411) | [CA-04.1.1.2](#ca-04112) | [TSK-04.1.1.2](#tsk-04112) | [TST-04.1.1.2](#tst-04112) | `feat/britt-ft04.1-multitudes`                     | `src/domain/ai/CrowdGenerator.ts`                                                                                | Britt    | —                                     | [FASE-1](../planning/roadmap.md#fase-1) | Pendiente de ejecución       |
 | [EP-04](#ep-04) | [FT-04.1](#ft-041) | [REQ-04.1.2](#req-0412) | [CA-04.1.2.1](#ca-04121) | [TSK-04.1.2.1](#tsk-04121) | [TST-04.1.2.1](#tst-04121) | `feat/britt-ft04.1-multitudes`                     | `src/domain/state/GameState.ts`                                                                                  | Britt    | —                                     | [FASE-2](../planning/roadmap.md#fase-2) | Base unitaria                |
 | [EP-04](#ep-04) | [FT-04.1](#ft-041) | [REQ-04.1.2](#req-0412) | [CA-04.1.2.2](#ca-04122) | [TSK-04.1.2.2](#tsk-04122) | [TST-04.1.2.2](#tst-04122) | `feat/britt-ft04.1-multitudes`                     | `src/domain/state/GameState.ts`, `src/phaser/entities/PedestrianEntity.ts`                                       | Britt    | Mapas Tiled de Leonardo               | [FASE-2](../planning/roadmap.md#fase-2) | Pendiente de ejecución       |
-| [EP-04](#ep-04) | [FT-04.1](#ft-041) | [REQ-04.1.3](#req-0413) | [CA-04.1.3.1](#ca-04131) | [TSK-04.1.3.1](#tsk-04131) | [TST-04.1.3.1](#tst-04131) | `feat/jairo-multitudes-carriles`                   | `src/domain/ai/CrowdGenerator.ts`                                                                                | Jairo    | Revisión de Britt                     | [FASE-4](../planning/roadmap.md#fase-4) | Pendiente de ejecución       |
-| [EP-04](#ep-04) | [FT-04.1](#ft-041) | [REQ-04.1.3](#req-0413) | [CA-04.1.3.2](#ca-04132) | [TSK-04.1.3.2](#tsk-04132) | [TST-04.1.3.2](#tst-04132) | `feat/jairo-multitudes-carriles`                   | `src/domain/state/GameState.ts`                                                                                  | Jairo    | Revisión de Britt                     | [FASE-4](../planning/roadmap.md#fase-4) | Pendiente de ejecución       |
-| [EP-04](#ep-04) | [FT-04.1](#ft-041) | [REQ-04.1.3](#req-0413) | [CA-04.1.3.3](#ca-04133) | [TSK-04.1.3.3](#tsk-04133) | [TST-04.1.3.3](#tst-04133) | `feat/jairo-multitudes-carriles`                   | `src/domain/config/balance.json`                                                                                 | Jairo    | —                                     | [FASE-4](../planning/roadmap.md#fase-4) | Pendiente de ejecución       |
-| [EP-04](#ep-04) | [FT-04.1](#ft-041) | [REQ-04.1.3](#req-0413) | [CA-04.1.3.4](#ca-04134) | [TSK-04.1.3.4](#tsk-04134) | [TST-04.1.3.4](#tst-04134) | `feat/jairo-multitudes-carriles`                   | `src/phaser/scenes/PlayScene.ts`                                                                                 | Jairo    | —                                     | [FASE-4](../planning/roadmap.md#fase-4) | Pendiente de ejecución       |
+| [EP-04](#ep-04) | [FT-04.1](#ft-041) | [REQ-04.1.3](#req-0413) | [CA-04.1.3.1](#ca-04131) | [TSK-04.1.3.1](#tsk-04131) | [TST-04.1.3.1](#tst-04131) | `feat/jairo-multitudes-carriles`                   | `src/domain/ai/CrowdGenerator.ts`                                                                                | Jairo    | Revisión de Britt                     | [FASE-4](../planning/roadmap.md#fase-4) | Verificado en Vitest         |
+| [EP-04](#ep-04) | [FT-04.1](#ft-041) | [REQ-04.1.3](#req-0413) | [CA-04.1.3.2](#ca-04132) | [TSK-04.1.3.2](#tsk-04132) | [TST-04.1.3.2](#tst-04132) | `feat/jairo-multitudes-carriles`                   | `src/domain/state/GameState.ts`                                                                                  | Jairo    | Revisión de Britt                     | [FASE-4](../planning/roadmap.md#fase-4) | Verificado en Vitest         |
+| [EP-04](#ep-04) | [FT-04.1](#ft-041) | [REQ-04.1.3](#req-0413) | [CA-04.1.3.3](#ca-04133) | [TSK-04.1.3.3](#tsk-04133) | [TST-04.1.3.3](#tst-04133) | `feat/jairo-multitudes-carriles`                   | `src/domain/config/balance.json`                                                                                 | Jairo    | —                                     | [FASE-4](../planning/roadmap.md#fase-4) | Verificado en Vitest         |
+| [EP-04](#ep-04) | [FT-04.1](#ft-041) | [REQ-04.1.3](#req-0413) | [CA-04.1.3.4](#ca-04134) | [TSK-04.1.3.4](#tsk-04134) | [TST-04.1.3.4](#tst-04134) | `feat/jairo-multitudes-carriles`                   | `src/phaser/scenes/PlayScene.ts`                                                                                 | Jairo    | —                                     | [FASE-4](../planning/roadmap.md#fase-4) | Verificado en Chromium       |
 | [EP-04](#ep-04) | [FT-04.2](#ft-042) | [REQ-04.2.1](#req-0421) | [CA-04.2.1.1](#ca-04211) | [TSK-04.2.1.1](#tsk-04211) | [TST-04.2.1.1](#tst-04211) | `feat/britt-ft04.2-persecucion-escondites`         | `src/domain/state/GameState.ts`, `src/domain/ai/PursuerLogic.ts`                                                 | Britt    | —                                     | [FASE-2](../planning/roadmap.md#fase-2) | Base unitaria                |
 | [EP-04](#ep-04) | [FT-04.2](#ft-042) | [REQ-04.2.1](#req-0421) | [CA-04.2.1.2](#ca-04212) | [TSK-04.2.1.2](#tsk-04212) | [TST-04.2.1.2](#tst-04212) | `feat/britt-ft04.2-persecucion-escondites`         | `src/domain/ai/PursuerLogic.ts`, `src/phaser/entities/PursuerEntity.ts`                                          | Britt    | —                                     | [FASE-2](../planning/roadmap.md#fase-2) | Base unitaria                |
 | [EP-04](#ep-04) | [FT-04.2](#ft-042) | [REQ-04.2.2](#req-0422) | [CA-04.2.2.1](#ca-04221) | [TSK-04.2.2.1](#tsk-04221) | [TST-04.2.2.1](#tst-04221) | `feat/britt-ft04.2-persecucion-escondites`         | `src/domain/ai/HideoutDoorLogic.ts`                                                                              | Britt    | —                                     | [FASE-2](../planning/roadmap.md#fase-2) | Base unitaria                |
@@ -602,7 +602,7 @@ Variar las formaciones y rotar el carril libre por tramos. Responsable Jairo. Ob
 
 ###### TST-04.1.3.1
 
-Repetir semillas fijas en ambos modos y registrar la ocupación por carril. Estado de evidencia pendiente de ejecución.
+Verificado con las semillas 1, 17, 42 y 99 a densidades 23 y 96. El patrón anterior excluye el carril superior y el nuevo usa los tres a lo largo de la secuencia, con uno o dos NPC por formación. Las partidas simuladas confirman la rotación en La Calle y Survivor. [Pruebas del generador](../tests/unit/crowd-routes.test.ts) · [Pruebas de campaña](../tests/unit/campaign.test.ts).
 
 ##### CA-04.1.3.2
 
@@ -618,7 +618,7 @@ Escalonar los NPC y dejar distancia de transición antes de mover el corredor. R
 
 ###### TST-04.1.3.2
 
-Probar densidad máxima, distintas velocidades de NPC y cruces entre formaciones. Verificar posición, margen de colisión y tiempo de reacción. Estado de evidencia pendiente de ejecución.
+Verificado con comandos de cambio de carril y avance a velocidad de marcha. Las pruebas cubren cambios de dos carriles sin perder vida y miden el tiempo entre los límites de colisión de formaciones consecutivas. El mínimo se calcula con dos radios de contacto de 46 px y un margen de 0,35 s de reacción más 0,18 s por carril. [Pruebas de campaña](../tests/unit/campaign.test.ts).
 
 ##### CA-04.1.3.3
 
@@ -634,7 +634,7 @@ Calibrar cadencia y densidad para Historia y Survivor sin cambiar sus objetivos.
 
 ###### TST-04.1.3.3
 
-Comparar semillas iguales antes y después en dificultad inicial y máxima, incluyendo oleadas avanzadas. Estado de evidencia pendiente de ejecución.
+Verificado con las mismas semillas para comparar el patrón fijo y el rotativo. La cadencia se acelera con la densidad y con las oleadas, con un intervalo base mínimo de 0,85 s. La separación del corredor puede retrasar el siguiente grupo. Una partida simulada de Survivor llegó a la oleada 26 o superior sin perder vida y sin correr. [Pruebas de cadencia](../tests/unit/crowd-routes.test.ts) · [Pruebas de campaña](../tests/unit/campaign.test.ts).
 
 ##### CA-04.1.3.4
 
@@ -650,7 +650,7 @@ Probar la presentación y documentar hallazgos antes de proponer cambios visuale
 
 ###### TST-04.1.3.4
 
-Jugar la misma secuencia en Chromium y registrar commit, modo, configuración, pasos y resultado. Estado de evidencia pendiente de ejecución.
+Verificado en Chromium a 1280 × 720 con la compilación de esta rama. En La Calle después del tutorial y en Survivor se preparó la misma formación a densidad alta. Por teclado se tomó el carril libre y se avanzó hacia el grupo. En las ocho combinaciones de modo, realidad y reducción de destellos se distinguieron el hueco y los personajes, con vida 100/100 y una separación de al menos 549 px al capturar. En Fractura se observaron ojos blancos y rojos en los carriles ocupados. La prueba visual usa los recursos de la base de esta rama.
 
 ### FT-04.2
 

@@ -106,4 +106,4 @@ Jairo implementa [REQ-04.1.3](../specs/README.md#req-0413). Primero se establece
 3. Progresión de dificultad. [CA-04.1.3.3](../specs/README.md#ca-04133) · [TSK-04.1.3.3](../specs/README.md#tsk-04133) · [TST-04.1.3.3](../specs/README.md#tst-04133)
 4. Legibilidad en Fractura. [CA-04.1.3.4](../specs/README.md#ca-04134) · [TSK-04.1.3.4](../specs/README.md#tsk-04134) · [TST-04.1.3.4](../specs/README.md#tst-04134)
 
-**Cierre.** Registrar los resultados de los cuatro TST, pasar CI y obtener revisión de Britt para sus rutas. Si la prueba revela un ajuste en ascensor, persecución, escondites, mapas o PostFX, documentarlo como una entrega separada con su titular.
+**Validación.** Los cuatro TST tienen resultados en la matriz. Pasaron 52 pruebas, lint y las compilaciones del cliente y del backend. Quedan los checks del PR y la revisión de Britt para sus rutas. Si la prueba revela un ajuste en ascensor, persecución, escondites, mapas o PostFX, documentarlo como una entrega separada con su titular.

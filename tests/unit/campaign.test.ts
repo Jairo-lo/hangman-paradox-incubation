@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import balance from '../../src/domain/config/balance.json';
 import { TypedEventBus } from '../../src/domain/events/TypedEventBus';
 import { GameState } from '../../src/domain/state/GameState';
 import type { CampaignSave, Command, GameEvents } from '../../src/domain/state/GameState';
+import { lanes } from '../../src/domain/state/LaneMovementLogic';
 import type { Direction, Lane } from '../../src/domain/state/LaneMovementLogic';
 import type { Marker, MarkerKind, World } from '../../src/domain/state/World';
 
@@ -92,6 +94,57 @@ function start(
     send({ type: 'attack', x, y });
   };
   return { game, send, step, frame, go, interact, lane, hit, results, cues, saves };
+}
+
+// Read each two-lane formation from emitted game state and model one deliberate keypress at a time.
+function followCorridor(run: ReturnType<typeof start>, seconds: number) {
+  const initial = run.frame();
+  let lastId = Math.max(-1, ...initial.actors.map(({ id }) => id));
+  let canSwitchAt = 0;
+  let routeIndex = 0;
+  const formations: { ids: Set<number>; lane: Lane }[] = [];
+
+  for (let frameNumber = 0; frameNumber < seconds * 30; frameNumber += 1) {
+    const frame = run.frame();
+    const fresh = frame.actors.filter(({ id }) => id > lastId);
+    if (fresh.length) {
+      expect(fresh).toHaveLength(2);
+      const lane = lanes.find((candidate) => !fresh.some((actor) => actor.lane === candidate));
+      if (lane === undefined) throw new Error('A formation has no free lane');
+      const previous = formations.at(-1);
+      const olderActors = frame.actors.filter((actor) => previous?.ids.has(actor.id));
+      if (previous && olderActors.length && previous.lane !== lane) {
+        const separation =
+          Math.min(...fresh.map(({ x }) => x)) - Math.max(...olderActors.map(({ x }) => x));
+        const closingSpeed = balance.movement.walk + Math.abs(fresh[0].velocity);
+        const timeBetweenContacts = (separation - 2 * balance.crowd.contactRadius) / closingSpeed;
+        expect(timeBetweenContacts).toBeGreaterThanOrEqual(
+          balance.crowd.reactionSeconds +
+            Math.abs(previous.lane - lane) * balance.crowd.secondsPerLane,
+        );
+      }
+      formations.push({ ids: new Set(fresh.map(({ id }) => id)), lane });
+      lastId = Math.max(...fresh.map(({ id }) => id));
+    }
+    while (
+      routeIndex < formations.length &&
+      !frame.actors.some(
+        (actor) =>
+          formations[routeIndex].ids.has(actor.id) &&
+          actor.x > frame.player.x - balance.crowd.contactRadius,
+      )
+    ) {
+      routeIndex += 1;
+    }
+    const route = formations.at(routeIndex);
+    if (route && route.lane !== frame.player.lane && frameNumber >= canSwitchAt) {
+      run.lane(route.lane < frame.player.lane ? -1 : 1);
+      canSwitchAt = frameNumber + Math.ceil(balance.crowd.secondsPerLane * 30);
+    }
+    run.step(1 / 30, 1);
+    expect(run.frame().life).toBe(initial.life);
+  }
+  return formations.map(({ lane }) => lane);
 }
 
 const checkpoint: CampaignSave = {
@@ -266,6 +319,45 @@ describe('campaign through the event bus', () => {
     expect(run.frame().elevatorOpen).toBe(true);
   });
 
+  // TST-04.1.3.1 / TST-04.1.3.2: start high-pressure La Calle through the real tutorial.
+  it('keeps a walkable corridor after the street tutorial, including two-lane transitions', () => {
+    const run = start(
+      'story',
+      {
+        ...checkpoint,
+        level: 1,
+        life: 100,
+        victims: 0,
+        reality: { value: 0, fractures: 5, reality: 'normal', cooldown: 0, remaining: 0 },
+      },
+      () => 0,
+      { ...world, street: { ...world.street, length: 25000 } },
+    );
+    run.go(1450);
+    expect(run.frame().tutorial).toBe('survive');
+    run.lane(-1);
+    run.step(balance.instability.fractureSeconds + 1);
+    expect(run.frame().tutorial).toBe('done');
+
+    const routes = followCorridor(run, 32);
+    expect(new Set(routes)).toEqual(new Set(lanes));
+    expect(
+      routes.some((lane, index) => index > 0 && Math.abs(lane - routes[index - 1]) === 2),
+    ).toBe(true);
+  });
+
+  // TST-04.1.3.2 / TST-04.1.3.3: reach maximum spawn pressure in an uninterrupted run.
+  it('keeps every transition walkable as Survivor reaches its highest density', () => {
+    const run = start('survivor', undefined, () => 0);
+    run.lane(-1);
+    const routes = followCorridor(run, 26 * balance.survivor.waveSeconds);
+    expect(run.frame().wave).toBeGreaterThanOrEqual(26);
+    expect(new Set(routes)).toEqual(new Set(lanes));
+    expect(
+      routes.some((lane, index) => index > 0 && Math.abs(lane - routes[index - 1]) === 2),
+    ).toBe(true);
+  });
+
   // Trazabilidad del caso. REQ-01.2.2 · CA-01.2.2.1 · TSK-01.2.2.1 · TST-01.2.2.1
   it('supports an open survival run, restocks equipment and ends on damage', () => {
     const run = start('survivor', undefined, () => 0);
@@ -275,10 +367,10 @@ describe('campaign through the event bus', () => {
     expect(run.frame().inventory.calmers).toBe(1);
     run.send({ type: 'calm' });
     expect(run.frame().inventory.calmers).toBe(0);
-    run.step(36, 1, true);
+    const corridors = followCorridor(run, 36);
+    expect(new Set(corridors).size).toBe(3);
     expect(run.frame()).toMatchObject({ wave: 2, life: 100 });
     expect(run.frame().points).toBeGreaterThan(1500);
-    run.lane(1);
     run.step(240, 1);
     expect(run.frame().outcome).toBe('life');
     expect(run.results[0]).toMatchObject({ mode: 'survivor', outcome: 'life' });
