@@ -91,13 +91,18 @@ def campaign(page, output):
     assert "1/3" in page.locator(".hud-right").inner_text()
     for floor in range(3):
         assert str(floor + 1) + "/3" in page.locator(".hud-right").inner_text()
-        page.keyboard.press("w" if floor % 2 == 0 else "s")
-        page.clock.run_for(180)
-        move(page, "d", 10)
-        page.keyboard.press("s" if floor % 2 == 0 else "w")
-        page.clock.run_for(170)
         action = "Enter" if floor == 2 else "Take stairs"
-        assert action in page.locator(".prompt").inner_text()
+        away, center = ("w", "s") if floor % 2 == 0 else ("s", "w")
+        prompt = page.locator(".prompt")
+        for _ in range(18):
+            page.keyboard.press(away)
+            move(page, "d", 1)
+            page.keyboard.press(center)
+            page.clock.run_for(170)
+            if action in prompt.inner_text():
+                break
+        else:
+            raise AssertionError(f"Floor {floor + 1}: expected {action}. {page.locator('.hud').inner_text()}")
         page.keyboard.press("e")
         page.clock.run_for(260)
     stage(page, "The Apartment")
@@ -111,7 +116,7 @@ def campaign(page, output):
         for x, y in ((425, 477), (960, 415), (1500, 598)):
             click_canvas(page, x, y)
         page.clock.run_for(230)
-        if page.locator(".stage-label strong").inner_text() == "The Voice":
+        if page.locator(".stage-label strong").text_content() == "The Voice":
             break
     stage(page, "The Voice")
     if output:

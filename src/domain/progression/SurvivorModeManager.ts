@@ -15,13 +15,20 @@ export class SurvivorModeManager {
   }
 
   tick(seconds: number): number {
-    this.elapsed += seconds;
-    let bonus = 0;
-    while (this.elapsed >= this.wave * balance.survivor.waveSeconds) {
-      bonus += pointsForWave(this.clean);
-      this.wave += 1;
-      this.clean = true;
-    }
+    if (!Number.isFinite(seconds) || seconds <= 0) return 0;
+
+    const elapsed = this.elapsed + seconds;
+    const wave = Math.floor(elapsed / balance.survivor.waveSeconds) + 1;
+    if (!Number.isSafeInteger(wave)) return 0;
+
+    this.elapsed = elapsed;
+    const completed = wave - this.wave;
+    if (completed === 0) return 0;
+
+    // A victim affects only the wave in progress before this tick.
+    const bonus = pointsForWave(this.clean) + (completed - 1) * pointsForWave(true);
+    this.wave = wave;
+    this.clean = true;
     return bonus;
   }
 }

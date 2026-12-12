@@ -12,6 +12,7 @@ export type Stage =
 export const entryStages = { 1: 'street', 2: 'building', 3: 'apartment' } as const;
 
 export class LevelFlow {
+  private defeatedLevel: Level = 3;
   constructor(private current: Stage) {}
 
   get stage(): Stage {
@@ -31,10 +32,13 @@ export class LevelFlow {
   }
 
   defeat(): void {
+    if (this.current === 'complete' || this.current === 'defeat') return;
+    this.defeatedLevel = this.level();
     this.current = 'defeat';
   }
 
   level(): Level {
+    if (this.current === 'defeat') return this.defeatedLevel;
     if (this.current === 'street' || this.current === 'survivor') return 1;
     if (this.current === 'building') return 2;
     return 3;

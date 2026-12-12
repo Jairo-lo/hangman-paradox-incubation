@@ -1,5 +1,6 @@
 """Validate the deployed API contract against its Compose PostgreSQL instance."""
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import json
 import uuid
 from urllib.error import HTTPError
@@ -20,22 +21,37 @@ def smoke(base):
             result = error
         with result:
             raw = result.read()
-            assert result.code == expected, (route, result.code, expected, raw)
-            return json.loads(raw) if raw else None
+            assert result.code in expected, (route, result.code, expected, raw)
+            return result.code, json.loads(raw) if raw else None
 
-    assert request("health", 200) == {"status": "ok"}
-    score = {"id": str(uuid.uuid4()), "name": "Prueba QA ñ", "score": 1520, "seconds": 42, "victims": 0, "wave": 2}
-    assert request("leaderboard", 201, score) == {"accepted": True}
-    assert request("leaderboard", 200, score) == {"accepted": True}
+    assert request("health", (200,))[1] == {"status": "ok"}
+    score = {
+        "id": str(uuid.uuid4()), "name": f"Prueba QA {uuid.uuid4().hex[:8]}",
+        "score": 1520, "seconds": 42, "victims": 0, "wave": 2,
+    }
+    # REQ-01.2.2 · CA-01.2.2.2 · TSK-01.2.2.2 · TST-01.2.2.2
+    with ThreadPoolExecutor(max_workers=2) as workers:
+        submissions = [
+            workers.submit(request, "leaderboard", (200, 201), score)
+            for _ in range(2)
+        ]
+        responses = [submission.result() for submission in submissions]
+    assert sorted(status for status, _ in responses) == [200, 201], responses
+    assert all(body == {"accepted": True} for _, body in responses)
+    assert request("leaderboard", (200,), score)[1] == {"accepted": True}
+    assert request("leaderboard", (409,), {**score, "score": 1521})[1] == {
+        "error": "score_id_conflict",
+    }
     public_score = {key: value for key, value in score.items() if key != "id"}
-    assert public_score in request("leaderboard", 200)["scores"]
-    request("leaderboard", 400, {**score, "wave": 30})
-    request("leaderboard", 400, {**score, "name": "  "})
-    request("leaderboard", 400, {**score, "name": "<script>"})
+    scores = request("leaderboard", (200,))[1]["scores"]
+    assert [row for row in scores if row["name"] == score["name"]] == [public_score]
+    request("leaderboard", (400,), {**score, "wave": 30})
+    request("leaderboard", (400,), {**score, "name": "  "})
+    request("leaderboard", (400,), {**score, "name": "<script>"})
     result = {key: value for key, value in score.items() if key not in {"id", "name"}}
-    request("telemetry", 204, {**result, "mode": "survivor", "level": 1, "outcome": "life"})
-    request("telemetry", 400, {**result, "mode": "invalid", "level": 1, "outcome": "life"})
-    request("telemetry", 400, {**result, "mode": "story", "level": 1, "outcome": "complete", "extra": "value"})
+    request("telemetry", (204,), {**result, "mode": "survivor", "level": 1, "outcome": "life"})
+    request("telemetry", (400,), {**result, "mode": "invalid", "level": 1, "outcome": "life"})
+    request("telemetry", (400,), {**result, "mode": "story", "level": 1, "outcome": "complete", "extra": "value"})
     print("API smoke passed")
 
 
