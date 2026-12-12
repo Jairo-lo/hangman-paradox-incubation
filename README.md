@@ -2,6 +2,8 @@
 
 ¿Eres del equipo? Empieza por la [guía del equipo](docs/guia-equipo/guia.html) para clonar, arrancar y desarrollar tu parte. Versión visual en `docs/guia-equipo/guia.html`.
 
+[Carpeta de recursos del equipo en Google Drive](https://drive.google.com/drive/folders/1_2CziUkvQBVitUaitw5fNgv83SNUWkzM?usp=drive_link). Consulta los archivos que correspondan a tu tarea antes de incorporarlos a tu rama.
+
 1. [Qué es y para quién](docs/00-project-overview.md).
 2. [Las reglas que no se rompen](docs/05-business-rules.md).
 3. [Qué está decidido y qué falta](decisions/README.md).
