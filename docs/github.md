@@ -10,7 +10,15 @@ La protección de ramas en un repositorio personal privado requiere un plan comp
 
 ## Colaboración
 
-Los titulares y ramas se gestionan en la [matriz maestra](../specs/README.md#matriz-maestra). Si Janine requiere invitación por correo, abre **Settings → Collaborators → Add people** y usa el correo del equipo. Valida su login al aceptar y activa las rutas comentadas en [CODEOWNERS](../.github/CODEOWNERS).
+Los titulares y ramas se gestionan en la [matriz maestra](../specs/README.md#matriz-maestra). Janine tiene acceso de escritura como `@Janine-Sanchez`. Los cambios de titular se reflejan en [CODEOWNERS](../.github/CODEOWNERS).
+
+Cuando el titular es el único Code Owner de una ruta y desarrolla el cambio, otro integrante abre el PR hacia `develop` desde la rama del titular. El titular y una segunda persona distinta de quien abrió el PR pueden aportar las dos aprobaciones. La autoría de los commits se conserva.
+
+## Diagnóstico de CI
+
+Comprueba en Actions si el evento del PR creó una ejecución. Un check ausente se distingue de un check fallido en el historial. Usa **Run workflow** para probar el entorno Docker cuando la configuración de CI esté publicada en la rama predeterminada. Una ejecución manual sirve para diagnóstico. La protección del PR espera los checks de un evento compatible, como `pull_request`.
+
+[Diagnóstico de checks obligatorios](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/how-tos/merge-and-close-pull-requests/troubleshooting-required-status-checks)
 
 ## Comprobar el remoto
 

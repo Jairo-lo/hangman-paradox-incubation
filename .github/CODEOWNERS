@@ -1,4 +1,4 @@
-# Titular principal y revisor provisional de las rutas de Janine.
+# Titular principal del repositorio.
 * @Jairo-lo
 
 # Jairo
@@ -22,17 +22,16 @@
 /tsconfig.json @Jairo-lo
 
 # Janine
-# Sustituir LOGIN_DE_JANINE por el login verificado y activar estas líneas tras conceder acceso.
-# /src/domain/combat/ @LOGIN_DE_JANINE
-# /src/domain/state/LaneMovementLogic.ts @LOGIN_DE_JANINE
-# /src/phaser/entities/PlayerSprite.ts @LOGIN_DE_JANINE
-# /src/phaser/config/LaneConstants.ts @LOGIN_DE_JANINE
-# /public/assets/sprites/reticle.png @LOGIN_DE_JANINE
-# /public/assets/sprites/pistol.png @LOGIN_DE_JANINE
-# /public/assets/sprites/axe.png @LOGIN_DE_JANINE
-# /public/assets/sprites/bottle.png @LOGIN_DE_JANINE
-# /public/assets/sprites/branch.png @LOGIN_DE_JANINE
-# /public/assets/sprites/stone.png @LOGIN_DE_JANINE
+/src/domain/combat/ @Janine-Sanchez
+/src/domain/state/LaneMovementLogic.ts @Janine-Sanchez
+/src/phaser/entities/PlayerSprite.ts @Janine-Sanchez
+/src/phaser/config/LaneConstants.ts @Janine-Sanchez
+/public/assets/sprites/reticle.png @Janine-Sanchez
+/public/assets/sprites/pistol.png @Janine-Sanchez
+/public/assets/sprites/axe.png @Janine-Sanchez
+/public/assets/sprites/bottle.png @Janine-Sanchez
+/public/assets/sprites/branch.png @Janine-Sanchez
+/public/assets/sprites/stone.png @Janine-Sanchez
 
 # María
 /src/domain/state/InstabilityManager.ts @Maria-Alq
