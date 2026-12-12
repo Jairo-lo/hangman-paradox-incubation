@@ -17,7 +17,7 @@ docker compose run --build --rm ci-test-runner
 
 Abre [el juego en desarrollo](http://localhost:5173). `docker-compose up phaser-dev` también inicia el cliente si tu instalación usa el comando antiguo. Para jugar Historia o Survivor en local sin conexión a la clasificación basta con el cliente.
 
-Con Node compatible instalado puedes trabajar con `npm ci`, `npm run dev` y `npm run test:coverage`. La comprobación completa incluye `npm run lint`, `npm run build` y `npm run build:backend`. El reporte queda en `coverage/index.html`. Usa `npm run preview` para jugar la compilación en [el visor local](http://127.0.0.1:4173).
+Con Node.js 22.12 o superior puedes trabajar con `npm ci`, `npm run dev` y `npm run test:coverage`. La comprobación completa incluye `npm run lint`, `npm run build` y `npm run build:backend`. El reporte queda en `coverage/index.html`. Usa `npm run preview` para jugar la compilación en [el visor local](http://127.0.0.1:4173).
 
 ```sh
 docker compose --profile production up --build -d phaser-prod
