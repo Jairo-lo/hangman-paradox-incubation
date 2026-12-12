@@ -204,7 +204,7 @@ export class GameState {
         ...marker,
         state: this.hideout.state(marker.id, marker.available),
       })),
-      nearby: this.nearest()?.kind ?? null,
+      nearby: isWorldStage(this.flow.stage) ? (this.nearest()?.kind ?? null) : null,
       actors: this.actors.map((actor) => ({ ...actor })),
       pursuer: this.pursuer.snapshot(),
       shooter: this.shooter.snapshot(),
@@ -582,12 +582,12 @@ export class GameState {
   }
 
   private attack(x: number, y: number): void {
-    if (this.attackIn > 0) return;
     if (this.flow.stage === 'shooter') {
       this.shooter.fire(x, y);
       this.events.emit('sound', 'shot');
       return;
     }
+    if (this.attackIn > 0) return;
     if (
       !isWorldStage(this.flow.stage) ||
       this.hideout.hidden ||
