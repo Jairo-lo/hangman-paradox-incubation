@@ -239,7 +239,7 @@ describe('reality assets, Tiled maps, and PostFX calibration (EP-05 / FT-05.1)',
     expect(characters.meta.size.w).toBeLessThanOrEqual(2048);
     expect(characters.meta.size.h).toBeLessThanOrEqual(2048);
 
-    const standardCycles = [
+    const protagonistCycles = [
       'idle',
       'walk_forward',
       'walk_backward',
@@ -249,17 +249,23 @@ describe('reality assets, Tiled maps, and PostFX calibration (EP-05 / FT-05.1)',
       'throw_stone',
       'hurt',
       'death',
-      'pedestrian',
-      'white',
-      'red',
     ] as const;
+    const pedestrianCycles = ['pedestrian', 'white', 'red'] as const;
     const pursuerCycles = ['police', 'shadow'] as const;
     const frames = characters.frames as Record<
       string,
       { frame: { x: number; y: number; w: number; h: number } }
     >;
 
-    for (const cycle of standardCycles) {
+    for (const cycle of protagonistCycles) {
+      for (let i = 0; i < 4; i += 1) {
+        const entry = frames[`${cycle}-${String(i)}`];
+        expect(entry, `Missing frame ${cycle}-${String(i)}`).toBeDefined();
+        expect(entry.frame.w).toBe(192);
+        expect(entry.frame.h).toBe(256);
+      }
+    }
+    for (const cycle of pedestrianCycles) {
       for (let i = 0; i < 4; i += 1) {
         const entry = frames[`${cycle}-${String(i)}`];
         expect(entry, `Missing frame ${cycle}-${String(i)}`).toBeDefined();
