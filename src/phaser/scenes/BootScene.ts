@@ -55,7 +55,17 @@ export class BootScene extends Phaser.Scene {
       }
     }
     this.load.atlas('characters', sprites + 'characters.png', sprites + 'characters.json');
-    for (const key of ['cuy', 'reticle', 'bottle', 'branch', 'stone', 'axe', 'calmer', 'pistol']) {
+    for (const key of [
+      'cuy',
+      'reticle',
+      'reticle-hit',
+      'bottle',
+      'branch',
+      'stone',
+      'axe',
+      'calmer',
+      'pistol',
+    ]) {
       this.load.image(key, sprites + key + '.png');
     }
     const app = this.registry.get('app') as GameApp;

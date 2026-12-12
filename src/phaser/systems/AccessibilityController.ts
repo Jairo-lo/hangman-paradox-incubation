@@ -29,25 +29,49 @@ function write(key: string, value: unknown): void {
   }
 }
 
+function prefersReducedMotion(): boolean {
+  return typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+    ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    : false;
+}
+
+function clampVolume(value: unknown, fallback = 0.65): number {
+  return typeof value === 'number' && Number.isFinite(value)
+    ? Math.min(1, Math.max(0, value))
+    : fallback;
+}
+
 export class AccessibilityController {
   current: Settings;
+  private readonly listeners = new Set<(settings: Settings) => void>();
 
   constructor() {
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduced = prefersReducedMotion();
     const source = read(settingsKey) as Partial<Settings> | null;
     this.current = {
       language: source?.language === 'en' ? 'en' : 'es',
       shake: typeof source?.shake === 'boolean' ? source.shake : reduced,
       flashes: typeof source?.flashes === 'boolean' ? source.flashes : reduced,
       mute: source?.mute === true,
-      volume: typeof source?.volume === 'number' ? Math.min(1, Math.max(0, source.volume)) : 0.65,
+      volume: clampVolume(source?.volume),
       telemetry: source?.telemetry === true,
     };
   }
 
+  subscribe(listener: (settings: Settings) => void): () => void {
+    this.listeners.add(listener);
+    return () => {
+      this.listeners.delete(listener);
+    };
+  }
+
   update<K extends keyof Settings>(key: K, value: Settings[K]): void {
-    this.current[key] = value;
+    const normalized = (
+      key === 'volume' ? clampVolume(value, this.current.volume) : value
+    ) as Settings[K];
+    this.current[key] = normalized;
     write(settingsKey, this.current);
+    for (const listener of [...this.listeners]) listener({ ...this.current });
   }
 }
 
