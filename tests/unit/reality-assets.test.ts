@@ -322,7 +322,7 @@ describe('reality assets, Tiled maps, and PostFX calibration (EP-05 / FT-05.1)',
       const onFloor = buildingObjects.filter(
         (obj) => obj.properties.find((prop) => prop.name === 'floor')?.value === floorIndex,
       );
-      expect(onFloor.filter((obj) => obj.type === 'door')).toHaveLength(9);
+      expect(onFloor.filter((obj) => obj.type === 'door')).toHaveLength(6);
       expect(onFloor.filter((obj) => obj.type === 'elevator')).toHaveLength(1);
       if (floorIndex < 2) {
         expect(onFloor.filter((obj) => obj.type === 'stairs')).toHaveLength(1);
