@@ -58,7 +58,7 @@ export async function migrate(pool: Pool): Promise<void> {
       id uuid PRIMARY KEY, name varchar(24) NOT NULL, score integer NOT NULL,
       seconds double precision NOT NULL, victims integer NOT NULL, wave integer NOT NULL
     );
-    CREATE INDEX IF NOT EXISTS survivor_scores_order 
+    CREATE INDEX IF NOT EXISTS survivor_scores_order
       ON survivor_scores (score DESC, seconds DESC, victims, id);
     CREATE TABLE IF NOT EXISTS play_results (
       id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, mode text NOT NULL,
@@ -97,11 +97,28 @@ export function createApi(pool: Pool) {
       if (name.trim().length < 2 || wave !== Math.floor(seconds / 36) + 1) {
         return reply.code(400).send({ error: 'invalid_run' });
       }
+      const normalizedName = name.trim();
       const result = await pool.query(
         'INSERT INTO survivor_scores (id, name, score, seconds, victims, wave) VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT (id) DO NOTHING',
-        [id, name.trim(), score, seconds, victims, wave],
+        [id, normalizedName, score, seconds, victims, wave],
       );
-      return reply.code(result.rowCount ? 201 : 200).send({ accepted: true });
+      if (result.rowCount) return reply.code(201).send({ accepted: true });
+
+      const { rows } = await pool.query<Ranking>(
+        'SELECT name, score, seconds, victims, wave FROM survivor_scores WHERE id = $1',
+        [id],
+      );
+      const existing = rows.at(0);
+      if (
+        existing?.name !== normalizedName ||
+        existing.score !== score ||
+        existing.seconds !== seconds ||
+        existing.victims !== victims ||
+        existing.wave !== wave
+      ) {
+        return reply.code(409).send({ error: 'score_id_conflict' });
+      }
+      return reply.code(200).send({ accepted: true });
     },
   );
   app.post<{ Body: Result }>(

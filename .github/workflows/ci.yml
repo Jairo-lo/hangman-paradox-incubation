@@ -1,5 +1,6 @@
 name: CI
 on:
+  workflow_dispatch:
   push:
     branches: [main, develop]
   pull_request:
@@ -11,6 +12,7 @@ jobs:
   validation:
     name: Validación Docker
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - name: Lint, pruebas, cobertura y compilación
@@ -27,6 +29,7 @@ jobs:
   promotion:
     name: Origen de promoción
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Verificar rama de origen
         if: github.event_name == 'pull_request' && github.base_ref == 'main'
