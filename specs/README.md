@@ -17,13 +17,13 @@ Cada fila enlaza el caso y sus evidencias. `REQ`, `CA`, `TSK` y `TST` comparten 
 | [EP-01](#ep-01) | [FT-01.2](#ft-012) | [REQ-01.2.2](#req-0122) | [CA-01.2.2.1](#ca-01221) | [TSK-01.2.2.1](#tsk-01221) | [TST-01.2.2.1](#tst-01221) | `feat/jairo-ft01.2-campana-survivor`               | `src/domain/progression/SurvivorModeManager.ts`, `src/domain/progression/ScoreCalculator.ts`                     | Jairo    | —                                     | [FASE-3](../planning/roadmap.md#fase-3) | Base unitaria                |
 | [EP-01](#ep-01) | [FT-01.2](#ft-012) | [REQ-01.2.2](#req-0122) | [CA-01.2.2.2](#ca-01222) | [TSK-01.2.2.2](#tsk-01222) | [TST-01.2.2.2](#tst-01222) | `feat/jairo-ft01.2-campana-survivor`               | `backend/src/api.ts`, `src/services/TelemetryClient.ts`                                                          | Jairo    | —                                     | [FASE-3](../planning/roadmap.md#fase-3) | Smoke existente              |
 | [EP-02](#ep-02) | [FT-02.1](#ft-021) | [REQ-02.1.1](#req-0211) | [CA-02.1.1.1](#ca-02111) | [TSK-02.1.1.1](#tsk-02111) | [TST-02.1.1.1](#tst-02111) | `feat/janine-ft02.1-lane-physics`                  | `src/domain/state/LaneMovementLogic.ts`                                                                          | Janine   | —                                     | [FASE-1](../planning/roadmap.md#fase-1) | Base unitaria                |
-| [EP-02](#ep-02) | [FT-02.1](#ft-021) | [REQ-02.1.1](#req-0211) | [CA-02.1.1.2](#ca-02112) | [TSK-02.1.1.2](#tsk-02112) | [TST-02.1.1.2](#tst-02112) | `feat/janine-ft02.1-lane-physics`                  | `src/domain/state/LaneMovementLogic.ts`                                                                          | Janine   | —                                     | [FASE-1](../planning/roadmap.md#fase-1) | Pendiente de ejecución       |
-| [EP-02](#ep-02) | [FT-02.1](#ft-021) | [REQ-02.1.2](#req-0212) | [CA-02.1.2.1](#ca-02121) | [TSK-02.1.2.1](#tsk-02121) | [TST-02.1.2.1](#tst-02121) | `feat/janine-ft02.1-lane-physics`                  | `src/phaser/entities/PlayerSprite.ts`, `src/phaser/config/LaneConstants.ts`                                      | Janine   | Mely y Leonardo                       | [FASE-1](../planning/roadmap.md#fase-1) | Pendiente de ejecución       |
-| [EP-02](#ep-02) | [FT-02.1](#ft-021) | [REQ-02.1.2](#req-0212) | [CA-02.1.2.2](#ca-02122) | [TSK-02.1.2.2](#tsk-02122) | [TST-02.1.2.2](#tst-02122) | `feat/janine-ft02.1-lane-physics`                  | `src/phaser/entities/PlayerSprite.ts`                                                                            | Janine   | Mely y Leonardo                       | [FASE-1](../planning/roadmap.md#fase-1) | Pendiente de ejecución       |
+| [EP-02](#ep-02) | [FT-02.1](#ft-021) | [REQ-02.1.1](#req-0211) | [CA-02.1.1.2](#ca-02112) | [TSK-02.1.1.2](#tsk-02112) | [TST-02.1.1.2](#tst-02112) | `feat/janine-ft02.1-lane-physics`                  | `src/domain/state/LaneMovementLogic.ts`                                                                          | Janine   | —                                     | [FASE-1](../planning/roadmap.md#fase-1) | Prueba automatizada          |
+| [EP-02](#ep-02) | [FT-02.1](#ft-021) | [REQ-02.1.2](#req-0212) | [CA-02.1.2.1](#ca-02121) | [TSK-02.1.2.1](#tsk-02121) | [TST-02.1.2.1](#tst-02121) | `feat/janine-ft02.1-lane-physics`                  | `src/phaser/entities/PlayerSprite.ts`, `src/phaser/config/LaneConstants.ts`                                      | Janine   | Mely y Leonardo                       | [FASE-1](../planning/roadmap.md#fase-1) | Prueba automatizada          |
+| [EP-02](#ep-02) | [FT-02.1](#ft-021) | [REQ-02.1.2](#req-0212) | [CA-02.1.2.2](#ca-02122) | [TSK-02.1.2.2](#tsk-02122) | [TST-02.1.2.2](#tst-02122) | `feat/janine-ft02.1-lane-physics`                  | `src/phaser/entities/PlayerSprite.ts`                                                                            | Janine   | Mely y Leonardo                       | [FASE-1](../planning/roadmap.md#fase-1) | Prueba automatizada          |
 | [EP-02](#ep-02) | [FT-02.2](#ft-022) | [REQ-02.2.1](#req-0221) | [CA-02.2.1.1](#ca-02211) | [TSK-02.2.1.1](#tsk-02211) | [TST-02.2.1.1](#tst-02211) | `feat/janine-ft02.2-combate-shooter`               | `src/domain/combat/CombatCalculator.ts`                                                                          | Janine   | —                                     | [FASE-1](../planning/roadmap.md#fase-1) | Base unitaria                |
 | [EP-02](#ep-02) | [FT-02.2](#ft-022) | [REQ-02.2.1](#req-0221) | [CA-02.2.1.2](#ca-02212) | [TSK-02.2.1.2](#tsk-02212) | [TST-02.2.1.2](#tst-02212) | `feat/janine-ft02.2-combate-shooter`               | `src/domain/combat/InventorySystem.ts`                                                                           | Janine   | —                                     | [FASE-1](../planning/roadmap.md#fase-1) | Base unitaria                |
 | [EP-02](#ep-02) | [FT-02.2](#ft-022) | [REQ-02.2.2](#req-0222) | [CA-02.2.2.1](#ca-02221) | [TSK-02.2.2.1](#tsk-02221) | [TST-02.2.2.1](#tst-02221) | `feat/janine-ft02.2-combate-shooter`               | `src/domain/combat/ShooterWaveLogic.ts`                                                                          | Janine   | —                                     | [FASE-2](../planning/roadmap.md#fase-2) | Base unitaria                |
-| [EP-02](#ep-02) | [FT-02.2](#ft-022) | [REQ-02.2.2](#req-0222) | [CA-02.2.2.2](#ca-02222) | [TSK-02.2.2.2](#tsk-02222) | [TST-02.2.2.2](#tst-02222) | `feat/janine-ft02.2-combate-shooter`               | `public/assets/sprites/reticle.png`, `public/assets/sprites/pistol.png`, `src/domain/combat/ShooterWaveLogic.ts` | Janine   | Mely y Leonardo                       | [FASE-2](../planning/roadmap.md#fase-2) | Pendiente de ejecución       |
+| [EP-02](#ep-02) | [FT-02.2](#ft-022) | [REQ-02.2.2](#req-0222) | [CA-02.2.2.2](#ca-02222) | [TSK-02.2.2.2](#tsk-02222) | [TST-02.2.2.2](#tst-02222) | `feat/janine-ft02.2-combate-shooter`               | `public/assets/sprites/reticle.png`, `public/assets/sprites/pistol.png`, `src/domain/combat/ShooterWaveLogic.ts` | Janine   | Mely y Leonardo                       | [FASE-2](../planning/roadmap.md#fase-2) | Prueba automatizada          |
 | [EP-03](#ep-03) | [FT-03.1](#ft-031) | [REQ-03.1.1](#req-0311) | [CA-03.1.1.1](#ca-03111) | [TSK-03.1.1.1](#tsk-03111) | [TST-03.1.1.1](#tst-03111) | `feat/maria-ft03.1-inestabilidad`                  | `src/domain/state/InstabilityManager.ts`                                                                         | María    | —                                     | [FASE-1](../planning/roadmap.md#fase-1) | Base unitaria                |
 | [EP-03](#ep-03) | [FT-03.1](#ft-031) | [REQ-03.1.1](#req-0311) | [CA-03.1.1.2](#ca-03112) | [TSK-03.1.1.2](#tsk-03112) | [TST-03.1.1.2](#tst-03112) | `feat/maria-ft03.1-inestabilidad`                  | `src/domain/state/InstabilityManager.ts`                                                                         | María    | —                                     | [FASE-1](../planning/roadmap.md#fase-1) | Base unitaria                |
 | [EP-03](#ep-03) | [FT-03.1](#ft-031) | [REQ-03.1.2](#req-0312) | [CA-03.1.2.1](#ca-03121) | [TSK-03.1.2.1](#tsk-03121) | [TST-03.1.2.1](#tst-03121) | `feat/maria-ft03.1-inestabilidad`                  | `src/phaser/systems/AccessibilityController.ts`                                                                  | María    | —                                     | [FASE-1](../planning/roadmap.md#fase-1) | Pendiente de ejecución       |
@@ -266,7 +266,7 @@ Probar recuperación en el umbral y alternancia rápida. Titular Janine. Objetiv
 
 ###### TST-02.1.1.2
 
-Prueba en los límites del umbral. Vincula [REQ-02.1.1](#req-0211), [CA-02.1.1.2](#ca-02112) y [TSK-02.1.1.2](#tsk-02112). Estado de evidencia: Pendiente de ejecución.
+Prueba en los límites del umbral. Vincula [REQ-02.1.1](#req-0211), [CA-02.1.1.2](#ca-02112) y [TSK-02.1.1.2](#tsk-02112). Estado de evidencia: Prueba automatizada. Evidencia existente en [core.test.ts](../tests/unit/core.test.ts).
 
 #### REQ-02.1.2
 
@@ -284,7 +284,7 @@ Calibrar el cuerpo efectivo y su offset por animación. Titular Janine. Objetivo
 
 ###### TST-02.1.2.1
 
-Prueba de colisión y desplazamiento por carril. Vincula [REQ-02.1.2](#req-0212), [CA-02.1.2.1](#ca-02121) y [TSK-02.1.2.1](#tsk-02121). Estado de evidencia: Pendiente de ejecución.
+Prueba de colisión y desplazamiento por carril. Vincula [REQ-02.1.2](#req-0212), [CA-02.1.2.1](#ca-02121) y [TSK-02.1.2.1](#tsk-02121). Estado de evidencia: Prueba automatizada. Evidencia existente en [player-sprite.test.ts](../tests/unit/player-sprite.test.ts).
 
 ##### CA-02.1.2.2
 
@@ -298,7 +298,7 @@ Revisar transiciones y alineación del sprite del jugador. Titular Janine. Objet
 
 ###### TST-02.1.2.2
 
-Comparación de fotogramas y anclajes. Vincula [REQ-02.1.2](#req-0212), [CA-02.1.2.2](#ca-02122) y [TSK-02.1.2.2](#tsk-02122). Estado de evidencia: Pendiente de ejecución.
+Comparación de fotogramas y anclajes. Vincula [REQ-02.1.2](#req-0212), [CA-02.1.2.2](#ca-02122) y [TSK-02.1.2.2](#tsk-02122). Estado de evidencia: Prueba automatizada. Evidencia existente en [player-sprite.test.ts](../tests/unit/player-sprite.test.ts).
 
 ### FT-02.2
 
@@ -366,7 +366,7 @@ Calibrar origen del arma, retícula y ventana de impacto. Titular Janine. Objeti
 
 ###### TST-02.2.2.2
 
-Pruebas de contorno y sincronía por disparo. Vincula [REQ-02.2.2](#req-0222), [CA-02.2.2.2](#ca-02222) y [TSK-02.2.2.2](#tsk-02222). Estado de evidencia: Pendiente de ejecución.
+Pruebas de contorno y sincronía por disparo. Vincula [REQ-02.2.2](#req-0222), [CA-02.2.2.2](#ca-02222) y [TSK-02.2.2.2](#tsk-02222). Estado de evidencia: Prueba automatizada. Evidencia existente en [content.test.ts](../tests/unit/content.test.ts) y [core.test.ts](../tests/unit/core.test.ts).
 
 ## EP-03
 

@@ -24,6 +24,7 @@ export function resolveStrike<T extends CombatTarget>(
   if (reality === 'normal' || weapon === null) return null;
   const { range, damage } = balance.weapons[weapon];
   const heading = Math.sign(pointerX - player.x);
+  if (heading === 0) return null;
   const target = targets
     .filter(
       (entity) =>
