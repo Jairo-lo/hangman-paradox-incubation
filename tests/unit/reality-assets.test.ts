@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { closeSync, existsSync, openSync, readFileSync, readSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { inflateSync } from 'node:zlib';
 import type Phaser from 'phaser';
@@ -28,8 +28,7 @@ interface DecodedPng extends PngHeader {
   pixels: Uint8Array;
 }
 
-function readPngHeader(filePath: string): PngHeader {
-  const bytes = readFileSync(filePath);
+function parsePngHeader(bytes: Buffer): PngHeader {
   expect(bytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))).toBe(true);
   return {
     width: bytes.readUInt32BE(16),
@@ -40,18 +39,20 @@ function readPngHeader(filePath: string): PngHeader {
   };
 }
 
-function paeth(a: number, b: number, c: number): number {
-  const p = a + b - c;
-  const pa = Math.abs(p - a);
-  const pb = Math.abs(p - b);
-  const pc = Math.abs(p - c);
-  if (pa <= pb && pa <= pc) return a;
-  return pb <= pc ? b : c;
+function readPngHeader(filePath: string): PngHeader {
+  const bytes = Buffer.alloc(33);
+  const fd = openSync(filePath, 'r');
+  try {
+    readSync(fd, bytes, 0, 33, 0);
+  } finally {
+    closeSync(fd);
+  }
+  return parsePngHeader(bytes);
 }
 
-function decodePng(filePath: string): DecodedPng {
+function decodePng(filePath: string, maxRows?: number): DecodedPng {
   const bytes = readFileSync(filePath);
-  const header = readPngHeader(filePath);
+  const header = parsePngHeader(bytes);
   expect(header.bitDepth).toBe(8);
   expect(header.interlace).toBe(0);
   const channels = header.colorType === 6 ? 4 : header.colorType === 2 ? 3 : 0;
@@ -71,23 +72,82 @@ function decodePng(filePath: string): DecodedPng {
 
   const raw = inflateSync(Buffer.concat(idatChunks));
   const stride = header.width * channels;
-  const pixels = new Uint8Array(header.height * stride);
+  const rowsToDecode =
+    maxRows === undefined ? header.height : Math.min(header.height, Math.max(0, maxRows));
+  const pixels = new Uint8Array(rowsToDecode * stride);
 
-  for (let row = 0; row < header.height; row += 1) {
-    const filter = raw[row * (stride + 1)];
+  for (let row = 0; row < rowsToDecode; row += 1) {
     const srcStart = row * (stride + 1) + 1;
+    const filter = raw[srcStart - 1];
     const dstStart = row * stride;
-    for (let col = 0; col < stride; col += 1) {
-      const value = raw[srcStart + col];
-      const left = col >= channels ? pixels[dstStart + col - channels] : 0;
-      const up = row > 0 ? pixels[dstStart - stride + col] : 0;
-      const upLeft = row > 0 && col >= channels ? pixels[dstStart - stride + col - channels] : 0;
-      let decoded = value;
-      if (filter === 1) decoded = (value + left) & 0xff;
-      else if (filter === 2) decoded = (value + up) & 0xff;
-      else if (filter === 3) decoded = (value + ((left + up) >> 1)) & 0xff;
-      else if (filter === 4) decoded = (value + paeth(left, up, upLeft)) & 0xff;
-      pixels[dstStart + col] = decoded;
+    const prevStart = dstStart - stride;
+
+    if (filter === 0) {
+      pixels.set(raw.subarray(srcStart, srcStart + stride), dstStart);
+    } else if (filter === 1) {
+      for (let col = 0; col < channels; col += 1) {
+        pixels[dstStart + col] = raw[srcStart + col];
+      }
+      for (let col = channels; col < stride; col += 1) {
+        pixels[dstStart + col] = (raw[srcStart + col] + pixels[dstStart + col - channels]) & 0xff;
+      }
+    } else if (filter === 2) {
+      if (row === 0) {
+        pixels.set(raw.subarray(srcStart, srcStart + stride), dstStart);
+      } else {
+        for (let col = 0; col < stride; col += 1) {
+          pixels[dstStart + col] = (raw[srcStart + col] + pixels[prevStart + col]) & 0xff;
+        }
+      }
+    } else if (filter === 3) {
+      if (row === 0) {
+        for (let col = 0; col < channels; col += 1) {
+          pixels[dstStart + col] = raw[srcStart + col];
+        }
+        for (let col = channels; col < stride; col += 1) {
+          pixels[dstStart + col] =
+            (raw[srcStart + col] + (pixels[dstStart + col - channels] >> 1)) & 0xff;
+        }
+      } else {
+        for (let col = 0; col < channels; col += 1) {
+          pixels[dstStart + col] = (raw[srcStart + col] + (pixels[prevStart + col] >> 1)) & 0xff;
+        }
+        for (let col = channels; col < stride; col += 1) {
+          pixels[dstStart + col] =
+            (raw[srcStart + col] +
+              ((pixels[dstStart + col - channels] + pixels[prevStart + col]) >> 1)) &
+            0xff;
+        }
+      }
+    } else if (filter === 4) {
+      if (row === 0) {
+        for (let col = 0; col < channels; col += 1) {
+          pixels[dstStart + col] = raw[srcStart + col];
+        }
+        for (let col = channels; col < stride; col += 1) {
+          pixels[dstStart + col] = (raw[srcStart + col] + pixels[dstStart + col - channels]) & 0xff;
+        }
+      } else {
+        for (let col = 0; col < channels; col += 1) {
+          pixels[dstStart + col] = (raw[srcStart + col] + pixels[prevStart + col]) & 0xff;
+        }
+        for (let col = channels; col < stride; col += 1) {
+          const a = pixels[dstStart + col - channels];
+          const b = pixels[prevStart + col];
+          const c = pixels[prevStart + col - channels];
+          const da = b - c;
+          const db = a - c;
+          const dc = da + db;
+          const pa = (da ^ (da >> 31)) - (da >> 31);
+          const pb = (db ^ (db >> 31)) - (db >> 31);
+          const pc = (dc ^ (dc >> 31)) - (dc >> 31);
+          const notA = ((pb - pa) | (pc - pa)) >> 31;
+          const notB = (pc - pb) >> 31;
+          const bc = b ^ ((b ^ c) & notB);
+          const predictor = a ^ ((a ^ bc) & notA);
+          pixels[dstStart + col] = (raw[srcStart + col] + predictor) & 0xff;
+        }
+      }
     }
   }
 
@@ -363,15 +423,23 @@ describe('reality assets, Tiled maps, and PostFX calibration (EP-05 / FT-05.1)',
     expect(coverHeader.width).toBe(1920);
     expect(coverHeader.height).toBe(1080);
 
-    const atlasPng = decodePng(resolve(spritesRoot, characters.meta.image));
-    expect(atlasPng.width).toBe(characters.meta.size.w);
-    expect(atlasPng.height).toBe(characters.meta.size.h);
-    expect(atlasPng.channels).toBe(4);
-
     const frames = characters.frames as Record<
       string,
       { frame: { x: number; y: number; w: number; h: number } }
     >;
+    const checkedPrefixes = ['pedestrian', 'white', 'red', 'police', 'shadow'] as const;
+    let maxCheckedRow = 0;
+    for (const prefix of checkedPrefixes) {
+      for (let i = 0; i < 4; i += 1) {
+        const rect = frames[`${prefix}-${String(i)}`].frame;
+        maxCheckedRow = Math.max(maxCheckedRow, rect.y + rect.h);
+      }
+    }
+
+    const atlasPng = decodePng(resolve(spritesRoot, characters.meta.image), maxCheckedRow);
+    expect(atlasPng.width).toBe(characters.meta.size.w);
+    expect(atlasPng.height).toBe(characters.meta.size.h);
+    expect(atlasPng.channels).toBe(4);
 
     for (let i = 0; i < 4; i += 1) {
       const pedestrian = measureFrameMetrics(atlasPng, frames[`pedestrian-${String(i)}`].frame);
