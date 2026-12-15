@@ -53,7 +53,7 @@ describe('creative inputs', () => {
         expect([0, 1, 2]).toContain(object.properties.find((item) => item.name === 'lane')?.value);
       }
     }
-    expect(building.layers[0].objects.filter((object) => object.type === 'door')).toHaveLength(27);
+    expect(building.layers[0].objects.filter((object) => object.type === 'door')).toHaveLength(18);
   });
 
   // Trazabilidad del caso. REQ-02.2.2 · CA-02.2.2.2 · TSK-02.2.2.2 · TST-02.2.2.2
