@@ -10,7 +10,8 @@
     "marker",
     "result",
     "ranking",
-    "credits"
+    "credits",
+    "controls"
   ],
   "additionalProperties": false,
   "properties": {
@@ -660,6 +661,138 @@
         "script": {
           "type": "string",
           "minLength": 1
+        }
+      }
+    },
+    "controls": {
+      "type": "object",
+      "required": ["title", "keys", "actions", "hints"],
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "keys": {
+          "type": "object",
+          "required": ["click", "mouse"],
+          "additionalProperties": false,
+          "properties": {
+            "click": {
+              "type": "string",
+              "minLength": 1
+            },
+            "mouse": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "actions": {
+          "type": "object",
+          "required": [
+            "move",
+            "lanes",
+            "sprint",
+            "interact",
+            "calm",
+            "attack",
+            "pause",
+            "aim",
+            "shoot",
+            "dialogue"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "move": {
+              "type": "string",
+              "minLength": 1
+            },
+            "lanes": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sprint": {
+              "type": "string",
+              "minLength": 1
+            },
+            "interact": {
+              "type": "string",
+              "minLength": 1
+            },
+            "calm": {
+              "type": "string",
+              "minLength": 1
+            },
+            "attack": {
+              "type": "string",
+              "minLength": 1
+            },
+            "pause": {
+              "type": "string",
+              "minLength": 1
+            },
+            "aim": {
+              "type": "string",
+              "minLength": 1
+            },
+            "shoot": {
+              "type": "string",
+              "minLength": 1
+            },
+            "dialogue": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "hints": {
+          "type": "object",
+          "required": [
+            "tutorial",
+            "pedestrian",
+            "civilian",
+            "attack",
+            "evade",
+            "pursued",
+            "pursuedBuilding",
+            "leaveHideout"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "tutorial": {
+              "type": "string",
+              "minLength": 1
+            },
+            "pedestrian": {
+              "type": "string",
+              "minLength": 1
+            },
+            "civilian": {
+              "type": "string",
+              "minLength": 1
+            },
+            "attack": {
+              "type": "string",
+              "minLength": 1
+            },
+            "evade": {
+              "type": "string",
+              "minLength": 1
+            },
+            "pursued": {
+              "type": "string",
+              "minLength": 1
+            },
+            "pursuedBuilding": {
+              "type": "string",
+              "minLength": 1
+            },
+            "leaveHideout": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
         }
       }
     }
