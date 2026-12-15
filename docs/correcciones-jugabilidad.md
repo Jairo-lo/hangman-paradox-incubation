@@ -12,7 +12,7 @@ La capacidad de inventario sigue siendo tres; no hay un lÃ­mite acumulado de r
 
 Pruebas de regresiÃ³n: `tests/unit/player-feedback.test.ts` y ampliaciÃ³n de `tests/unit/audio-narrative.test.ts`. Verificar ademÃ¡s en navegador el aviso, la vuelta hacia el peatÃ³n desde ambos carriles laterales y los pasos de multitudes con audio habilitado. Las pruebas automatizadas no sustituyen la escucha y aceptaciÃ³n del equipo.
 
-RevisiÃ³n requerida por los dominios afectados: Britt (estado/tutorial), MarÃ­a (HUD y localizaciÃ³n) y Leonardo (mezclador). Conservar las dos aprobaciones y los checks obligatorios antes de integrar en `develop`.
+Referentes para la revisión: Britt (estado y tutorial), María (HUD y localización) y Leonardo (audio). Aplicar las [protecciones de GitHub](github.md) vigentes en `develop`.
 
 ## Resultado técnico
 
