@@ -2,6 +2,8 @@
 
 La línea base funcional se conserva. Los activos incorporados son provisionales. Cada responsable audita y refina su dominio desde `develop`. Las ramas de trabajo de esta matriz son asignaciones para el equipo. Cada PR enlaza sus seis identificadores, adjunta la verificación de los CA correspondientes y requiere dos aprobaciones y CI verde.
 
+Las correcciones finales, nuevas asignaciones y trazabilidad EP → FT → REQ → CA → TSK → TST se detallan en la [matriz de correcciones de cierre](../docs/correcciones-cierre.md#matriz-de-trazabilidad). Sus tareas están pendientes y sustituyen las instrucciones de tutorial o HUD que entren en conflicto.
+
 ## Matriz maestra
 
 Cada fila enlaza el caso y sus evidencias. `REQ`, `CA`, `TSK` y `TST` comparten numeración. Los detalles enlazan de vuelta al requisito y a la matriz. Los casos previstos se distinguen de los casos ya cubiertos.

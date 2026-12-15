@@ -30,6 +30,10 @@ Las pruebas de navegador requieren Python Playwright con Chromium instalado. El 
 
 El ZIP web contiene `index.html` en la raíz y recursos con rutas relativas. Sírvelo con un servidor HTTP. Para clasificación y telemetría, pon Fastify y PostgreSQL detrás de la ruta `/api` del mismo origen. La imagen Nginx de Compose ya incluye ese enrutamiento.
 
+## Correcciones de cierre
+
+Ejecuta todos los casos y registra commit, resultado y evidencia en la [matriz y registro de correcciones](correcciones-cierre.md#registro-de-ejecución). La aceptación incluye pruebas automáticas, revisión visual y de audio, y partidas humanas completas en la versión integrada.
+
 ## Validación humana de Fase 4
 
 Antes de empezar, registra el commit de `develop`, el navegador y el idioma de cada partida. Abre la compilación de producción con los mapas completos. En cada caso anota el resultado observado, los pasos para repetirlo y, si ayuda a explicar el resultado, adjunta una captura o un video al TST de la matriz.
