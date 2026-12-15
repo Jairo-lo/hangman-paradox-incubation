@@ -87,7 +87,9 @@
     "normal": "Reality",
     "fracture": "Fracture",
     "hidden": "Hidden · the timer keeps running",
-    "hits": "Hits"
+    "hits": "Hits",
+    "medicineLimit": "Medicine limit reached ({max}/{max}). Use a calmer to pick up another.",
+    "tutorialBoundary": "Before continuing, approach the marked pedestrian in their lane to start the tutorial."
   },
   "stage": {
     "street": "The Street",

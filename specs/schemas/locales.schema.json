@@ -333,7 +333,9 @@
         "normal",
         "fracture",
         "hidden",
-        "hits"
+        "hits",
+        "medicineLimit",
+        "tutorialBoundary"
       ],
       "additionalProperties": false,
       "properties": {
@@ -394,6 +396,14 @@
           "minLength": 1
         },
         "hits": {
+          "type": "string",
+          "minLength": 1
+        },
+        "medicineLimit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tutorialBoundary": {
           "type": "string",
           "minLength": 1
         }

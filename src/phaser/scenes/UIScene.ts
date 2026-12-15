@@ -1,4 +1,5 @@
 import type { GameFrame } from '../../domain/state/GameState';
+import balance from '../../domain/config/balance.json';
 import type { Locale } from '../systems/i18n';
 
 export function element<K extends keyof HTMLElementTagNameMap>(
@@ -30,11 +31,14 @@ export class UIScene {
   private readonly mission = element('div', 'mission');
   private readonly request = element('div', 'prompt');
   private readonly status = element('div', 'stage-label');
+  private readonly feedback = element('div', 'feedback');
   private fingerprint = '';
 
   constructor() {
     this.root.setAttribute('aria-label', 'HUD');
-    this.root.append(this.left, this.right, this.mission, this.request, this.status);
+    this.feedback.setAttribute('role', 'status');
+    this.feedback.setAttribute('aria-live', 'polite');
+    this.root.append(this.left, this.right, this.mission, this.request, this.status, this.feedback);
     this.hide();
   }
 
@@ -53,6 +57,8 @@ export class UIScene {
       frame.stage,
       frame.tutorial,
       frame.nearby,
+      frame.notice,
+      frame.tutorialBlocked,
       frame.hidden,
       frame.inventory.weapon,
       frame.inventory.durability,
@@ -76,6 +82,11 @@ export class UIScene {
     if (key === this.fingerprint) return;
     this.fingerprint = key;
     const { hud, stage, objective, marker } = locale;
+    this.feedback.textContent = frame.notice
+      ? hud.medicineLimit.replaceAll('{max}', String(balance.campaign.maxCalmers))
+      : frame.tutorialBlocked
+        ? hud.tutorialBoundary
+        : '';
     const fractured =
       frame.stage === 'shooter' ||
       (frame.stage !== 'reveal' && frame.reality.reality === 'fracture');

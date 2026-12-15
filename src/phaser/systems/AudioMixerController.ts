@@ -72,6 +72,12 @@ export const SOUND_TABLE: Readonly<Record<Sound, SoundSpec>> = {
   glass: { clip: 'glass', gain: 0.42, minIntervalSeconds: 0.1, maxLatencySeconds: 0.42 },
   fracture: { clip: 'fracture', gain: 0.46, minIntervalSeconds: 0.25, maxLatencySeconds: 0.42 },
   footstep: { clip: 'footstep', gain: 0.21, minIntervalSeconds: 0.15, maxLatencySeconds: 0.42 },
+  'npc-footstep': {
+    clip: 'footstep',
+    gain: 0.13,
+    minIntervalSeconds: 0.45,
+    maxLatencySeconds: 0.2,
+  },
 };
 
 export const VOICE_GAIN = 0.72;
@@ -296,11 +302,14 @@ export class AudioMixerController {
   sound(sound: Sound): void {
     const ctx = this.context;
     const spec = SOUND_TABLE[sound];
-    const clip = sound === 'footstep' && this.area !== 'street' ? 'footstep-wood' : spec.clip;
+    const clip =
+      (sound === 'footstep' || sound === 'npc-footstep') && this.area !== 'street'
+        ? 'footstep-wood'
+        : spec.clip;
     if (ctx) {
-      const previous = this.lastPlayedAt.get(clip);
+      const previous = this.lastPlayedAt.get(sound);
       if (previous !== undefined && ctx.currentTime - previous < spec.minIntervalSeconds) return;
-      this.lastPlayedAt.set(clip, ctx.currentTime);
+      this.lastPlayedAt.set(sound, ctx.currentTime);
     }
     this.lastSound = clip;
     this.effect('sfx/' + clip, spec.gain, false, spec.maxLatencySeconds);
