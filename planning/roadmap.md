@@ -89,6 +89,10 @@ La base sintética tiene clasificación, telemetría, ES/EN y medios provisional
 
 El equipo aborda las mejoras de jugabilidad, artes, audio y pruebas asignadas en la [matriz de correcciones de cierre](../docs/correcciones-cierre.md). Cada responsable entrega y verifica su parte durante la jornada acordada e informa bloqueos. Jairo coordina la integración y las partidas completas. El inicio cinematográfico sustituye el bloqueo del peatón y las indicaciones retiradas por el documento creativo.
 
+## Preparación de la publicación
+
+Jairo y María preparan la publicación del cliente, la API y la base de datos en paralelo con las correcciones. Janine y Britt validan la jugabilidad publicada; Leonardo revisa audio y artes. Los criterios y evidencias están en [publicación y validación de la entrega](../docs/correcciones-cierre.md#publicación-y-validación-de-la-entrega).
+
 ## FASE-4
 
 ### Validación final y entrega
