@@ -4,6 +4,7 @@
   "required": [
     "movement",
     "instability",
+    "crowd",
     "difficulty",
     "weapons",
     "score",
@@ -87,6 +88,36 @@
           "type": "number",
           "minimum": 0
         }
+      }
+    },
+    "crowd": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contactRadius",
+        "formationsPerSegment",
+        "stagger",
+        "lead",
+        "wideTransitionDensity",
+        "reactionSeconds",
+        "secondsPerLane",
+        "initialInterval",
+        "minimumInterval",
+        "densityIntervalFactor",
+        "waveIntervalFactor"
+      ],
+      "properties": {
+        "contactRadius": { "type": "number", "exclusiveMinimum": 0 },
+        "formationsPerSegment": { "type": "integer", "minimum": 2 },
+        "stagger": { "type": "number", "exclusiveMinimum": 0 },
+        "lead": { "type": "number", "exclusiveMinimum": 0 },
+        "wideTransitionDensity": { "type": "number", "minimum": 0, "maximum": 100 },
+        "reactionSeconds": { "type": "number", "exclusiveMinimum": 0 },
+        "secondsPerLane": { "type": "number", "exclusiveMinimum": 0 },
+        "initialInterval": { "type": "number", "exclusiveMinimum": 0 },
+        "minimumInterval": { "type": "number", "exclusiveMinimum": 0 },
+        "densityIntervalFactor": { "type": "number", "minimum": 0 },
+        "waveIntervalFactor": { "type": "number", "minimum": 0 }
       }
     },
     "difficulty": {

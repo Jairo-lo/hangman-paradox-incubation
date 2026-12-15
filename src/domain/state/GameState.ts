@@ -1,4 +1,4 @@
-import { CrowdGenerator } from '../ai/CrowdGenerator';
+import { crowdInterval, crowdSpeed, CrowdGenerator } from '../ai/CrowdGenerator';
 import { HideoutDoorLogic } from '../ai/HideoutDoorLogic';
 import { PursuerLogic } from '../ai/PursuerLogic';
 import { resolveStrike } from '../combat/CombatCalculator';
@@ -139,6 +139,7 @@ export class GameState {
   private floor = 0;
   private elapsed = 0;
   private spawnIn = 0;
+  private crowdThreatPending = false;
   private attackIn = 0;
   private stepIn = 0;
   private invulnerable = 0;
@@ -251,6 +252,7 @@ export class GameState {
     this.floor = 0;
     this.timer = null;
     this.spawnIn = 0;
+    this.crowdThreatPending = false;
     this.elevatorOpen = 0;
     this.reserved = 0;
     this.movement.place({ x: 210, lane: 1 });
@@ -348,9 +350,12 @@ export class GameState {
     const { reality } = this.mind.snapshot();
 
     if (previous !== reality && reality === 'normal') {
+      this.crowdThreatPending = false;
       this.actors = this.actors.filter((actor) => actor.kind === 'civilian');
       if (stage === 'street' && this.tutorial === 'survive') {
         this.tutorial = 'done';
+        // The stationary tutorial pedestrian has already served its purpose.
+        this.actors = this.actors.filter((actor) => actor.velocity < 0);
         this.timer = balance.campaign.streetSeconds;
         this.pursuer.reset({ x: this.movement.snapshot().x - 780, lane: 1 });
         this.cue('recover');
@@ -399,8 +404,41 @@ export class GameState {
   private fractureCue(): void {
     this.cue('fracture');
     this.events.emit('sound', 'fracture');
+    if (this.usesRotatingCrowd()) {
+      // Put the threat in the next formation so a fracture never fills the open corridor.
+      this.crowdThreatPending = true;
+      return;
+    }
     const player = this.movement.snapshot();
     this.spawn(player.x + 370, player.lane === this.reserved ? 1 : player.lane, 'imagined', -88);
+  }
+
+  private usesRotatingCrowd(): boolean {
+    return (
+      this.flow.stage === 'survivor' || (this.flow.stage === 'street' && this.tutorial === 'done')
+    );
+  }
+
+  private spawnRotatingCrowd(
+    playerX: number,
+    fractured: boolean,
+    density: number,
+    wave: number,
+    speed: number,
+  ): void {
+    const { lead, stagger } = balance.crowd;
+    const reserved = this.crowd.nextReserved(density);
+    const x = playerX + lead;
+    const firstPossibleX = x - stagger;
+    const minimumGap = this.crowd.minimumGap(reserved);
+    if (this.actors.some((actor) => actor.hp > 0 && firstPossibleX - actor.x < minimumGap)) return;
+
+    this.spawnIn = crowdInterval(density, wave);
+    for (const lane of this.crowd.formation(density, reserved)) {
+      const imagined = fractured && (this.crowdThreatPending || (this.serial + lane) % 3 === 0);
+      this.spawn(x + (lane - 1) * stagger, lane, imagined ? 'imagined' : 'civilian', -speed);
+      if (imagined) this.crowdThreatPending = false;
+    }
   }
 
   private updateCrowd(seconds: number, hidden: boolean): void {
@@ -409,8 +447,13 @@ export class GameState {
     const stage = this.flow.stage;
     const { density, speed } = this.mind.difficulty();
     const wave = this.survival.snapshot().wave;
+    const rotating = this.usesRotatingCrowd();
+    const velocity = crowdSpeed(speed, wave);
+    const rowDensity = Math.min(96, density + wave * 3);
     this.spawnIn -= seconds;
-    if (this.spawnIn <= 0) {
+    if (this.spawnIn <= 0 && rotating) {
+      this.spawnRotatingCrowd(player.x, fractured, rowDensity, wave, velocity);
+    } else if (this.spawnIn <= 0) {
       this.spawnIn = stage === 'building' ? 4.2 : Math.max(0.65, 2.7 - density / 55 - wave / 23);
       if (stage !== 'street' || this.tutorial !== 'collision') {
         const elevator = this.area().markers.find(
@@ -418,7 +461,7 @@ export class GameState {
         );
         const x = elevator ? elevator.x : player.x + 1400;
         const direction = !elevator || player.x < x ? -1 : 1;
-        const row = this.crowd.row(Math.min(96, density + wave * 3), this.reserved);
+        const row = this.crowd.row(rowDensity, this.reserved);
         if (elevator && row.length > 0) {
           this.elevatorOpen = 1.25;
           this.events.emit('sound', 'elevator');
@@ -435,7 +478,7 @@ export class GameState {
             x + (lane - 1) * 32,
             lane,
             fractured && (this.serial + lane) % 3 === 0 ? 'imagined' : 'civilian',
-            direction * (45 + speed + Math.min(55, wave * 3)),
+            direction * velocity,
           );
         }
       }
@@ -443,6 +486,8 @@ export class GameState {
 
     for (const actor of this.actors) {
       if (actor.hp <= 0) continue;
+      // A shared speed keeps formations from overtaking when difficulty changes.
+      if (rotating && actor.velocity < 0) actor.velocity = -velocity;
       actor.x += actor.velocity * seconds;
       const gap = actor.x - player.x;
       if (gap < -85 && !actor.touched && !actor.scored && actor.velocity < 0 && !hidden) {
@@ -452,7 +497,7 @@ export class GameState {
       if (
         hidden ||
         actor.lane !== player.lane ||
-        Math.abs(gap) >= 46 ||
+        Math.abs(gap) >= balance.crowd.contactRadius ||
         this.invulnerable > 0 ||
         actor.touched
       )

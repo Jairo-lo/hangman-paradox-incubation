@@ -96,3 +96,14 @@ Jairo coordina integración y playtesting. El equipo afirma los resultados y el 
 | Épica                             | Feature                              | Requisito                                 | CA                                         | TSK                                          | TST                                          |
 | --------------------------------- | ------------------------------------ | ----------------------------------------- | ------------------------------------------ | -------------------------------------------- | -------------------------------------------- |
 | [EP-05](../specs/README.md#ep-05) | [FT-05.2](../specs/README.md#ft-052) | [REQ-05.2.2](../specs/README.md#req-0522) | [CA-05.2.2.2](../specs/README.md#ca-05222) | [TSK-05.2.2.2](../specs/README.md#tsk-05222) | [TST-05.2.2.2](../specs/README.md#tst-05222) |
+
+### Mejora de multitudes en La Calle y Survivor
+
+Jairo implementa [REQ-04.1.3](../specs/README.md#req-0413). Primero se establece una referencia con semillas fijas. Luego se ajustan las formaciones y la continuidad del corredor antes de calibrar dificultad y validar legibilidad en Chromium.
+
+1. Distribución de NPC. [CA-04.1.3.1](../specs/README.md#ca-04131) · [TSK-04.1.3.1](../specs/README.md#tsk-04131) · [TST-04.1.3.1](../specs/README.md#tst-04131)
+2. Continuidad del corredor. [CA-04.1.3.2](../specs/README.md#ca-04132) · [TSK-04.1.3.2](../specs/README.md#tsk-04132) · [TST-04.1.3.2](../specs/README.md#tst-04132)
+3. Progresión de dificultad. [CA-04.1.3.3](../specs/README.md#ca-04133) · [TSK-04.1.3.3](../specs/README.md#tsk-04133) · [TST-04.1.3.3](../specs/README.md#tst-04133)
+4. Legibilidad en Fractura. [CA-04.1.3.4](../specs/README.md#ca-04134) · [TSK-04.1.3.4](../specs/README.md#tsk-04134) · [TST-04.1.3.4](../specs/README.md#tst-04134)
+
+**Validación.** Los cuatro TST tienen resultados en la matriz. Pasaron 52 pruebas, lint y las compilaciones del cliente y del backend. Quedan los checks del PR y la revisión de Britt para sus rutas. Si la prueba revela un ajuste en ascensor, persecución, escondites, mapas o PostFX, documentarlo como una entrega separada con su titular.

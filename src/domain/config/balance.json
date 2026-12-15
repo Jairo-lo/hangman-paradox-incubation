@@ -15,6 +15,19 @@
     "fractureSeconds": 13,
     "cooldownSeconds": 5
   },
+  "crowd": {
+    "contactRadius": 46,
+    "formationsPerSegment": 3,
+    "stagger": 32,
+    "lead": 1400,
+    "wideTransitionDensity": 65,
+    "reactionSeconds": 0.35,
+    "secondsPerLane": 0.18,
+    "initialInterval": 3.2,
+    "minimumInterval": 0.85,
+    "densityIntervalFactor": 0.018,
+    "waveIntervalFactor": 0.085
+  },
   "difficulty": [
     { "density": 20, "speed": 25, "pressure": 10 },
     { "density": 35, "speed": 35, "pressure": 20 },
