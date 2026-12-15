@@ -21,9 +21,9 @@ Juego web de terror psicológico, acción y evasión lateral para escritorio con
 
 ## Organización del trabajo
 
-La [matriz maestra](../specs/README.md#matriz-maestra) conecta épicas, features, requisitos, criterios Dado/Cuando/Entonces, tareas y pruebas. Cada fila identifica su rama, titular, archivos, dependencia creativa y fase. Jairo mantiene el bus de eventos. La [propiedad exclusiva](../specs/README.md#propiedad-exclusiva) define quién autoriza cambios por ruta.
+La [matriz maestra](../specs/README.md#matriz-maestra) conecta épicas, features, requisitos, criterios Dado/Cuando/Entonces, tareas y pruebas. Cada fila identifica su rama, titular, archivos, dependencia creativa y fase. Jairo mantiene el bus de eventos. Los [responsables por dominio](../specs/README.md#responsables-por-dominio) orientan la coordinación técnica. Los cinco integrantes son Code Owners de todo el repositorio.
 
-Cada PR enlaza sus IDs y aporta verificación manual y automatizada. Se requieren dos aprobaciones, cobertura ≥ 90 % por módulo ejecutable del dominio y CI verde. [Plantilla de PR](../.github/PULL_REQUEST_TEMPLATE.md)
+Cada PR enlaza sus IDs y aporta verificación manual y automatizada. Se requiere una aprobación de otro Code Owner, cobertura ≥ 90 % por módulo ejecutable del dominio y CI verde. [Plantilla de PR](../.github/PULL_REQUEST_TEMPLATE.md)
 
 ```mermaid
 flowchart LR

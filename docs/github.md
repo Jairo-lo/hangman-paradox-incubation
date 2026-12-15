@@ -4,15 +4,13 @@ El repositorio del equipo es `Jairo-lo/hangman-paradox-incubation`. Se usa visib
 
 ## Protección esperada en ambas ramas
 
-Exige dos aprobaciones de personas distintas del autor, revisión de Code Owners, resolución de conversaciones y los checks **Validación Docker** y **Origen de promoción** del flujo **CI**. Inhabilita pushes forzados y borrado de ramas. La verificación del origen exige que un PR a `main` provenga de `develop` del mismo repositorio.
+Exige una aprobación de un Code Owner distinto de quien abre el PR, resolución de conversaciones y los checks **Validación Docker** y **Origen de promoción** del flujo **CI**. Inhabilita pushes forzados y borrado de ramas. La verificación del origen exige que un PR a `main` provenga de `develop` del mismo repositorio.
 
 La protección de ramas en un repositorio personal privado requiere un plan compatible. Los checks deben aparecer tras ejecutar CI con el primer push. Los Code Owners se resuelven cuando sus cuentas disponen de escritura en el repositorio. [Protección de ramas](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches) · [Code Owners](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners)
 
 ## Colaboración
 
-Los titulares y ramas se gestionan en la [matriz maestra](../specs/README.md#matriz-maestra). Janine tiene acceso de escritura como `@Janine-Sanchez`. Los cambios de titular se reflejan en [CODEOWNERS](../.github/CODEOWNERS).
-
-Cuando el titular es el único Code Owner de una ruta y desarrolla el cambio, otro integrante abre el PR hacia `develop` desde la rama del titular. El titular y una segunda persona distinta de quien abrió el PR pueden aportar las dos aprobaciones. La autoría de los commits se conserva.
+Jairo, Janine, María, Britt y Leonardo tienen permisos de escritura o administración y figuran juntos en [CODEOWNERS](../.github/CODEOWNERS). Cualquier integrante puede revisar y aprobar un PR abierto por otra persona. La [matriz maestra](../specs/README.md#matriz-maestra) conserva los responsables y ramas por dominio.
 
 ## Diagnóstico de CI
 
