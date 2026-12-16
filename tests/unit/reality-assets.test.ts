@@ -253,6 +253,14 @@ function createRealityMockScene() {
             this.frame = nextFrame;
             return this;
           },
+          height: 208,
+          setTexture(texture: string, nextFrame?: string) {
+            this.frame = nextFrame ?? texture;
+            return this;
+          },
+          setScale() {
+            return this;
+          },
           setPosition(nx: number, ny: number) {
             this.x = nx;
             this.y = ny;
@@ -508,7 +516,9 @@ describe('reality assets, Tiled maps, and PostFX calibration (EP-05 / FT-05.1)',
     }));
     expect(sprites[0].frame).toBe('pedestrian-1');
     expect(sprites[1].frame).toBe('red-2');
-    expect(sprites[2].frame).toBe('police-0');
+    expect(sprites[2].frame).toBe('police-idle');
+    pursuer.update(pursuerState, 100, false, 0.125, 700);
+    expect(sprites[2].frame).toBe('police-step');
     expect(normalCoords[0]).toEqual({ x: 540, y: laneY(1), originX: 0.5, originY: 0.96 });
     expect(normalCoords[2]).toEqual({ x: 320, y: laneY(1), originX: 0.5, originY: 0.96 });
 

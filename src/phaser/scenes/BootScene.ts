@@ -65,6 +65,13 @@ export class BootScene extends Phaser.Scene {
       'axe',
       'calmer',
       'pistol',
+      'elevator-closed',
+      'elevator-ajar',
+      'elevator-open',
+      'building-door-closed',
+      'building-door-open',
+      'police-idle',
+      'police-step',
     ]) {
       this.load.image(key, sprites + key + '.png');
     }

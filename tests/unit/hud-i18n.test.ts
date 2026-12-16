@@ -46,6 +46,7 @@ function makeFrame(overrides: Partial<GameFrame> = {}): GameFrame {
     tutorial: 'done',
     outcome: null,
     elevatorOpen: false,
+    elevatorRemaining: 0,
     ...overrides,
   };
 }
