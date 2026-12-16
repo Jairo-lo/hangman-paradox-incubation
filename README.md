@@ -10,6 +10,18 @@
 4. [Cómo se trabaja](specs/README.md).
 5. [Qué sigue](planning/roadmap.md).
 
+## Probar el último develop
+
+Abre Docker Desktop o inicia Docker Engine. Clona el repositorio una vez con tu cuenta de GitHub y abre la carpeta. Si tienes cambios en curso, guárdalos en tu rama antes de cambiar a `develop`. Ejecuta estos comandos desde la raíz del repositorio:
+
+```sh
+git switch develop && git pull --ff-only origin develop && docker compose --profile production up --build --wait phaser-prod
+```
+
+Abre [el juego en tu computadora](http://localhost:8080). Después de cada integración, repite el comando para construir la nueva versión con la API y PostgreSQL locales. Si reportas un fallo, adjunta el resultado de `git rev-parse --short HEAD` y los pasos para reproducirlo.
+
+En Windows, si Docker no encuentra `docker-credential-desktop`, ejecuta el comando en una terminal que tenga en el PATH la carpeta `resources/bin` de tu instalación de Docker Desktop.
+
 ## Arranque rápido
 
 ```sh

@@ -25,8 +25,8 @@
 ## Reglas de ingeniería
 
 - Cada trabajo enlaza EP → FT → REQ → CA → TSK → TST en la [matriz maestra](../specs/README.md#matriz-maestra). Cada CA se formula con Dado, Cuando y Entonces y adjunta la evidencia correspondiente.
-- Cada ruta tiene un solo titular. El PR requiere aprobación de ese titular al tocar su dominio. [Matriz de propiedad](../specs/README.md#propiedad-exclusiva)
+- Los cinco integrantes comparten la revisión de todas las rutas. La [matriz de responsables](../specs/README.md#responsables-por-dominio) identifica a quién consultar por dominio.
 - Jairo mantiene `src/domain/events/TypedEventBus.ts`. Los sistemas integran sus cambios mediante eventos tipados. El dominio carece de dependencias de Phaser.
-- Las ramas de trabajo salen de `develop` según `feat/<desarrollador>-ft<id>-<slug>`. `main` recibe promociones desde `develop`. Se exigen dos aprobaciones, Code Owners, conversaciones resueltas y CI verde en ambas ramas.
+- Las ramas de trabajo salen de `develop` según `feat/<desarrollador>-ft<id>-<slug>`. `main` recibe promociones desde `develop`. Ambas ramas requieren una aprobación de otro Code Owner, conversaciones resueltas y CI verde.
 - La [checklist de PR](../.github/PULL_REQUEST_TEMPLATE.md) exige cobertura ≥ 90 % por módulo de dominio, lint y compilación limpios, verificación bilingüe y protocolo de integración de medios.
 - La planificación usa [FASE-0 a FASE-4](../planning/roadmap.md). Los archivos y mensajes de commit usan estas fases como referencia temporal.
