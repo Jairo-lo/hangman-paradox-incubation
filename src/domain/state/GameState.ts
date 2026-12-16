@@ -27,6 +27,7 @@ interface Actor extends CombatTarget {
 }
 type Cue =
   | 'news'
+  | 'lanes'
   | 'fracture'
   | 'entry'
   | 'doors'
@@ -365,9 +366,13 @@ export class GameState {
       this.points += this.survival.tick(seconds);
       this.stockSurvivor();
     }
-    if (stage === 'street' && player.x > 620) this.cue('news');
-    if (stage === 'street' && player.x > 1050 && !this.pursuer.snapshot()) {
-      this.pursuer.reset({ x: player.x - 780, lane: 1 });
+    if (stage === 'street') {
+      const tv = this.area().markers.find((marker) => marker.kind === 'tv');
+      if (tv && Math.abs(player.x - tv.x) <= 680) this.cue('news');
+      if (player.x > 1050) {
+        this.cue('lanes');
+        if (!this.pursuer.snapshot()) this.pursuer.reset({ x: player.x - 780, lane: 1 });
+      }
     }
     if (stage === 'building' && player.x > 780) this.cue('doors');
     if (stage === 'building' && player.x > 1450 && this.victims > 0) this.cue('shadow');
