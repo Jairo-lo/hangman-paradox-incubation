@@ -301,6 +301,7 @@ th {
 }
 .hud-left,
 .hud-right,
+.hud-controls,
 .stage-label,
 .mission,
 .prompt {
@@ -308,6 +309,16 @@ th {
   background: #161e27d9;
   border: 1px solid #a5b6b64d;
   padding: 0.66em 0.8em;
+}
+.hud-controls {
+  left: 50%;
+  top: 13%;
+  transform: translateX(-50%);
+  max-width: min(86%, 72ch);
+  text-align: center;
+  color: #d9e0dc;
+  font-size: 0.85em;
+  overflow-wrap: break-word;
 }
 .hud-left {
   top: 3%;

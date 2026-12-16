@@ -7,7 +7,7 @@
       "¿De dónde viene esa voz? Será mejor que vuelva a casa."
     ],
     "news": [
-      "Última hora. Las autoridades investigan una masacre ocurrida anoche. La policía continúa buscando al responsable."
+      "Última hora: las autoridades investigan una masacre ocurrida anoche. La policía continúa buscando al responsable."
     ],
     "lanes": [
       "Usa W/S o ↑/↓ para cambiar de carril y esquivar a los peatones.",
@@ -106,7 +106,7 @@
     "collision": "Acércate al peatón marcado para iniciar el tutorial",
     "survive": "Sobrevive a la fractura. Rojo: amenaza. Blanco: civil.",
     "street": "Llega al edificio antes de que te atrapen",
-    "building": "Sube por las escaleras, esquiva a los vecinos y encuentra tu apartamento",
+    "building": "La policía está cerca, corre con Shift y usa las puertas disponibles para esquivar a las personas",
     "apartment": "Explora y abre la gaveta",
     "shooter": "Apunta y dispara a las sombras antes de que alcancen tu posición",
     "reveal": "Escucha al cuy y revisa el mapa",

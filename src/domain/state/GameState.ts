@@ -266,7 +266,6 @@ export class GameState {
       this.pursuer.reset({ x: -280, lane: 1 });
       this.cue('entry');
     }
-    if (stage === 'apartment') this.cue('refuge');
     if (stage === 'survivor') this.inventory.pick('branch');
     if (stage === 'shooter') this.cue('shooter');
     if (stage === 'reveal') {
@@ -383,8 +382,11 @@ export class GameState {
       this.points += this.survival.tick(seconds);
       this.stockSurvivor();
     }
-    if (stage === 'street' && player.x > 620) this.cue('news');
-    if (stage === 'street' && player.x > 1050) this.cue('lanes');
+    if (stage === 'street') {
+      const tv = this.area().markers.find((marker) => marker.kind === 'tv');
+      if (tv && Math.abs(player.x - tv.x) <= 680) this.cue('news');
+      if (player.x > 1050) this.cue('lanes');
+    }
     if (stage === 'building' && player.x > 780) this.cue('doors');
     if (stage === 'building' && player.x > 1450 && this.victims > 0) this.cue('shadow');
     if (stage === 'street' || stage === 'building' || stage === 'survivor') {
