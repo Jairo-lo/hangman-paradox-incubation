@@ -20,7 +20,6 @@ export function clock(seconds: number): string {
   );
 }
 
-const CONTROLS_DURATION_SECONDS = 6;
 const STAGE_BANNER_SECONDS = 4;
 const NOTICE_DURATION_SECONDS = 6;
 
@@ -99,8 +98,6 @@ export class UIScene {
 
   private activeStage?: GameFrame['stage'];
   private stageShownAt = 0;
-  private controlsStartedAt: number | null = null;
-  private controlsStage?: GameFrame['stage'];
   private readonly announcedStages = new Set<GameFrame['stage']>();
   private readonly announcedNotices = new Set<GameFrame['stage']>();
 
@@ -124,8 +121,6 @@ export class UIScene {
     this.fingerprint = '';
     this.activeStage = undefined;
     this.stageShownAt = 0;
-    this.controlsStartedAt = null;
-    this.controlsStage = undefined;
     this.announcedStages.clear();
     this.announcedNotices.clear();
   }
@@ -139,18 +134,8 @@ export class UIScene {
       this.activeStage = frame.stage;
       this.stageShownAt = frame.elapsed;
     }
-    if (this.controlsStartedAt === null) {
-      this.controlsStartedAt = frame.elapsed;
-      this.controlsStage = frame.stage;
-    }
     const stageAge = Math.max(0, frame.elapsed - this.stageShownAt);
-    const controlsAge = Math.max(0, frame.elapsed - this.controlsStartedAt);
-
-    const showControls =
-      frame.stage !== 'complete' &&
-      frame.stage !== 'defeat' &&
-      frame.stage === this.controlsStage &&
-      controlsAge < CONTROLS_DURATION_SECONDS;
+    const showControls = frame.stage !== 'complete' && frame.stage !== 'defeat';
 
     const stageAlreadyFinished = this.announcedStages.has(frame.stage);
     const showStageBanner =

@@ -78,9 +78,9 @@ describe('closing tasks: transient HUD, animated TV and Level 3 room composition
     expect(hud.root.textContent).not.toContain(locales.es.objective.collision);
     expect(hud.root.textContent).not.toContain(locales.es.objective.survive);
 
-    // After 6s both stage label and controls disappear while life, timer and weapon stay visible.
+    // Controls remain available while the stage label disappears.
     hud.render(makeFrame({ stage: 'street', elapsed: 6.5, tutorial: 'survive' }), locales.es);
-    expect(controls?.hidden).toBe(true);
+    expect(controls?.hidden).toBe(false);
     expect(stageLabel?.hidden).toBe(true);
     expect(mission?.hidden).toBe(true);
     expect(hud.root.textContent).toContain('Vida100');
@@ -98,7 +98,7 @@ describe('closing tasks: transient HUD, animated TV and Level 3 room composition
     expect(mission?.textContent).toBe(
       'La policía está cerca, corre con Shift y usa las puertas disponibles para esquivar a las personas',
     );
-    expect(controls?.hidden).toBe(true);
+    expect(controls?.hidden).toBe(false);
 
     hud.render(
       makeFrame({ stage: 'building', floor: 1, floors: 3, elapsed: 6.2, remaining: 234 }),
