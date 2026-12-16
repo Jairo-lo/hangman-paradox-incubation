@@ -259,17 +259,17 @@ const minimalWorld: World = {
 };
 
 describe('dynamic audio mixer and narrative bubbles (EP-05 / FT-05.2)', () => {
-  // Trazabilidad de la suite. EP-05 · FT-05.2 · REQ-05.2.1 · CA-05.2.1.1 · TSK-05.2.1.1 · TST-05.2.1.1
-  // Trazabilidad de la suite. EP-05 · FT-05.2 · REQ-05.2.1 · CA-05.2.1.2 · TSK-05.2.1.2 · TST-05.2.1.2
-  // Trazabilidad de la suite. EP-05 · FT-05.2 · REQ-05.2.2 · CA-05.2.2.1 · TSK-05.2.2.1 · TST-05.2.2.1
-  // Trazabilidad de la suite. EP-05 · FT-05.2 · REQ-05.2.2 · CA-05.2.2.2 · TSK-05.2.2.2 · TST-05.2.2.2
+  // Trazabilidad de la suite. EP-05 Â· FT-05.2 Â· REQ-05.2.1 Â· CA-05.2.1.1 Â· TSK-05.2.1.1 Â· TST-05.2.1.1
+  // Trazabilidad de la suite. EP-05 Â· FT-05.2 Â· REQ-05.2.1 Â· CA-05.2.1.2 Â· TSK-05.2.1.2 Â· TST-05.2.1.2
+  // Trazabilidad de la suite. EP-05 Â· FT-05.2 Â· REQ-05.2.2 Â· CA-05.2.2.1 Â· TSK-05.2.2.1 Â· TST-05.2.2.1
+  // Trazabilidad de la suite. EP-05 Â· FT-05.2 Â· REQ-05.2.2 Â· CA-05.2.2.2 Â· TSK-05.2.2.2 Â· TST-05.2.2.2
 
   afterEach(() => {
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
 
-  // Trazabilidad del caso. EP-05 · FT-05.2 · REQ-05.2.1 · CA-05.2.1.1 · TSK-05.2.1.1 · TST-05.2.1.1
+  // Trazabilidad del caso. EP-05 Â· FT-05.2 Â· REQ-05.2.1 Â· CA-05.2.1.1 Â· TSK-05.2.1.1 Â· TST-05.2.1.1
   it('synchronizes BGM loop phase across OGG and MP3 and calibrates equal-power crossfades to BPM', async () => {
     for (const area of ['street', 'building', 'apartment'] as const) {
       for (const variant of ['normal', 'fracture'] as const) {
@@ -343,7 +343,7 @@ describe('dynamic audio mixer and narrative bubbles (EP-05 / FT-05.2)', () => {
     }
   });
 
-  // Trazabilidad del caso. EP-05 · FT-05.2 · REQ-05.2.1 · CA-05.2.1.2 · TSK-05.2.1.2 · TST-05.2.1.2
+  // Trazabilidad del caso. EP-05 Â· FT-05.2 Â· REQ-05.2.1 Â· CA-05.2.1.2 Â· TSK-05.2.1.2 Â· TST-05.2.1.2
   it('verifies SFX/voice asset inventory, documented event-to-clip mapping, gains, and deduplication', async () => {
     const sfxClips = [
       'calmer',
@@ -419,6 +419,19 @@ describe('dynamic audio mixer and narrative bubbles (EP-05 / FT-05.2)', () => {
     expect(harness.sources.length - beforeStep).toBe(1);
     expect(mixer.snapshot().lastSound).toBe('footstep-wood');
 
+    // NPC footsteps share the asset, but never suppress the player's own step.
+    mixer.sound('npc-footstep');
+    await flushAsync();
+    expect(mixer.snapshot().lastSound).toBe('footstep-wood');
+    expect(harness.gains.at(-1)?.gain.value).toBeCloseTo(0.13, 5);
+    harness.advanceTime(0.16);
+    const beforeConcurrent = harness.sources.length;
+    mixer.sound('npc-footstep'); // Still within its own cooldown.
+    mixer.sound('footstep');
+    await flushAsync();
+    expect(harness.sources.length - beforeConcurrent).toBe(1);
+    expect(harness.gains.at(-1)?.gain.value).toBeCloseTo(0.21, 5);
+
     // Voice plays clean at VOICE_GAIN and respects mute.
     mixer.voice('es', 'wake-0');
     await flushAsync();
@@ -435,7 +448,7 @@ describe('dynamic audio mixer and narrative bubbles (EP-05 / FT-05.2)', () => {
     expect(harness.sources.length).toBe(beforeMuted);
   });
 
-  // Trazabilidad del caso. EP-05 · FT-05.2 · REQ-05.2.2 · CA-05.2.2.1 · TSK-05.2.2.1 · TST-05.2.2.1
+  // Trazabilidad del caso. EP-05 Â· FT-05.2 Â· REQ-05.2.2 Â· CA-05.2.2.1 Â· TSK-05.2.2.1 Â· TST-05.2.2.1
   it('anchors dialogue bubbles to a moving character and updates text live across ES/EN switches', () => {
     const { scene, label, getStyle } = createBubbleMockScene();
     const renderer = new DialogueBubbleRenderer(scene);
@@ -483,7 +496,7 @@ describe('dynamic audio mixer and narrative bubbles (EP-05 / FT-05.2)', () => {
     );
   });
 
-  // Trazabilidad del caso. EP-05 · FT-05.2 · REQ-05.2.2 · CA-05.2.2.2 · TSK-05.2.2.2 · TST-05.2.2.2
+  // Trazabilidad del caso. EP-05 Â· FT-05.2 Â· REQ-05.2.2 Â· CA-05.2.2.2 Â· TSK-05.2.2.2 Â· TST-05.2.2.2
   it('keeps cuy reveal voices synchronized during fast skipping and reaches story completion in ES and EN', async () => {
     for (const language of ['es', 'en'] as readonly Language[]) {
       const harness = createAudioHarness();

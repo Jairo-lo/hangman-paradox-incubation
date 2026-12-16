@@ -50,7 +50,8 @@ export type Sound =
   | 'elevator'
   | 'glass'
   | 'fracture'
-  | 'footstep';
+  | 'footstep'
+  | 'npc-footstep';
 export type Outcome = 'complete' | 'captured' | 'timeout' | 'life' | 'shooter';
 
 export interface CampaignSave {
@@ -112,6 +113,8 @@ export interface GameFrame {
   length: number;
   outcome: Outcome | null;
   elevatorOpen: boolean;
+  notice?: 'calmers-full';
+  tutorialBlocked?: boolean;
 }
 
 export class GameState {
@@ -138,6 +141,9 @@ export class GameState {
   private crowdThreatPending = false;
   private attackIn = 0;
   private stepIn = 0;
+  private npcStepIn = 0;
+  private noticeIn = 0;
+  private tutorialBlocked = false;
   private invulnerable = 0;
   private elevatorOpen = 0;
   private serial = 0;
@@ -207,6 +213,8 @@ export class GameState {
       length: this.area().length,
       outcome: this.outcome,
       elevatorOpen: this.elevatorOpen > 0,
+      notice: this.noticeIn > 0 ? 'calmers-full' : undefined,
+      tutorialBlocked: this.tutorialBlocked,
     };
   }
 
@@ -231,6 +239,7 @@ export class GameState {
         break;
       case 'calm':
         if (isWorldStage(this.flow.stage) && this.inventory.consume()) {
+          this.noticeIn = 0;
           this.mind.calm();
           this.events.emit('sound', 'calmer');
         }
@@ -251,6 +260,9 @@ export class GameState {
     this.spawnIn = 0;
     this.crowdThreatPending = false;
     this.elevatorOpen = 0;
+    this.noticeIn = 0;
+    this.tutorialBlocked = false;
+    this.npcStepIn = 0;
     this.reserved = 0;
     this.movement.place({ x: 210, lane: 1 });
     if (stage === 'street') this.timer = balance.campaign.streetSeconds;
@@ -335,6 +347,8 @@ export class GameState {
     this.attackIn -= seconds;
     this.invulnerable -= seconds;
     this.stepIn -= seconds;
+    this.npcStepIn -= seconds;
+    this.noticeIn = Math.max(0, this.noticeIn - seconds);
     this.elevatorOpen -= seconds;
     this.hideout.tick(seconds);
     const previous = this.mind.snapshot().reality;
@@ -356,9 +370,10 @@ export class GameState {
     }
     const hidden = this.hideout.hidden;
     const limit = stage === 'survivor' ? Number.POSITIVE_INFINITY : this.area().length - 90;
+    const previousX = this.movement.snapshot().x;
     if (!hidden) this.movement.tick(seconds, direction, sprint, [100, limit]);
     const player = this.movement.snapshot();
-    if (!hidden && direction !== 0 && this.stepIn <= 0) {
+    if (!hidden && player.x !== previousX && this.stepIn <= 0) {
       this.events.emit('sound', 'footstep');
       this.stepIn = player.running ? 0.25 : 0.45;
     }
@@ -499,6 +514,17 @@ export class GameState {
       this.events.emit('sound', 'collision');
     }
     this.actors = this.actors.filter((actor) => Math.abs(actor.x - player.x) < 2100);
+    // One nearby crowd step per cadence, rather than one sound per actor/frame.
+    if (
+      !hidden &&
+      this.npcStepIn <= 0 &&
+      this.actors.some(
+        (actor) => actor.hp > 0 && actor.velocity !== 0 && Math.abs(actor.x - player.x) < 600,
+      )
+    ) {
+      this.events.emit('sound', 'npc-footstep');
+      this.npcStepIn = 0.5;
+    }
   }
 
   private spawn(x: number, lane: Lane, kind: Actor['kind'], velocity: number): void {
@@ -600,6 +626,9 @@ export class GameState {
           this.used.add(marker.id);
           if (marker.kind !== 'calmer') this.cue('axe');
           this.events.emit('sound', 'pickup');
+          this.noticeIn = 0;
+        } else if (marker.kind === 'calmer') {
+          this.noticeIn = 3;
         }
         break;
       default:

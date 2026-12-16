@@ -87,7 +87,9 @@
     "normal": "Reality",
     "fracture": "Fracture",
     "hidden": "Hidden · the timer keeps running",
-    "hits": "Hits"
+    "hits": "Hits",
+    "medicineLimit": "Medicine limit reached ({max}/{max}). Use a calmer to pick up another.",
+    "tutorialBoundary": "Before continuing, approach the marked pedestrian in their lane to start the tutorial."
   },
   "stage": {
     "street": "The Street",
@@ -145,5 +147,34 @@
     "art": "Art and animation",
     "audio": "Music and audio",
     "script": "Writing and design"
+  },
+  "controls": {
+    "title": "Controls",
+    "keys": {
+      "click": "Left click",
+      "mouse": "Mouse"
+    },
+    "actions": {
+      "move": "Move",
+      "lanes": "Change lanes",
+      "sprint": "Sprint while moving",
+      "interact": "Pick up or use",
+      "calm": "Use a calmer",
+      "attack": "Attack in fracture with a weapon",
+      "pause": "Pause or resume",
+      "aim": "Aim",
+      "shoot": "Shoot",
+      "dialogue": "Advance dialogue or finish"
+    },
+    "hints": {
+      "tutorial": "Approach the marked pedestrian in their lane to start the tutorial.",
+      "pedestrian": "Pedestrian nearby. Press W/S or ↑/↓ to dodge.",
+      "civilian": "Civilian nearby. Press W/S or ↑/↓ to dodge without hurting them.",
+      "attack": "Threat in range. Left-click it to attack or press W/S to dodge.",
+      "evade": "Threat nearby. Press W/S to dodge or hold Shift while moving to sprint.",
+      "pursued": "Your pursuer is close. Sprint with Shift.",
+      "pursuedBuilding": "Your pursuer is close. Sprint with Shift or press E by an available door.",
+      "leaveHideout": "Press E to leave your hiding place."
+    }
   }
 }
