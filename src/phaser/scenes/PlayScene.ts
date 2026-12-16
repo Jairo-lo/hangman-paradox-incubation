@@ -3,7 +3,11 @@ import { shooterHitRadius } from '../../domain/combat/ShooterWaveLogic';
 import type { GameFrame, GameEvents } from '../../domain/state/GameState';
 import type { Direction } from '../../domain/state/LaneMovementLogic';
 import { HEIGHT, WIDTH } from '../config/LaneConstants';
-import { APARTMENT_PSYCHOSIS_LAYOUT, SHOOTER_DIALOGUE_POS } from '../config/RoomLayout';
+import {
+  APARTMENT_NORMAL_LAYOUT,
+  APARTMENT_PSYCHOSIS_LAYOUT,
+  SHOOTER_DIALOGUE_POS,
+} from '../config/RoomLayout';
 import { PlayerSprite } from '../entities/PlayerSprite';
 import { PedestrianEntity } from '../entities/PedestrianEntity';
 import { PursuerEntity } from '../entities/PursuerEntity';
@@ -19,6 +23,7 @@ class PlayScene extends Phaser.Scene {
   private frame!: GameFrame;
   private normal: Phaser.GameObjects.TileSprite[] = [];
   private fracture: Phaser.GameObjects.TileSprite[] = [];
+  private normalRoomBackdrop?: Phaser.GameObjects.Graphics;
   private roomBackdrop?: Phaser.GameObjects.Graphics;
   private psychosisRoom?: Phaser.GameObjects.Image;
   private player!: PlayerSprite;
@@ -63,6 +68,25 @@ class PlayScene extends Phaser.Scene {
     this.normal = this.landscape('n');
     this.fracture = this.landscape('f');
     for (const layer of this.fracture) layer.setAlpha(0);
+    if (this.area === 'apartment') {
+      this.normalRoomBackdrop = this.add
+        .graphics()
+        .setDepth(-13)
+        .fillStyle(APARTMENT_NORMAL_LAYOUT.ceilingColor)
+        .fillRect(0, 0, WIDTH, APARTMENT_NORMAL_LAYOUT.y + 80)
+        .fillStyle(APARTMENT_NORMAL_LAYOUT.floorColor)
+        .fillRect(
+          0,
+          APARTMENT_NORMAL_LAYOUT.wallBottomY,
+          WIDTH,
+          HEIGHT - APARTMENT_NORMAL_LAYOUT.wallBottomY,
+        );
+      for (const layer of [...this.normal, ...this.fracture]) {
+        layer
+          .setPosition(0, APARTMENT_NORMAL_LAYOUT.y)
+          .setScale(APARTMENT_NORMAL_LAYOUT.scaleX, APARTMENT_NORMAL_LAYOUT.scaleY);
+      }
+    }
     this.roomBackdrop = this.add
       .graphics()
       .setDepth(-10)
@@ -217,6 +241,7 @@ class PlayScene extends Phaser.Scene {
       this.normal[i].setVisible(!fixed).tilePositionX = offset * parallax;
       this.fracture[i].setVisible(!fixed).setAlpha(blend).tilePositionX = offset * parallax;
     }
+    this.normalRoomBackdrop?.setVisible(!fixed);
     this.roomBackdrop?.setVisible(fixed);
     this.psychosisRoom?.setVisible(fixed);
     if (this.lastVisualStage !== this.frame.stage) {

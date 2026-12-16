@@ -14,6 +14,7 @@ import {
   tvFrameKey,
 } from '../../src/phaser/entities/InteractableItem';
 import {
+  APARTMENT_NORMAL_LAYOUT,
   APARTMENT_PSYCHOSIS_LAYOUT,
   SHOOTER_DIALOGUE_POS,
 } from '../../src/phaser/config/RoomLayout';
@@ -249,6 +250,8 @@ describe('closing tasks: transient HUD, animated TV and Level 3 room composition
       APARTMENT_PSYCHOSIS_LAYOUT.sourceHeight,
     ]);
 
+    expect(APARTMENT_NORMAL_LAYOUT.scaleY).toBeLessThan(1);
+    expect(APARTMENT_NORMAL_LAYOUT.wallBottomY).toBeLessThan(750);
     expect(APARTMENT_PSYCHOSIS_LAYOUT.scale).toBeGreaterThan(0);
     expect(APARTMENT_PSYCHOSIS_LAYOUT.cuyBounds.left).toBeGreaterThanOrEqual(0);
     expect(APARTMENT_PSYCHOSIS_LAYOUT.cuyBounds.right).toBeLessThanOrEqual(1920);
