@@ -190,7 +190,9 @@ cd hangman-paradox
 git switch develop</code></pre>
           </li>
           <li>
-            Inicia el juego, la API y la base de datos.
+            Para probar la versión integrada en tu computadora, sigue el
+            <a href="../../README.md#probar-el-último-develop">flujo de actualización de develop</a
+            >. Para trabajar con recarga en desarrollo, inicia el juego, la API y la base de datos.
             <pre><code>docker compose up --build phaser-dev telemetry-backend</code></pre>
           </li>
           <li>
@@ -214,14 +216,14 @@ npm run test:coverage</code></pre>
           <li><code>develop</code></li>
           <li><code>feat/janine-ft02.1-lane-physics</code></li>
           <li>PR a <code>develop</code> con checklist</li>
-          <li>2 aprobaciones y CI con cobertura ≥ 90 %</li>
+          <li>1 aprobación de otro Code Owner y CI con cobertura ≥ 90 %</li>
           <li>Promoción de <code>develop</code> a <code>main</code></li>
         </ol>
         <p>
           Abre una rama asignada desde <code>develop</code>. El PR enlaza EP, FT, REQ, CA, TSK y
           TST. Adjunta la evidencia Dado/Cuando/Entonces del CA y pruebas de casos borde. Ambas
-          ramas requieren dos aprobaciones, revisión de Code Owners, conversaciones resueltas y CI
-          verde. <code>main</code> recibe promociones desde <code>develop</code>.
+          ramas requieren una aprobación de otro Code Owner, conversaciones resueltas y CI verde.
+          <code>main</code> recibe promociones desde <code>develop</code>.
         </p>
         <a href="../github.md">Configuración de las protecciones</a>
       </section>
@@ -325,14 +327,14 @@ npm run test:coverage</code></pre>
           </table>
         </div>
         <p>
-          El titular de cada ruta aprueba los cambios en su dominio. Jairo mantiene el bus de
+          Los cinco integrantes comparten la revisión de todas las rutas. Jairo mantiene el bus de
           eventos tipados. Britt verifica las escaleras con el mapa completo y María revisa textos
           largos en ES/EN. Los activos definitivos requieren calibración de pivotes, hitboxes, clips
           y BPM.
         </p>
         <p>
           <a href="../../specs/README.md#matriz-maestra">Matriz maestra de trazabilidad</a> ·
-          <a href="../../specs/README.md#propiedad-exclusiva">Propiedad exclusiva</a> ·
+          <a href="../../specs/README.md#responsables-por-dominio">Responsables por dominio</a> ·
           <a href="../../specs/README.md#protocolo-de-adaptación-de-activos-definitivos"
             >Protocolo de activos</a
           >
@@ -359,9 +361,9 @@ npm run test:coverage</code></pre>
             <code>npm run build</code> limpios, sin errores ni advertencias.</label
           >
           <label
-            ><input type="checkbox" /> Propiedad exclusiva respetada. Adjunté la aprobación del
-            titular si toqué sus rutas. <code>src/domain/</code> se mantiene libre de importaciones
-            de <code>phaser</code>.</label
+            ><input type="checkbox" /> Coordiné los cambios de dominio con sus responsables cuando
+            fue necesario. <code>src/domain/</code> se mantiene libre de importaciones de
+            <code>phaser</code>.</label
           >
           <label
             ><input type="checkbox" /> Protocolo de adaptación aplicado cuando corresponde.
