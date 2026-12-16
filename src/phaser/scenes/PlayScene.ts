@@ -3,6 +3,7 @@ import { shooterHitRadius } from '../../domain/combat/ShooterWaveLogic';
 import type { GameFrame, GameEvents } from '../../domain/state/GameState';
 import type { Direction } from '../../domain/state/LaneMovementLogic';
 import { HEIGHT, WIDTH } from '../config/LaneConstants';
+import { APARTMENT_PSYCHOSIS_LAYOUT, SHOOTER_DIALOGUE_POS } from '../config/RoomLayout';
 import { PlayerSprite } from '../entities/PlayerSprite';
 import { PedestrianEntity } from '../entities/PedestrianEntity';
 import { PursuerEntity } from '../entities/PursuerEntity';
@@ -18,6 +19,8 @@ class PlayScene extends Phaser.Scene {
   private frame!: GameFrame;
   private normal: Phaser.GameObjects.TileSprite[] = [];
   private fracture: Phaser.GameObjects.TileSprite[] = [];
+  private roomBackdrop?: Phaser.GameObjects.Graphics;
+  private psychosisRoom?: Phaser.GameObjects.Image;
   private player!: PlayerSprite;
   private pursuer!: PursuerEntity;
   private interactions!: InteractableItems;
@@ -60,6 +63,22 @@ class PlayScene extends Phaser.Scene {
     this.normal = this.landscape('n');
     this.fracture = this.landscape('f');
     for (const layer of this.fracture) layer.setAlpha(0);
+    this.roomBackdrop = this.add
+      .graphics()
+      .setDepth(-10)
+      .fillStyle(0x1d013a)
+      .fillRect(0, 0, WIDTH, APARTMENT_PSYCHOSIS_LAYOUT.y + 4)
+      .fillStyle(0x1c0053)
+      .fillRect(0, APARTMENT_PSYCHOSIS_LAYOUT.y, WIDTH, HEIGHT - APARTMENT_PSYCHOSIS_LAYOUT.y)
+      .fillStyle(0x0b0819)
+      .fillRect(420, APARTMENT_PSYCHOSIS_LAYOUT.y + 20, 960, 230)
+      .setVisible(false);
+    this.psychosisRoom = this.add
+      .image(APARTMENT_PSYCHOSIS_LAYOUT.x, APARTMENT_PSYCHOSIS_LAYOUT.y, 'apartment-psychosis')
+      .setOrigin(0, 0)
+      .setScale(APARTMENT_PSYCHOSIS_LAYOUT.scale)
+      .setDepth(-8)
+      .setVisible(false);
     this.effects = this.add.graphics().setDepth(34);
     this.player = new PlayerSprite(this);
     this.pursuer = new PursuerEntity(this);
@@ -195,25 +214,27 @@ class PlayScene extends Phaser.Scene {
     this.scroll = offset;
     for (let i = 0; i < 4; i++) {
       const parallax = [0.04, 0.13, 0.58, 1][i];
-      this.normal[i].tilePositionX = offset * parallax;
-      this.fracture[i].setAlpha(blend).tilePositionX = offset * parallax;
+      this.normal[i].setVisible(!fixed).tilePositionX = offset * parallax;
+      this.fracture[i].setVisible(!fixed).setAlpha(blend).tilePositionX = offset * parallax;
     }
+    this.roomBackdrop?.setVisible(fixed);
+    this.psychosisRoom?.setVisible(fixed);
     if (this.lastVisualStage !== this.frame.stage) {
       this.input.setDefaultCursor(this.frame.stage === 'shooter' ? 'none' : 'default');
       this.lastVisualStage = this.frame.stage;
     }
     this.effects.clear();
     if (fixed) this.drawMinigame();
-    else this.drawWorld();
+    else this.drawWorld(blend);
     const line = this.app.tickDialogue(dt);
     this.bubbles.update(
       line,
-      fixed ? (this.frame.stage === 'reveal' ? 1340 : 960) : this.player.sprite.x,
-      fixed ? 465 : this.player.sprite.y - 186,
+      fixed ? SHOOTER_DIALOGUE_POS.x : this.player.sprite.x,
+      fixed ? SHOOTER_DIALOGUE_POS.y : this.player.sprite.y - 186,
     );
   }
 
-  private drawWorld(): void {
+  private drawWorld(fractureBlend: number): void {
     const frame = this.frame;
     this.player.update(frame.player, this.scroll, frame.hidden);
     this.pursuer.update(
@@ -223,7 +244,7 @@ class PlayScene extends Phaser.Scene {
       this.visualTime,
       frame.player.x,
     );
-    this.interactions.draw(frame, this.scroll);
+    this.interactions.draw(frame, this.scroll, this.visualTime, fractureBlend);
     const active = new Set(frame.actors.map((actor) => actor.id));
     for (const [id, entity] of this.actors)
       if (!active.has(id)) {
@@ -267,13 +288,8 @@ class PlayScene extends Phaser.Scene {
       .setVisible(shooting)
       .setRotation(Phaser.Math.Angle.Between(this.pistol.x, this.pistol.y, pointer.x, pointer.y));
     const g = this.effects;
-    g.fillStyle(0x302634).fillRoundedRect(35, 770, 370, 219, 16);
-    g.fillStyle(0x5e4a53).fillRoundedRect(78, 796, 278, 112, 10);
-    g.fillStyle(0x513e44)
-      .fillRect(870, 805, 336, 39)
-      .fillRect(886, 844, 26, 132)
-      .fillRect(1167, 844, 26, 131);
     if (shooting) {
+      this.cuy.setVisible(false);
       for (const target of this.frame.shooter.targets) {
         let sprite = this.targets.get(target.id);
         if (!sprite) {
@@ -304,23 +320,14 @@ class PlayScene extends Phaser.Scene {
         .lineBetween(x - 7, y - 6, x - 26, y - 21)
         .lineBetween(x + 4, y + 6, x + 25, y + 9);
     }
-    for (let i = 0; i < 14; i++) {
-      const x = 810 + i * 47;
-      const y = 893 + (i % 4) * 18;
-      g.fillStyle(0x8a7a7c, 0.67).fillTriangle(x, y, x + 21, y - 25, x + 35, y - 5);
-    }
-    this.cuy
-      .setVisible(true)
-      .setY(721 + (this.app.settings.shake ? 0 : Math.sin(this.visualTime * 5) * 3));
-    g.lineStyle(5, 0x88958e, 0.85).strokeRect(1315, 665, 251, 146);
-    for (let i = 0; i <= 10; i++) g.lineBetween(1316 + i * 25, 665, 1316 + i * 25, 810);
-    g.fillStyle(0xb6ae93).fillRoundedRect(950, 727, 190, 86, 7);
+    this.cuy.setVisible(!this.psychosisRoom?.visible);
+    g.fillStyle(0xb6ae93).fillRoundedRect(865, 760, 190, 86, 7);
     g.lineStyle(4, 0x6a625c)
-      .lineBetween(974, 790, 1019, 760)
-      .lineBetween(1019, 760, 1070, 781)
-      .lineBetween(1070, 781, 1119, 752);
-    g.fillStyle(0x954a64).fillCircle(1119, 752, 9).fillCircle(972, 791, 5);
-    g.lineStyle(3, 0x693c55).lineBetween(1113, 752, 1125, 752).lineBetween(1119, 746, 1119, 757);
+      .lineBetween(889, 823, 934, 793)
+      .lineBetween(934, 793, 985, 814)
+      .lineBetween(985, 814, 1034, 785);
+    g.fillStyle(0x954a64).fillCircle(1034, 785, 9).fillCircle(887, 824, 5);
+    g.lineStyle(3, 0x693c55).lineBetween(1028, 785, 1040, 785).lineBetween(1034, 779, 1034, 790);
   }
 }
 
