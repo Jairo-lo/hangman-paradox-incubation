@@ -1,6 +1,6 @@
 # Especificación y trazabilidad de Hangman Paradox
 
-La línea base funcional se conserva. Los activos incorporados son provisionales. Cada responsable audita y refina su dominio desde `develop`. Las ramas de trabajo de esta matriz son asignaciones para el equipo. Cada PR enlaza sus seis identificadores, adjunta la verificación de los CA correspondientes y requiere dos aprobaciones y CI verde.
+La línea base funcional se conserva. Los activos incorporados son provisionales. Cada responsable audita y refina su dominio desde `develop`. Las ramas de trabajo de esta matriz son asignaciones para el equipo. Cada PR enlaza sus seis identificadores, adjunta la verificación de los CA correspondientes y requiere una aprobación de otro Code Owner y CI verde.
 
 ## Matriz maestra
 
@@ -53,11 +53,11 @@ Cada fila enlaza el caso y sus evidencias. `REQ`, `CA`, `TSK` y `TST` comparten 
 | [EP-05](#ep-05) | [FT-05.2](#ft-052) | [REQ-05.2.2](#req-0522) | [CA-05.2.2.1](#ca-05221) | [TSK-05.2.2.1](#tsk-05221) | [TST-05.2.2.1](#tst-05221) | `feat/leonardo-ft05.2-audio-narrativa`             | `src/phaser/systems/DialogueBubbleRenderer.ts`                                                                   | Leonardo | Guion, Angel y Amaru                  | [FASE-3](../planning/roadmap.md#fase-3) | Pendiente de ejecución       |
 | [EP-05](#ep-05) | [FT-05.2](#ft-052) | [REQ-05.2.2](#req-0522) | [CA-05.2.2.2](#ca-05222) | [TSK-05.2.2.2](#tsk-05222) | [TST-05.2.2.2](#tst-05222) | `feat/leonardo-ft05.2-audio-narrativa`             | `src/phaser/systems/DialogueBubbleRenderer.ts`, `public/assets/audio/voice/`                                     | Leonardo | Guion, Angel y Amaru                  | [FASE-4](../planning/roadmap.md#fase-4) | Pendiente de ejecución       |
 
-## Propiedad exclusiva
+## Responsables por dominio
 
-Se aplica un solo titular por archivo. Jairo mantiene la infraestructura, la integración y `src/domain/events/TypedEventBus.ts`. Los sistemas coordinan cambios a través de eventos tipados. El titular autoriza las modificaciones de su dominio durante la revisión del PR. Si un cambio requiere ajustar `balance.json`, niveles Tiled o un punto de integración de otro dominio, se coordina con el titular de esa ruta.
+Los cinco integrantes son Code Owners de todas las rutas. La asignación por dominio indica quién mantiene cada sistema y con quién coordinar cambios de balance, niveles Tiled o puntos de integración. Jairo mantiene la infraestructura, la integración y `src/domain/events/TypedEventBus.ts`. Los sistemas se coordinan mediante eventos tipados.
 
-La tabla asigna la titularidad del proyecto. Las cuentas necesitan acceso de escritura para que GitHub las resuelva como Code Owners.
+La tabla identifica responsables técnicos por dominio. Las cuentas necesitan acceso de escritura para que GitHub las resuelva como Code Owners.
 
 | Titular  | GitHub          | Rutas asignadas                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | -------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -154,7 +154,7 @@ Emisión y baja de un listener. Vincula [REQ-01.1.2](#req-0112), [CA-01.1.2.1](#
 
 - **Dado** Un PR apunta a main o develop.
 - **Cuando** GitHub evalúa su fusión.
-- **Entonces** exige dos aprobaciones, Code Owners, conversaciones resueltas y checks; main exige origen develop.
+- **Entonces** exige una aprobación de un Code Owner distinto de quien abre el PR, conversaciones resueltas y los checks Validación Docker y Origen de promoción. Los PR a main salen de develop del mismo repositorio.
 
 ###### TSK-01.1.2.2
 
