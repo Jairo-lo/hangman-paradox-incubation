@@ -83,8 +83,8 @@ def campaign(page, output):
     assert "Bottle" in page.locator(".hud-right").inner_text()
     page.keyboard.press("w")
     prompt = page.locator(".prompt")
-    for _ in range(15):
-        move(page, "d", 1)
+    for _ in range(60):
+        move(page, "d", 0.25)
         page.keyboard.press("s")
         page.clock.run_for(120)
         if "Enter" in prompt.inner_text():
@@ -97,13 +97,14 @@ def campaign(page, output):
     stage(page, "The Building")
     assert "1/3" in page.locator(".hud-right").inner_text()
     for floor in range(3):
-        assert str(floor + 1) + "/3" in page.locator(".hud-right").inner_text()
+        expected_floor = str(floor + 1) + "/3"
+        assert expected_floor in page.locator(".hud-right").inner_text(), page.locator(".hud").inner_text()
         action = "Enter" if floor == 2 else "Take stairs"
         away, center = ("w", "s") if floor % 2 == 0 else ("s", "w")
         prompt = page.locator(".prompt")
-        for _ in range(18):
+        for _ in range(72):
             page.keyboard.press(away)
-            move(page, "d", 1)
+            move(page, "d", 0.25)
             page.keyboard.press(center)
             page.clock.run_for(170)
             if action in prompt.inner_text():
@@ -112,6 +113,12 @@ def campaign(page, output):
             raise AssertionError(f"Floor {floor + 1}: expected {action}. {page.locator('.hud').inner_text()}")
         page.keyboard.press("e")
         page.clock.run_for(260)
+        if floor < 2:
+            actual_floor = page.locator(".hud-right").inner_text()
+            assert str(floor + 2) + "/3" in actual_floor, (
+                f"Stairs did not change floor {floor + 1}. HUD: {page.locator('.hud').inner_text()}"
+            )
+            print(f"Reached floor {floor + 2}", flush=True)
     stage(page, "The Apartment")
     move_until(page, "d", lambda: "Open drawer" in page.locator(".prompt").inner_text())
     page.keyboard.press("e")
@@ -128,7 +135,8 @@ def campaign(page, output):
             page.clock.run_for(230)
             assert page.get_by_role("heading", name="End of story").is_visible()
             return
-        if page.locator(".stage-label strong").text_content() == "The Voice":
+        stage_label = page.locator(".stage-label strong")
+        if stage_label.count() and stage_label.text_content() == "The Voice":
             break
     stage(page, "The Voice")
     if output:
