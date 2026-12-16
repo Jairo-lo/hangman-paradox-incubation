@@ -55,3 +55,12 @@ Compara tiempo por nivel, causas de derrota, víctimas y oleadas alcanzadas. La 
 ## Entorno de desarrollo
 
 El cliente se compila con Vite 5. La versión adicional de Vite en el lockfile corresponde a Vitest. El servidor de desarrollo escucha en loopback fuera de Docker y el puerto publicado por Compose también está limitado a loopback. Vite 5 conserva avisos de seguridad de herramientas de desarrollo, por lo que la compilación estática se sirve con Nginx para las pruebas compartidas y la publicación.
+
+## Controles de combate y evidencia visual
+
+- Las franjas jugables usan índices internos `0`, `1` y `2`, equivalentes a los carriles visibles `1`, `2` y `3`. El jugador, los marcadores de objetos y las colisiones convierten el mismo índice mediante `laneY`.
+- Al acercarse a una rama, botella, piedra o hacha aparece `[E] Recoger <objeto>` (o su equivalente en inglés). Tras recogerla, el HUD conserva el nombre y la durabilidad y muestra `[Clic] Atacar` durante Fractura.
+- En el shooter, `[Clic] Disparar` permanece visible. El arma se voltea verticalmente al apuntar hacia la izquierda, mantiene el pivote en la empuñadura y dibuja el trazador desde la boca del cañón hasta el cursor.
+- Los golpes a peatones y amenazas muestran números de daño, destello, partículas y una barra de vida sobre el objetivo. El daño recibido por el jugador muestra un número rojo, una ráfaga roja y una vibración breve de cámara respetando la opción de reducir vibración.
+
+Para aceptar manualmente estos cambios, registra el commit de `develop`, recorre los tres carriles y recoge al menos una rama y una botella, entra en Fractura, apunta a ambos lados y verifica el trazador, y provoca una colisión para comprobar el feedback de daño.

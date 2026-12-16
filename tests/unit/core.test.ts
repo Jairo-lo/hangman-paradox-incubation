@@ -11,6 +11,7 @@ import { ShooterWaveLogic } from '../../src/domain/combat/ShooterWaveLogic';
 import { LevelFlow } from '../../src/domain/progression/LevelFlow';
 import { SurvivorModeManager } from '../../src/domain/progression/SurvivorModeManager';
 import { pointsFor, pointsForWave } from '../../src/domain/progression/ScoreCalculator';
+import { laneFromIndex, laneNumber, laneY } from '../../src/phaser/config/LaneConstants';
 import balance from '../../src/domain/config/balance.json';
 
 describe('TypedEventBus', () => {
@@ -34,6 +35,15 @@ describe('TypedEventBus', () => {
 });
 
 describe('instability and movement', () => {
+  it('keeps the visible lane number, domain index and item y coordinate aligned', () => {
+    expect([0, 1, 2].map((index) => laneNumber(laneFromIndex(index)))).toEqual([1, 2, 3]);
+    expect(laneY(laneFromIndex(0))).toBe(807);
+    expect(laneY(laneFromIndex(1))).toBe(927);
+    expect(laneY(laneFromIndex(2))).toBe(1047);
+    expect(() => laneFromIndex(-1)).toThrow('Invalid lane index');
+    expect(() => laneFromIndex(3)).toThrow('Invalid lane index');
+  });
+
   // Trazabilidad de la suite. REQ-03.1.1 · CA-03.1.1.1 · TSK-03.1.1.1 · TST-03.1.1.1
   // Trazabilidad de la suite. REQ-03.1.1 · CA-03.1.1.2 · TSK-03.1.1.2 · TST-03.1.1.2
   // Trazabilidad de la suite. REQ-02.1.1 · CA-02.1.1.1 · TSK-02.1.1.1 · TST-02.1.1.1

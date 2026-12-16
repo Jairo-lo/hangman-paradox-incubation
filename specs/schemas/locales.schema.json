@@ -333,7 +333,10 @@
         "normal",
         "fracture",
         "hidden",
-        "hits"
+        "hits",
+        "pickup",
+        "attack",
+        "shooterAttack"
       ],
       "additionalProperties": false,
       "properties": {
@@ -394,6 +397,18 @@
           "minLength": 1
         },
         "hits": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pickup": {
+          "type": "string",
+          "minLength": 1
+        },
+        "attack": {
+          "type": "string",
+          "minLength": 1
+        },
+        "shooterAttack": {
           "type": "string",
           "minLength": 1
         }

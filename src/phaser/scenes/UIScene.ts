@@ -34,6 +34,7 @@ export class UIScene {
   private readonly controls = element('div', 'hud-controls');
   private readonly mission = element('div', 'mission');
   private readonly request = element('div', 'prompt');
+  private readonly weaponHelp = element('div', 'weapon-help');
   private readonly status = element('div', 'stage-label');
   private fingerprint = '';
   private activeStage?: GameFrame['stage'];
@@ -45,7 +46,15 @@ export class UIScene {
 
   constructor() {
     this.root.setAttribute('aria-label', 'HUD');
-    this.root.append(this.left, this.right, this.controls, this.mission, this.request, this.status);
+    this.root.append(
+      this.left,
+      this.right,
+      this.controls,
+      this.mission,
+      this.request,
+      this.weaponHelp,
+      this.status,
+    );
     this.hide();
   }
 
@@ -126,6 +135,7 @@ export class UIScene {
       Math.round(shooterLife),
       frame.shooter.hits,
       frame.shooter.wave,
+      frame.stage === 'shooter' ? locale.hud.shooterAttack : locale.hud.attack,
     ].join('|');
     this.root.hidden = false;
     if (key === this.fingerprint) return;
@@ -187,6 +197,18 @@ export class UIScene {
 
     this.request.textContent =
       frame.stage === 'reveal' ? '[E]' : frame.nearby ? '[E] ' + marker[frame.nearby] : '';
+
+    const pickupKinds = new Set(['bottle', 'branch', 'stone', 'axe', 'calmer']);
+    const nearbyPickup = frame.nearby !== null && pickupKinds.has(frame.nearby);
+    const help = shooting
+      ? hud.shooterAttack
+      : nearbyPickup
+        ? hud.pickup + ' ' + marker[frame.nearby as keyof typeof marker]
+        : frame.inventory.weapon
+          ? hud.attack + ' · ' + marker[frame.inventory.weapon]
+          : '';
+    this.weaponHelp.hidden = !help;
+    this.weaponHelp.textContent = help;
 
     this.status.hidden = !showStageBanner;
     this.status.replaceChildren(

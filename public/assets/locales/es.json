@@ -63,7 +63,7 @@
     "pause": "En pausa",
     "closed": "Sesión finalizada",
     "return": "Volver al juego",
-    "controls": "A/D o ←/→ moverse · W/S o ↑/↓ esquivar · Shift correr · E interactuar · Q calmante · Clic atacar · Esc pausa",
+    "controls": "A/D o ←/→ moverse · W/S o ↑/↓ esquivar · Shift correr · E interactuar/recoger · Q calmante · Clic atacar · Esc pausa",
     "content": "Terror psicológico, violencia ficticia y efectos visuales ajustables.",
     "desktop": "Requiere teclado y ratón."
   },
@@ -90,7 +90,10 @@
     "normal": "Realidad",
     "fracture": "Fractura",
     "hidden": "Oculto · el reloj sigue corriendo",
-    "hits": "Aciertos"
+    "hits": "Aciertos",
+    "pickup": "[E] Recoger",
+    "attack": "[Clic] Atacar",
+    "shooterAttack": "[Clic] Disparar"
   },
   "stage": {
     "street": "La calle",

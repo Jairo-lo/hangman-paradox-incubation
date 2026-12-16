@@ -60,7 +60,7 @@
     "pause": "Paused",
     "closed": "Session ended",
     "return": "Return to game",
-    "controls": "A/D or ←/→ move · W/S or ↑/↓ dodge · Shift sprint · E interact · Q calmer · Click attack · Esc pause",
+    "controls": "A/D or ←/→ move · W/S or ↑/↓ dodge · Shift sprint · E interact/pick up · Q calmer · Click attack · Esc pause",
     "content": "Psychological horror, fictional violence, and adjustable visual effects.",
     "desktop": "Keyboard and mouse required."
   },
@@ -87,7 +87,10 @@
     "normal": "Reality",
     "fracture": "Fracture",
     "hidden": "Hidden · the timer keeps running",
-    "hits": "Hits"
+    "hits": "Hits",
+    "pickup": "[E] Pick up",
+    "attack": "[Click] Attack",
+    "shooterAttack": "[Click] Shoot"
   },
   "stage": {
     "street": "The Street",

@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { shooterHitRadius } from '../../domain/combat/ShooterWaveLogic';
 import type { GameFrame, GameEvents } from '../../domain/state/GameState';
 import type { Direction } from '../../domain/state/LaneMovementLogic';
-import { HEIGHT, WIDTH } from '../config/LaneConstants';
+import { HEIGHT, WIDTH, laneY } from '../config/LaneConstants';
 import {
   APARTMENT_NORMAL_LAYOUT,
   APARTMENT_PSYCHOSIS_LAYOUT,
@@ -15,6 +15,7 @@ import { InteractableItems } from '../entities/InteractableItem';
 import type { GameApp } from '../GameApp';
 import { DialogueBubbleRenderer } from '../systems/DialogueBubbleRenderer';
 import { PostFXPipeline } from '../systems/PostFXPipeline';
+import { DamageFeedback } from '../systems/DamageFeedback';
 
 type Area = 'street' | 'building' | 'apartment';
 
@@ -31,6 +32,7 @@ class PlayScene extends Phaser.Scene {
   private interactions!: InteractableItems;
   private bubbles!: DialogueBubbleRenderer;
   private fx!: PostFXPipeline;
+  private feedback!: DamageFeedback;
   private effects!: Phaser.GameObjects.Graphics;
   private reticle!: Phaser.GameObjects.Image;
   private pistol!: Phaser.GameObjects.Image;
@@ -45,6 +47,11 @@ class PlayScene extends Phaser.Scene {
   private playedReveal = false;
   private lastVisualStage?: GameFrame['stage'];
   private outro: [number, number][] = [];
+  private previousActorHp = new Map<number, number>();
+  private previousLife = 100;
+  private previousShooterLife = 100;
+  private previousShooterHits = 0;
+  private lastShot?: { x: number; y: number; muzzleX: number; muzzleY: number };
 
   constructor(
     key: string,
@@ -65,6 +72,11 @@ class PlayScene extends Phaser.Scene {
     this.actors.clear();
     this.targets.clear();
     this.outro = [];
+    this.previousActorHp.clear();
+    this.previousLife = this.frame.life;
+    this.previousShooterLife = this.frame.shooter.life;
+    this.previousShooterHits = this.frame.shooter.hits;
+    this.lastShot = undefined;
     this.normal = this.landscape('n');
     this.fracture = this.landscape('f');
     for (const layer of this.fracture) layer.setAlpha(0);
@@ -110,6 +122,7 @@ class PlayScene extends Phaser.Scene {
     this.interactions = new InteractableItems(this);
     this.bubbles = new DialogueBubbleRenderer(this);
     this.fx = new PostFXPipeline(this);
+    this.feedback = new DamageFeedback(this);
     this.reticle = this.add.image(0, 0, 'reticle').setDepth(130).setScale(0.52).setVisible(false);
     this.pistol = this.add
       .image(WIDTH - 120, HEIGHT - 100, 'pistol')
@@ -143,6 +156,7 @@ class PlayScene extends Phaser.Scene {
       keyboard.off('keydown', this.action);
       this.input.off('pointerdown', this.fire, this);
       this.input.setDefaultCursor('default');
+      this.feedback.destroy();
     });
     if (this.frame.stage === 'street' && !this.app.settings.flashes)
       this.cameras.main.fadeIn(1100, 9, 12, 19);
@@ -160,11 +174,14 @@ class PlayScene extends Phaser.Scene {
   private readonly fire = (pointer: Phaser.Input.Pointer): void => {
     if (!pointer.leftButtonDown() || this.app.paused) return;
     if (this.frame.stage === 'shooter') {
+      const aim = this.aimPistol(pointer.x, pointer.y);
       const hit = this.frame.shooter.targets.some(
         (target) =>
           Math.hypot(pointer.x - target.x, pointer.y - target.y) <= shooterHitRadius(target.ttl),
       );
       if (hit) this.reticleHitUntil = this.visualTime + 0.12;
+      this.lastShot = { x: pointer.x, y: pointer.y, muzzleX: aim.x, muzzleY: aim.y };
+      this.feedback.shot(aim.x, aim.y, pointer.x, pointer.y);
     }
     if (this.frame.stage === 'shooter' && this.outro.length < 48)
       this.outro.push([pointer.x, pointer.y]);
@@ -206,6 +223,7 @@ class PlayScene extends Phaser.Scene {
     if (!this.app.state || this.app.paused) return;
     const dt = Math.min(0.1, delta / 1000);
     this.visualTime += dt;
+    this.feedback.update(dt);
     const k = this.keys;
     const direction = (Number(k.d.isDown || k.right.isDown) -
       Number(k.a.isDown || k.left.isDown)) as Direction;
@@ -262,6 +280,7 @@ class PlayScene extends Phaser.Scene {
 
   private drawWorld(fractureBlend: number): void {
     const frame = this.frame;
+    this.syncWorldDamage(frame);
     this.player.update(frame.player, this.scroll, frame.hidden);
     this.pursuer.update(
       frame.pursuer,
@@ -298,6 +317,7 @@ class PlayScene extends Phaser.Scene {
 
   private drawMinigame(): void {
     this.player.sprite.setVisible(false);
+    this.syncShooterDamage();
     const active = new Set(this.frame.shooter.targets.map((target) => target.id));
     const shooting = this.frame.stage === 'shooter';
     for (const [id, target] of this.targets)
@@ -310,9 +330,8 @@ class PlayScene extends Phaser.Scene {
       .setTexture(this.reticleHitUntil > this.visualTime ? 'reticle-hit' : 'reticle')
       .setVisible(shooting)
       .setPosition(pointer.x, pointer.y);
-    this.pistol
-      .setVisible(shooting)
-      .setRotation(Phaser.Math.Angle.Between(this.pistol.x, this.pistol.y, pointer.x, pointer.y));
+    this.pistol.setVisible(shooting);
+    if (shooting) this.aimPistol(pointer.x, pointer.y);
     const g = this.effects;
     if (shooting) {
       this.cuy.setVisible(false);
@@ -354,6 +373,62 @@ class PlayScene extends Phaser.Scene {
       .lineBetween(985, 814, 1034, 785);
     g.fillStyle(0x954a64).fillCircle(1034, 785, 9).fillCircle(887, 824, 5);
     g.lineStyle(3, 0x693c55).lineBetween(1028, 785, 1040, 785).lineBetween(1034, 779, 1034, 790);
+  }
+
+  private syncWorldDamage(frame: GameFrame): void {
+    const active = new Set<number>();
+    for (const actor of frame.actors) {
+      active.add(actor.id);
+      const previous = this.previousActorHp.get(actor.id);
+      if (previous !== undefined && actor.hp < previous) {
+        const damage = previous - actor.hp;
+        this.feedback.enemyDamage(actor.x - this.scroll, laneY(actor.lane), damage);
+        this.actors.get(actor.id)?.hit(this.visualTime + 0.14);
+      }
+      this.previousActorHp.set(actor.id, actor.hp);
+    }
+    for (const id of this.previousActorHp.keys())
+      if (!active.has(id)) this.previousActorHp.delete(id);
+
+    if (frame.life < this.previousLife) {
+      this.feedback.playerDamage(
+        frame.player.x - this.scroll,
+        laneY(frame.player.lane),
+        this.previousLife - frame.life,
+        this.app.settings.shake,
+        this.app.settings.flashes,
+      );
+    }
+    this.previousLife = frame.life;
+  }
+
+  private syncShooterDamage(): void {
+    const shooter = this.frame.shooter;
+    if (shooter.hits > this.previousShooterHits && this.lastShot) {
+      this.feedback.enemyDamage(this.lastShot.x, this.lastShot.y, 100);
+    }
+    if (shooter.life < this.previousShooterLife) {
+      this.feedback.playerDamage(
+        WIDTH / 2,
+        HEIGHT - 180,
+        this.previousShooterLife - shooter.life,
+        this.app.settings.shake,
+        this.app.settings.flashes,
+      );
+    }
+    this.previousShooterHits = shooter.hits;
+    this.previousShooterLife = shooter.life;
+  }
+
+  private aimPistol(pointerX: number, pointerY: number): { x: number; y: number } {
+    const angle = Phaser.Math.Angle.Between(this.pistol.x, this.pistol.y, pointerX, pointerY);
+    const pointsLeft = Math.cos(angle) < 0;
+    this.pistol.setRotation(angle).setFlipY(pointsLeft);
+    const muzzleDistance = 148;
+    return {
+      x: this.pistol.x + Math.cos(angle) * muzzleDistance,
+      y: this.pistol.y + Math.sin(angle) * muzzleDistance,
+    };
   }
 }
 
