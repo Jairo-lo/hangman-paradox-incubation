@@ -331,6 +331,7 @@ export class GameApp {
     this.dismissOverlay = undefined;
     this.mode = mode;
     this.dialogue.reset();
+    this.hud.reset();
     this.state = new GameState(this.events, this.world, mode, checkpoint);
     this.overlay.hidden = true;
     this.overlay.replaceChildren();

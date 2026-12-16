@@ -7,7 +7,7 @@
       "Where is that voice coming from? I should go home."
     ],
     "news": [
-      "Breaking news. Authorities are investigating a massacre that took place last night. Police are still searching for the culprit."
+      "Breaking news: authorities are investigating a massacre that took place last night. Police are still searching for the culprit."
     ],
     "lanes": [
       "Press W/S or ↑/↓ to change lanes and dodge pedestrians.",
@@ -103,7 +103,7 @@
     "collision": "Approach the marked pedestrian to start the tutorial",
     "survive": "Survive the fracture. Red: threat. White: civilian.",
     "street": "Reach the building before you are caught",
-    "building": "Take the stairs, dodge the neighbors, and reach your apartment",
+    "building": "The police are nearby, sprint with Shift and use available doors to evade people",
     "apartment": "Explore and open the drawer",
     "shooter": "Aim and shoot at the shadows before they reach you",
     "reveal": "Listen to the guinea pig and look at the map",

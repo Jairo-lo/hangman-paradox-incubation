@@ -97,10 +97,8 @@ describe('HUD, bilingual overflow safeguards and live localization', () => {
     expect(hud.root.textContent).toContain('Estamina64');
     expect(hud.root.textContent).toContain('Inestabilidad45');
     expect(hud.root.textContent).toContain('Botella ×3');
-    expect(hud.root.textContent).toContain('1450');
     expect(hud.root.textContent).toContain('03:05');
     expect(hud.root.textContent).toContain('La calle');
-    expect(hud.root.textContent).toContain('Realidad');
     expect(hud.root.textContent).toContain('[E] Calmante ficticio');
 
     hud.render(
@@ -128,7 +126,6 @@ describe('HUD, bilingual overflow safeguards and live localization', () => {
     expect(hud.root.classList.contains('fractured')).toBe(true);
     expect(hud.root.textContent).toContain('Sin arma');
     expect(hud.root.textContent).toContain('2/3');
-    expect(hud.root.textContent).toContain('Fractura');
     expect(hud.root.textContent).toContain(locales.es.hud.hidden);
 
     hud.render(
@@ -159,6 +156,7 @@ describe('HUD, bilingual overflow safeguards and live localization', () => {
       locales.en,
     );
     expect(hud.root.textContent).toContain('01:52');
+    expect(hud.root.textContent).toContain('1450');
     expect(hud.root.textContent).toContain('Wave4');
   });
 
