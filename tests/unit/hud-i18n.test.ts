@@ -14,6 +14,10 @@ import {
   supportedLanguages,
 } from '../../src/phaser/systems/i18n';
 
+vi.mock('../../src/phaser/systems/CinematicAssets', () => ({
+  cinematicSource: () => undefined,
+}));
+
 const sampleWorld: World = {
   street: { length: 3000, floors: 1, markers: [] },
   building: { length: 2400, floors: 3, markers: [] },
@@ -43,7 +47,6 @@ function makeFrame(overrides: Partial<GameFrame> = {}): GameFrame {
     pursuer: null,
     shooter: { wave: 2, hits: 7, life: 84, targets: [], result: 'playing' },
     length: 3000,
-    tutorial: 'done',
     outcome: null,
     elevatorOpen: false,
     elevatorRemaining: 0,
@@ -83,6 +86,80 @@ describe('HUD, bilingual overflow safeguards and live localization', () => {
     vi.restoreAllMocks();
   });
 
+  // EP-03 / FT-03.2 / REQ-03.2.1 / CA-03.2.1.1 / TSK-03.2.1.1 / TST-03.2.1.1
+  it('shows all world controls and switches to shooter and dialogue controls in the active language', () => {
+    const hud = new UIScene();
+    hud.render(makeFrame(), locales.es);
+    const guide = hud.root.querySelector('.hud-controls');
+    expect(Array.from(guide?.querySelectorAll('kbd') ?? [], (key) => key.textContent)).toEqual([
+      'A / D · ← / →',
+      'W / S · ↑ / ↓',
+      'Shift',
+      'E',
+      'Q',
+      'Clic izquierdo',
+      'Esc',
+    ]);
+    hud.render(makeFrame(), locales.en);
+    expect(guide?.textContent).toContain('Left click');
+    hud.render(makeFrame({ stage: 'shooter' }), locales.en);
+    expect(guide?.textContent).toContain('MouseAimLeft clickShoot');
+    expect(guide?.textContent).not.toContain('Change lanes');
+    hud.render(makeFrame({ stage: 'reveal' }), locales.es);
+    expect(guide?.textContent).toContain('Avanzar diálogo');
+    expect(guide?.querySelectorAll('li')).toHaveLength(2);
+  });
+
+  it('updates nearby advice without a clock tick and gives urgent advice priority over loot', () => {
+    const hud = new UIScene();
+    const target = {
+      id: 1,
+      kind: 'civilian' as const,
+      x: 480,
+      lane: 1 as const,
+      hp: 50,
+      velocity: -45,
+      struck: false,
+      touched: false,
+      scored: false,
+    };
+    const frame = makeFrame({ nearby: null });
+    const { hints } = locales.es.controls;
+    const message = () => hud.root.querySelector('[role="status"]')?.textContent;
+    const prompt = () => hud.root.querySelector('.prompt')?.textContent;
+    const render = (change: Partial<GameFrame> = {}) => {
+      hud.render({ ...frame, ...change }, locales.es);
+    };
+
+    render({ actors: [target] });
+    expect(message()).toBe(hints.pedestrian);
+    render({ actors: [target], nearby: 'calmer' });
+    expect(message()).toBe('');
+    expect(prompt()).toContain('[E]');
+    render({ actors: [{ ...target, x: 750 }] });
+    expect(message()).toBe('');
+
+    const reality = { ...frame.reality, reality: 'fracture' as const };
+    const threat = { ...target, kind: 'imagined' as const };
+    render({ actors: [target], reality });
+    expect(message()).toBe(hints.civilian);
+    render({ actors: [threat], reality, nearby: 'calmer' });
+    expect(message()).toBe(hints.attack);
+    expect(prompt()).toBe('');
+    render({ actors: [{ ...threat, x: 650 }], reality });
+    expect(message()).toBe(hints.evade);
+    render({ actors: [threat], reality, inventory: { ...frame.inventory, weapon: null } });
+    expect(message()).toBe(hints.evade);
+    render({ actors: [{ ...threat, hp: 0 }], reality });
+    expect(message()).toBe('');
+    render({ stage: 'building', pursuer: { x: 200, lane: 0, tracking: true } });
+    expect(message()).toBe(hints.pursuedBuilding);
+    render({ hidden: true });
+    expect(message()).toBe(hints.leaveHideout);
+    render({ actors: [threat], reality, notice: 'calmers-full' });
+    expect(message()).toContain('(3/3)');
+  });
+
   // Trazabilidad del caso. REQ-03.2.1 · CA-03.2.1.1 · TSK-03.2.1.1 · TST-03.2.1.1
   it('renders HUD metrics accurately across phases, shooter mode and boundary extremes', () => {
     const hud = new UIScene();
@@ -97,10 +174,8 @@ describe('HUD, bilingual overflow safeguards and live localization', () => {
     expect(hud.root.textContent).toContain('Estamina64');
     expect(hud.root.textContent).toContain('Inestabilidad45');
     expect(hud.root.textContent).toContain('Botella ×3');
-    expect(hud.root.textContent).toContain('1450');
     expect(hud.root.textContent).toContain('03:05');
     expect(hud.root.textContent).toContain('La calle');
-    expect(hud.root.textContent).toContain('Realidad');
     expect(hud.root.textContent).toContain('[E] Calmante ficticio');
 
     hud.render(
@@ -128,7 +203,6 @@ describe('HUD, bilingual overflow safeguards and live localization', () => {
     expect(hud.root.classList.contains('fractured')).toBe(true);
     expect(hud.root.textContent).toContain('Sin arma');
     expect(hud.root.textContent).toContain('2/3');
-    expect(hud.root.textContent).toContain('Fractura');
     expect(hud.root.textContent).toContain(locales.es.hud.hidden);
 
     hud.render(
@@ -159,6 +233,7 @@ describe('HUD, bilingual overflow safeguards and live localization', () => {
       locales.en,
     );
     expect(hud.root.textContent).toContain('01:52');
+    expect(hud.root.textContent).toContain('1450');
     expect(hud.root.textContent).toContain('Wave4');
   });
 
@@ -224,7 +299,8 @@ describe('HUD, bilingual overflow safeguards and live localization', () => {
       if (before) app.frame(before, mode === 'story' ? 'Level1Scene' : 'SurvivorScene');
 
       if (mode === 'story') {
-        expect(app.tickDialogue(0.1)).toBe(locales.es.dialogue.wake[0]);
+        app.events.emit('cue', 'news');
+        expect(app.tickDialogue(0.1)).toBe(locales.es.dialogue.news[0]);
       } else {
         app.events.emit('cue', 'fracture');
         expect(app.tickDialogue(0.1)).toBe(locales.es.dialogue.fracture[0]);
@@ -270,7 +346,7 @@ describe('HUD, bilingual overflow safeguards and live localization', () => {
       expect(app.paused).toBe(false);
 
       const subtitleAfter = app.tickDialogue(0.1);
-      if (mode === 'story') expect(subtitleAfter).toBe(locales.en.dialogue.wake[0]);
+      if (mode === 'story') expect(subtitleAfter).toBe(locales.en.dialogue.news[0]);
       else expect(subtitleAfter).toBe(locales.en.dialogue.fracture[0]);
 
       app.showMenu();

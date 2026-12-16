@@ -7,7 +7,7 @@
       "¿De dónde viene esa voz? Será mejor que vuelva a casa."
     ],
     "news": [
-      "Última hora. Las autoridades investigan una masacre ocurrida anoche. La policía continúa buscando al responsable."
+      "Última hora: las autoridades investigan una masacre ocurrida anoche. La policía continúa buscando al responsable."
     ],
     "lanes": [
       "Usa W/S o ↑/↓ para cambiar de carril y esquivar a los peatones.",
@@ -90,7 +90,9 @@
     "normal": "Realidad",
     "fracture": "Fractura",
     "hidden": "Oculto · el reloj sigue corriendo",
-    "hits": "Aciertos"
+    "hits": "Aciertos",
+    "medicineLimit": "Llegaste al límite de medicinas ({max}/{max}). Usa un calmante para recoger otro.",
+    "tutorialBoundary": "Antes de continuar, acércate al peatón marcado en su carril para iniciar el tutorial."
   },
   "stage": {
     "street": "La calle",
@@ -106,7 +108,7 @@
     "collision": "Acércate al peatón marcado para iniciar el tutorial",
     "survive": "Sobrevive a la fractura. Rojo: amenaza. Blanco: civil.",
     "street": "Llega al edificio antes de que te atrapen",
-    "building": "Sube por las escaleras, esquiva a los vecinos y encuentra tu apartamento",
+    "building": "La policía está cerca, corre con Shift y usa las puertas disponibles para esquivar a las personas",
     "apartment": "Explora y abre la gaveta",
     "shooter": "Apunta y dispara a las sombras antes de que alcancen tu posición",
     "reveal": "Escucha al cuy y revisa el mapa",
@@ -148,5 +150,34 @@
     "art": "Arte y animación",
     "audio": "Música y audio",
     "script": "Guion y diseño"
+  },
+  "controls": {
+    "title": "Controles",
+    "keys": {
+      "click": "Clic izquierdo",
+      "mouse": "Ratón"
+    },
+    "actions": {
+      "move": "Moverse",
+      "lanes": "Cambiar carril",
+      "sprint": "Correr al moverte",
+      "interact": "Recoger o usar",
+      "calm": "Usar calmante",
+      "attack": "Atacar en fractura con arma",
+      "pause": "Pausar o reanudar",
+      "aim": "Apuntar",
+      "shoot": "Disparar",
+      "dialogue": "Avanzar diálogo o terminar"
+    },
+    "hints": {
+      "tutorial": "Acércate al peatón marcado en su carril para iniciar el tutorial.",
+      "pedestrian": "Peatón cerca. Pulsa W/S o ↑/↓ para esquivar.",
+      "civilian": "Civil cerca. Pulsa W/S o ↑/↓ para esquivar sin herirlo.",
+      "attack": "Amenaza al alcance. Haz clic izquierdo sobre ella para atacar o pulsa W/S para esquivar.",
+      "evade": "Amenaza cerca. Pulsa W/S para esquivar o mantén Shift al moverte para correr.",
+      "pursued": "Tu perseguidor está cerca. Corre con Shift.",
+      "pursuedBuilding": "Tu perseguidor está cerca. Corre con Shift o pulsa E junto a una puerta disponible.",
+      "leaveHideout": "Pulsa E para salir del escondite."
+    }
   }
 }
