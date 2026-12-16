@@ -46,6 +46,10 @@ function createMockGame(canvas: HTMLCanvasElement) {
   return { game, stop, start };
 }
 
+vi.mock('../../src/phaser/systems/CinematicAssets', () => ({
+  cinematicSource: () => undefined,
+}));
+
 describe('accessibility preferences and keyboard navigation', () => {
   // Trazabilidad de la suite. REQ-03.1.2 · CA-03.1.2.1 · TSK-03.1.2.1 · TST-03.1.2.1
   // Trazabilidad de la suite. REQ-03.1.2 · CA-03.1.2.2 · TSK-03.1.2.2 · TST-03.1.2.2

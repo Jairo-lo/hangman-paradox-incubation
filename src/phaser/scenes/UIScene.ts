@@ -51,7 +51,6 @@ export class UIScene {
       locale.menu.story,
       locale.hud.life,
       frame.stage,
-      frame.tutorial,
       frame.nearby,
       frame.hidden,
       frame.inventory.weapon,
@@ -116,11 +115,7 @@ export class UIScene {
       }),
     );
     const task =
-      frame.stage === 'street' && frame.tutorial !== 'done'
-        ? objective[frame.tutorial]
-        : frame.stage === 'complete' || frame.stage === 'defeat'
-          ? ''
-          : objective[frame.stage];
+      frame.stage === 'complete' || frame.stage === 'defeat' ? '' : objective[frame.stage];
     this.mission.textContent = frame.hidden ? hud.hidden : task;
     this.request.textContent =
       frame.stage === 'reveal' ? '[E]' : frame.nearby ? '[E] ' + marker[frame.nearby] : '';

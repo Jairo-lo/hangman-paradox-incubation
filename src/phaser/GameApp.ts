@@ -20,6 +20,8 @@ import {
 } from './systems/AccessibilityController';
 import type { Settings } from './systems/AccessibilityController';
 import { AudioMixerController } from './systems/AudioMixerController';
+import { cinematicSource } from './systems/CinematicAssets';
+import type { Cinematic } from './systems/CinematicAssets';
 import { DialogueTrack } from './systems/DialogueBubbleRenderer';
 import { locales } from './systems/i18n';
 import type { Language } from './systems/i18n';
@@ -55,6 +57,10 @@ export class GameApp {
   private scoreId?: string;
   private scoreSaved = false;
   private dismissOverlay?: () => void;
+  private viewedIntro = false;
+  private viewedResult = false;
+  private attemptedOutro = false;
+  private closeCinematic?: () => void;
 
   private readonly onKeyDown = (event: KeyboardEvent): void => {
     if (event.key === 'Tab' && !this.overlay.hidden) {
@@ -123,6 +129,7 @@ export class GameApp {
   }
 
   dispose(): void {
+    this.closeCinematic?.();
     this.state?.dispose();
     this.state = undefined;
     this.offSettings();
@@ -222,6 +229,15 @@ export class GameApp {
     this.audio.apply(this.settings, false);
     this.audio.playArea();
     const locale = this.locale;
+    if (!this.viewedIntro) {
+      this.viewedIntro = true;
+      if (
+        this.playCinematic('intro', locale.menu.title, () => {
+          this.showMenu(focusAction);
+        })
+      )
+        return;
+    }
     const page = element('section', 'hero');
     const actions = element('div', 'hero-actions');
     const meta = element('p', 'eyebrow', locale.menu.intro);
@@ -313,6 +329,17 @@ export class GameApp {
   }
 
   private start(mode: Mode, checkpoint?: CampaignSave): void {
+    if (
+      !checkpoint &&
+      this.playCinematic('start', this.locale.menu[mode], () => {
+        this.startRun(mode);
+      })
+    )
+      return;
+    this.startRun(mode, checkpoint);
+  }
+
+  private startRun(mode: Mode, checkpoint?: CampaignSave): void {
     if (mode === 'story' && !checkpoint) saveCheckpoint(null);
     this.initialCheckpoint = checkpoint ?? null;
     this.openRun(mode, checkpoint);
@@ -326,6 +353,8 @@ export class GameApp {
     this.result = undefined;
     this.scoreId = undefined;
     this.scoreSaved = false;
+    this.viewedResult = false;
+    this.attemptedOutro = false;
     this.retryCheckpoint = checkpoint ?? null;
     this.paused = false;
     this.dismissOverlay = undefined;
@@ -348,6 +377,25 @@ export class GameApp {
     if (frame.stage === 'complete' || frame.stage === 'defeat') {
       if (!this.paused) this.finish(frame);
       return '';
+    }
+    if (frame.stage === 'reveal' && !this.attemptedOutro) {
+      this.attemptedOutro = true;
+      const finish = () => {
+        this.paused = false;
+        this.command({ type: 'complete-reveal' });
+      };
+      const resumeReveal = () => {
+        this.paused = false;
+        this.audio.playArea('apartment');
+        this.overlay.hidden = true;
+        this.overlay.replaceChildren();
+        this.restoreGameFocus();
+      };
+      if (this.playCinematic('outro', this.locale.stage.complete, finish, resumeReveal)) {
+        this.paused = true;
+        this.hud.hide();
+        return '';
+      }
     }
     this.hud.render(frame, this.locale);
     return stageScenes[frame.stage];
@@ -481,6 +529,16 @@ export class GameApp {
     const close = () => {
       this.showMenu('credits');
     };
+    if (
+      this.playCinematic('credits', this.locale.menu.credits, close, () => {
+        this.creditNames(close);
+      })
+    )
+      return;
+    this.creditNames(close);
+  }
+
+  private creditNames(close: () => void): void {
     this.dismissOverlay = close;
     const { menu, credits } = this.locale;
     const panel = this.panel(menu.credits);
@@ -489,7 +547,7 @@ export class GameApp {
       [credits.technical, 'Jairo · Janine · María · Britt · Leonardo'],
       [credits.art, 'Mely'],
       [credits.audio, 'Angel · Amaru'],
-      [credits.script, 'Daniel · Paula · David · Marco'],
+      [credits.script, 'Daniel · Paula · David'],
     ])
       roles.append(element('dt', '', label), element('dd', '', names));
     const back = this.button(menu.back, close, '', 'back');
@@ -557,6 +615,22 @@ export class GameApp {
     const locale = this.locale;
     if (frame.stage === 'complete') saveCheckpoint(null);
     const title = frame.stage === 'complete' ? locale.stage.complete : locale.stage.defeat;
+    const cinematic =
+      frame.outcome === 'captured'
+        ? 'gameover-police'
+        : frame.stage === 'defeat' &&
+            (frame.outcome === 'shooter' || frame.reality.reality === 'fracture')
+          ? 'gameover-fracture'
+          : undefined;
+    if (!this.viewedResult && cinematic) {
+      this.viewedResult = true;
+      if (
+        this.playCinematic(cinematic, title, () => {
+          this.finish(frame);
+        })
+      )
+        return;
+    }
     const panel = this.panel(title);
     if (frame.outcome) panel.append(element('p', 'result-reason', locale.result[frame.outcome]));
     const stats = element('div', 'run-stats');
@@ -601,6 +675,53 @@ export class GameApp {
       ),
     );
     this.replace('modal', [panel], restart);
+  }
+
+  private playCinematic(
+    key: Cinematic,
+    title: string,
+    onEnd: () => void,
+    onError: () => void = onEnd,
+  ): boolean {
+    const source = cinematicSource(key, this.settings.language);
+    if (!source) return false;
+    const panel = this.panel(title);
+    const video = element('video', 'cinematic-video');
+    const spanish = this.settings.language === 'es';
+    video.controls = true;
+    video.tabIndex = 0;
+    video.playsInline = true;
+    video.muted = this.settings.mute;
+    video.volume = this.settings.volume;
+    video.src = source;
+    const cleanup = () => {
+      video.removeEventListener('ended', finish);
+      video.removeEventListener('error', fail);
+      video.pause();
+      video.removeAttribute('src');
+      video.load();
+      this.closeCinematic = undefined;
+      this.dismissOverlay = undefined;
+    };
+    const finish = () => {
+      cleanup();
+      onEnd();
+    };
+    const fail = () => {
+      cleanup();
+      onError();
+    };
+    video.addEventListener('ended', finish, { once: true });
+    video.addEventListener('error', fail, { once: true });
+    this.closeCinematic = cleanup;
+    this.dismissOverlay = finish;
+    this.audio.playArea();
+    const skip = this.button(spanish ? 'Saltar vídeo' : 'Skip video', finish);
+    panel.append(video, skip);
+    this.replace('modal cinematic', [panel], skip);
+    // Intro playback can require a gesture. Native controls remain available.
+    void video.play().catch(() => undefined);
+    return true;
   }
 
   private scoreForm(result: PlayResult): HTMLElement {

@@ -26,18 +26,13 @@ interface Actor extends CombatTarget {
   scored: boolean;
 }
 type Cue =
-  | 'wake'
   | 'news'
-  | 'lanes'
   | 'fracture'
-  | 'recover'
-  | 'pursuit'
   | 'entry'
   | 'doors'
   | 'axe'
   | 'shadow'
   | 'home'
-  | 'refuge'
   | 'drawer'
   | 'shooter'
   | 'reveal';
@@ -79,6 +74,7 @@ export interface PlayResult {
 export type Command =
   | { type: 'lane'; direction: -1 | 1 }
   | { type: 'interact' }
+  | { type: 'complete-reveal' }
   | { type: 'attack'; x: number; y: number }
   | { type: 'calm' }
   | { type: 'step'; seconds: number; direction: Direction; sprint: boolean };
@@ -113,7 +109,6 @@ export interface GameFrame {
   pursuer: ReturnType<PursuerLogic['snapshot']>;
   shooter: ReturnType<ShooterWaveLogic['snapshot']>;
   length: number;
-  tutorial: 'collision' | 'survive' | 'done';
   outcome: Outcome | null;
   elevatorOpen: boolean;
 }
@@ -146,7 +141,6 @@ export class GameState {
   private elevatorOpen = 0;
   private serial = 0;
   private timer: number | null = null;
-  private tutorial: GameFrame['tutorial'] = 'collision';
   private outcome: Outcome | null = null;
   private revealTime = 0;
   private reserved: Lane = 0;
@@ -210,7 +204,6 @@ export class GameState {
       pursuer: this.pursuer.snapshot(),
       shooter: this.shooter.snapshot(),
       length: this.area().length,
-      tutorial: this.tutorial,
       outcome: this.outcome,
       elevatorOpen: this.elevatorOpen > 0,
     };
@@ -228,6 +221,9 @@ export class GameState {
         break;
       case 'interact':
         this.interact();
+        break;
+      case 'complete-reveal':
+        if (this.flow.stage === 'reveal') this.transit();
         break;
       case 'attack':
         this.attack(command.x, command.y);
@@ -256,17 +252,12 @@ export class GameState {
     this.elevatorOpen = 0;
     this.reserved = 0;
     this.movement.place({ x: 210, lane: 1 });
-    if (stage === 'street') {
-      const marker = this.area().markers.find((candidate) => candidate.kind === 'tutorial');
-      if (marker) this.spawn(marker.x, marker.lane, 'civilian', 0);
-      this.cue('wake');
-    }
+    if (stage === 'street') this.timer = balance.campaign.streetSeconds;
     if (stage === 'building') {
       this.timer = balance.campaign.buildingSeconds;
       this.pursuer.reset({ x: -280, lane: 1 });
       this.cue('entry');
     }
-    if (stage === 'apartment') this.cue('refuge');
     if (stage === 'survivor') this.inventory.pick('branch');
     if (stage === 'shooter') this.cue('shooter');
     if (stage === 'reveal') {
@@ -352,15 +343,6 @@ export class GameState {
     if (previous !== reality && reality === 'normal') {
       this.crowdThreatPending = false;
       this.actors = this.actors.filter((actor) => actor.kind === 'civilian');
-      if (stage === 'street' && this.tutorial === 'survive') {
-        this.tutorial = 'done';
-        // The stationary tutorial pedestrian has already served its purpose.
-        this.actors = this.actors.filter((actor) => actor.velocity < 0);
-        this.timer = balance.campaign.streetSeconds;
-        this.pursuer.reset({ x: this.movement.snapshot().x - 780, lane: 1 });
-        this.cue('recover');
-        this.cue('pursuit');
-      }
     }
     if (previous !== reality && reality === 'fracture') this.fractureCue();
 
@@ -384,7 +366,9 @@ export class GameState {
       this.stockSurvivor();
     }
     if (stage === 'street' && player.x > 620) this.cue('news');
-    if (stage === 'street' && player.x > 1050) this.cue('lanes');
+    if (stage === 'street' && player.x > 1050 && !this.pursuer.snapshot()) {
+      this.pursuer.reset({ x: player.x - 780, lane: 1 });
+    }
     if (stage === 'building' && player.x > 780) this.cue('doors');
     if (stage === 'building' && player.x > 1450 && this.victims > 0) this.cue('shadow');
     if (stage === 'street' || stage === 'building' || stage === 'survivor') {
@@ -402,7 +386,7 @@ export class GameState {
   }
 
   private fractureCue(): void {
-    this.cue('fracture');
+    if (this.flow.stage !== 'street') this.cue('fracture');
     this.events.emit('sound', 'fracture');
     if (this.usesRotatingCrowd()) {
       // Put the threat in the next formation so a fracture never fills the open corridor.
@@ -414,9 +398,7 @@ export class GameState {
   }
 
   private usesRotatingCrowd(): boolean {
-    return (
-      this.flow.stage === 'survivor' || (this.flow.stage === 'street' && this.tutorial === 'done')
-    );
+    return this.flow.stage === 'survivor' || this.flow.stage === 'street';
   }
 
   private spawnRotatingCrowd(
@@ -444,7 +426,6 @@ export class GameState {
   private updateCrowd(seconds: number, hidden: boolean): void {
     const player = this.movement.snapshot();
     const fractured = this.mind.snapshot().reality === 'fracture';
-    const stage = this.flow.stage;
     const { density, speed } = this.mind.difficulty();
     const wave = this.survival.snapshot().wave;
     const rotating = this.usesRotatingCrowd();
@@ -454,33 +435,31 @@ export class GameState {
     if (this.spawnIn <= 0 && rotating) {
       this.spawnRotatingCrowd(player.x, fractured, rowDensity, wave, velocity);
     } else if (this.spawnIn <= 0) {
-      this.spawnIn = stage === 'building' ? 4.2 : Math.max(0.65, 2.7 - density / 55 - wave / 23);
-      if (stage !== 'street' || this.tutorial !== 'collision') {
-        const elevator = this.area().markers.find(
-          (marker) => marker.floor === this.floor && marker.kind === 'elevator',
+      this.spawnIn = 4.2;
+      const elevator = this.area().markers.find(
+        (marker) => marker.floor === this.floor && marker.kind === 'elevator',
+      );
+      const x = elevator ? elevator.x : player.x + 1400;
+      const direction = !elevator || player.x < x ? -1 : 1;
+      const row = this.crowd.row(rowDensity, this.reserved);
+      if (elevator && row.length > 0) {
+        this.elevatorOpen = 1.25;
+        this.events.emit('sound', 'elevator');
+        if (
+          this.victims >= 2 &&
+          !this.pursuer.snapshot()?.tracking &&
+          Math.abs(x - player.x) > 340
+        ) {
+          this.pursuer.reset({ x, lane: row[0] });
+        }
+      }
+      for (const lane of row) {
+        this.spawn(
+          x + (lane - 1) * 32,
+          lane,
+          fractured && (this.serial + lane) % 3 === 0 ? 'imagined' : 'civilian',
+          direction * velocity,
         );
-        const x = elevator ? elevator.x : player.x + 1400;
-        const direction = !elevator || player.x < x ? -1 : 1;
-        const row = this.crowd.row(rowDensity, this.reserved);
-        if (elevator && row.length > 0) {
-          this.elevatorOpen = 1.25;
-          this.events.emit('sound', 'elevator');
-          if (
-            this.victims >= 2 &&
-            !this.pursuer.snapshot()?.tracking &&
-            Math.abs(x - player.x) > 340
-          ) {
-            this.pursuer.reset({ x, lane: row[0] });
-          }
-        }
-        for (const lane of row) {
-          this.spawn(
-            x + (lane - 1) * 32,
-            lane,
-            fractured && (this.serial + lane) % 3 === 0 ? 'imagined' : 'civilian',
-            direction * velocity,
-          );
-        }
       }
     }
 
@@ -507,11 +486,9 @@ export class GameState {
       if (actor.kind === 'imagined') {
         this.life = Math.max(0, this.life - 14);
       } else {
-        const first = stage === 'street' && this.tutorial === 'collision';
-        if (first) this.tutorial = 'survive';
         const before = this.mind.snapshot().reality;
-        this.mind.collide(first);
-        this.life = Math.max(0, this.life - (first ? 0 : 4));
+        this.mind.collide();
+        this.life = Math.max(0, this.life - 4);
         if (before === 'normal' && this.mind.snapshot().reality === 'fracture') this.fractureCue();
       }
       this.events.emit('sound', 'collision');
@@ -602,7 +579,6 @@ export class GameState {
         }
         break;
       case 'exit':
-        if (stage === 'street' && this.tutorial !== 'done') break;
         if (stage === 'building') this.cue('home');
         this.transit();
         break;
@@ -617,7 +593,7 @@ export class GameState {
       case 'calmer':
         if (this.inventory.pick(marker.kind)) {
           this.used.add(marker.id);
-          if (marker.kind === 'axe') this.cue('axe');
+          if (marker.kind !== 'calmer') this.cue('axe');
           this.events.emit('sound', 'pickup');
         }
         break;

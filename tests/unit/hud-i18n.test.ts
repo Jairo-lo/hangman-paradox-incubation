@@ -14,6 +14,10 @@ import {
   supportedLanguages,
 } from '../../src/phaser/systems/i18n';
 
+vi.mock('../../src/phaser/systems/CinematicAssets', () => ({
+  cinematicSource: () => undefined,
+}));
+
 const sampleWorld: World = {
   street: { length: 3000, floors: 1, markers: [] },
   building: { length: 2400, floors: 3, markers: [] },
@@ -43,7 +47,6 @@ function makeFrame(overrides: Partial<GameFrame> = {}): GameFrame {
     pursuer: null,
     shooter: { wave: 2, hits: 7, life: 84, targets: [], result: 'playing' },
     length: 3000,
-    tutorial: 'done',
     outcome: null,
     elevatorOpen: false,
     ...overrides,
@@ -223,7 +226,8 @@ describe('HUD, bilingual overflow safeguards and live localization', () => {
       if (before) app.frame(before, mode === 'story' ? 'Level1Scene' : 'SurvivorScene');
 
       if (mode === 'story') {
-        expect(app.tickDialogue(0.1)).toBe(locales.es.dialogue.wake[0]);
+        app.events.emit('cue', 'news');
+        expect(app.tickDialogue(0.1)).toBe(locales.es.dialogue.news[0]);
       } else {
         app.events.emit('cue', 'fracture');
         expect(app.tickDialogue(0.1)).toBe(locales.es.dialogue.fracture[0]);
@@ -269,7 +273,7 @@ describe('HUD, bilingual overflow safeguards and live localization', () => {
       expect(app.paused).toBe(false);
 
       const subtitleAfter = app.tickDialogue(0.1);
-      if (mode === 'story') expect(subtitleAfter).toBe(locales.en.dialogue.wake[0]);
+      if (mode === 'story') expect(subtitleAfter).toBe(locales.en.dialogue.news[0]);
       else expect(subtitleAfter).toBe(locales.en.dialogue.fracture[0]);
 
       app.showMenu();

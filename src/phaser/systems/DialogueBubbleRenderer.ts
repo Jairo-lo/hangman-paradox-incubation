@@ -1,9 +1,8 @@
 import type Phaser from 'phaser';
-import type { GameEvents } from '../../domain/state/GameState';
 import { HEIGHT, WIDTH } from '../config/LaneConstants';
 import type { Locale } from './i18n';
 
-export type Cue = GameEvents['cue'];
+export type Cue = keyof Locale['dialogue'];
 
 export interface DialogueEntry {
   readonly cue: Cue;
@@ -79,7 +78,8 @@ export class DialogueTrack {
     const dt = Number.isFinite(seconds) && seconds > 0 ? seconds : 0;
     if (this.startLine) {
       this.startLine = false;
-      this.remaining = Math.max(1.95, Math.min(4.6, text.length / 24 + 0.9));
+      const cuyLine = (current.cue === 'axe' || current.cue === 'shooter') && current.line === 0;
+      this.remaining = cuyLine ? 7.2 : Math.max(1.95, Math.min(4.6, text.length / 24 + 0.9));
       if (VOICED_LINES[current.cue]?.includes(current.line)) {
         this.currentVoiced = true;
         this.stopVoicePending = false;

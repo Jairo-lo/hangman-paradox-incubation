@@ -36,8 +36,6 @@ export class InteractableItems {
             g.fillStyle(0x374b50, 0.54).fillRect(x - 60, 474 + j * 8, 116, 2);
           break;
         case 'tutorial':
-          if (frame.tutorial === 'collision')
-            g.fillStyle(0xf7c291).fillTriangle(x, y - 225, x - 12, y - 245, x + 12, y - 245);
           break;
         case 'exit':
         case 'door':

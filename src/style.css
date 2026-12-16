@@ -457,3 +457,14 @@ progress.mind {
   animation: none !important;
   transition: none !important;
 }
+.cinematic .panel {
+  width: min(92vw, 70rem);
+}
+
+.cinematic-video {
+  display: block;
+  width: 100%;
+  max-height: 72vh;
+  object-fit: contain;
+  background: #000;
+}

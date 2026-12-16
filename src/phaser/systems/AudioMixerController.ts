@@ -310,7 +310,7 @@ export class AudioMixerController {
     const serial = ++this.voiceSerial;
     this.stopVoice();
     if (!key) return;
-    const clip = language + '-' + key;
+    const clip = key === 'axe-0' || key === 'shooter-0' ? 'cuy-angelo' : language + '-' + key;
     this.lastVoice = clip;
     this.effect('voice/' + clip, VOICE_GAIN, true, Number.POSITIVE_INFINITY, serial);
   }
