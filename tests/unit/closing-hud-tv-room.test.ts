@@ -251,7 +251,9 @@ describe('closing tasks: transient HUD, animated TV and Level 3 room composition
     ]);
 
     expect(APARTMENT_NORMAL_LAYOUT.scaleY).toBeLessThan(1);
-    expect(APARTMENT_NORMAL_LAYOUT.wallBottomY).toBeLessThan(750);
+    expect(APARTMENT_NORMAL_LAYOUT.playerScale).toBeGreaterThan(1);
+    expect(APARTMENT_NORMAL_LAYOUT.rugCenterY).toBeGreaterThanOrEqual(850);
+    expect(APARTMENT_NORMAL_LAYOUT.rugCenterY).toBeLessThanOrEqual(890);
     expect(APARTMENT_PSYCHOSIS_LAYOUT.scale).toBeGreaterThan(0);
     expect(APARTMENT_PSYCHOSIS_LAYOUT.cuyBounds.left).toBeGreaterThanOrEqual(0);
     expect(APARTMENT_PSYCHOSIS_LAYOUT.cuyBounds.right).toBeLessThanOrEqual(1920);

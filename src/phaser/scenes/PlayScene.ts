@@ -105,6 +105,7 @@ class PlayScene extends Phaser.Scene {
       .setVisible(false);
     this.effects = this.add.graphics().setDepth(34);
     this.player = new PlayerSprite(this);
+    if (this.area === 'apartment') this.player.sprite.setScale(APARTMENT_NORMAL_LAYOUT.playerScale);
     this.pursuer = new PursuerEntity(this);
     this.interactions = new InteractableItems(this);
     this.bubbles = new DialogueBubbleRenderer(this);

@@ -2,11 +2,13 @@ import { WIDTH } from './LaneConstants';
 
 export const APARTMENT_NORMAL_LAYOUT = {
   scaleX: 1,
-  scaleY: 0.6,
-  y: 185,
+  scaleY: 0.78,
+  y: 225,
+  playerScale: 1.35,
   ceilingColor: 0x1e062f,
   floorColor: 0x1b0055,
-  wallBottomY: Math.round(185 + 862 * 0.6),
+  wallBottomY: Math.round(225 + 690 * 0.78),
+  rugCenterY: Math.round(225 + 830 * 0.78),
 } as const;
 
 export const APARTMENT_PSYCHOSIS_LAYOUT = {
