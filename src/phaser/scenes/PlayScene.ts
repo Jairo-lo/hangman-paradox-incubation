@@ -199,7 +199,10 @@ class PlayScene extends Phaser.Scene {
   private animate(sound: GameEvents['sound']): void {
     if (sound.startsWith('strike-'))
       this.player.animate(sound === 'strike-stone' ? 'throw_stone' : 'attack_melee');
-    if (sound === 'collision') this.player.animate('hurt');
+    if (sound === 'collision') {
+      this.player.animate('hurt');
+      if (!this.app.settings.shake) this.cameras.main.shake(130, 0.0024);
+    }
   }
 
   update(_time: number, delta: number): void {
