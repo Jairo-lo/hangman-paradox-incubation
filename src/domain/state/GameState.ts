@@ -398,7 +398,14 @@ export class GameState {
         return;
       }
       if (
-        this.pursuer.tick(seconds, player, hidden, this.mind.difficulty().pressure, this.victims)
+        this.pursuer.tick(
+          seconds,
+          player,
+          hidden,
+          this.mind.difficulty().pressure,
+          this.victims,
+          this.actors,
+        )
       ) {
         this.defeat('captured');
       }

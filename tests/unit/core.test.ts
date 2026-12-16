@@ -204,6 +204,120 @@ describe('crowd, hideouts and pursuit', () => {
     pursuer.reset();
     expect(pursuer.snapshot()).toBeNull();
   });
+
+  it('matches player speed with catch-up pressure, surges when player stops, and weaves lanes rapidly', () => {
+    const pursuer = new PursuerLogic();
+    pursuer.reset({ x: 100, lane: 0 });
+
+    // Moving player (sprint 365 px/s): pursuer accelerates with catch-up and matches pace.
+    let playerX = 650;
+    for (let i = 0; i < 60; i += 1) {
+      playerX += 365 / 30;
+      expect(pursuer.tick(1 / 30, { x: playerX, lane: 2 }, false, 20, 0)).toBe(false);
+    }
+    const afterSprint = pursuer.snapshot();
+    expect(afterSprint).not.toBeNull();
+    expect(afterSprint?.lane).toBe(2);
+    expect(playerX - (afterSprint?.x ?? 0)).toBeLessThan(500);
+
+    // Player stops abruptly: pursuer surges aggressively and captures quickly.
+    let captured = false;
+    for (let i = 0; i < 45 && !captured; i += 1) {
+      captured = pursuer.tick(1 / 30, { x: playerX, lane: 2 }, false, 20, 0);
+    }
+    expect(captured).toBe(true);
+
+    // Non-positive delta is handled safely without moving.
+    const frozen = pursuer.snapshot();
+    expect(pursuer.tick(0, { x: playerX, lane: 2 }, false, 20, 0)).toBe(true);
+    expect(pursuer.snapshot()).toEqual(frozen);
+  });
+
+  it('knocks back and halts the pursuer for 1 second whenever he collides with a living civilian', () => {
+    const pursuer = new PursuerLogic();
+    pursuer.reset({ x: 300, lane: 1 });
+    const playerAhead = { x: 700, lane: 1 } as const;
+
+    // Imagined threats and knocked-out civilians do not stun the pursuer.
+    const ignored = [
+      { id: 1, x: 310, lane: 1 as const, kind: 'imagined' as const, hp: 50 },
+      { id: 2, x: 310, lane: 1 as const, kind: 'civilian' as const, hp: 0 },
+    ];
+    expect(pursuer.tick(0.2, playerAhead, false, 20, 0, ignored)).toBe(false);
+    const advancedX = pursuer.snapshot()?.x ?? 0;
+    expect(advancedX).toBeGreaterThan(300);
+
+    // Living civilian on the same lane knocks the pursuer back 70 px and pauses him for 1 s.
+    const firstCivilian = [
+      { id: 10, x: advancedX + 10, lane: 1 as const, kind: 'civilian' as const, hp: 70 },
+    ];
+    expect(pursuer.tick(0.1, playerAhead, false, 20, 0, firstCivilian)).toBe(false);
+    const knockedX = pursuer.snapshot()?.x ?? 0;
+    expect(knockedX).toBeCloseTo(advancedX - 70, 5);
+
+    // During the 1 s halt, the pursuer stays stopped while the player widens the gap.
+    expect(pursuer.tick(0.5, { x: 850, lane: 1 }, false, 20, 0, firstCivilian)).toBe(false);
+    expect(pursuer.snapshot()?.x).toBeCloseTo(knockedX, 5);
+    expect(pursuer.tick(0.5, { x: 1000, lane: 1 }, false, 20, 0, firstCivilian)).toBe(false);
+    expect(pursuer.snapshot()?.x).toBeCloseTo(knockedX, 5);
+
+    // Once the 1 s halt finishes, he resumes chasing past the first civilian.
+    expect(pursuer.tick(0.2, { x: 1050, lane: 1 }, false, 20, 0, firstCivilian)).toBe(false);
+    const resumedX = pursuer.snapshot()?.x ?? 0;
+    expect(resumedX).toBeGreaterThan(knockedX);
+
+    // Colliding with a second civilian while chasing left knocks him back to the right as well.
+    const secondCivilian = [
+      { id: 11, x: resumedX - 10, lane: 1 as const, kind: 'civilian' as const, hp: 70 },
+    ];
+    expect(pursuer.tick(0.1, { x: resumedX - 200, lane: 1 }, false, 20, 0, secondCivilian)).toBe(
+      false,
+    );
+    expect(pursuer.snapshot()?.x).toBeCloseTo(resumedX + 70, 5);
+  });
+
+  it('knocks back and halts the pursuer for 1 second whenever he collides with a living civilian', () => {
+    const pursuer = new PursuerLogic();
+    pursuer.reset({ x: 300, lane: 1 });
+    const playerAhead = { x: 700, lane: 1 } as const;
+
+    // Imagined threats and knocked-out civilians do not stun the pursuer.
+    const ignored = [
+      { id: 1, x: 310, lane: 1 as const, kind: 'imagined' as const, hp: 50 },
+      { id: 2, x: 310, lane: 1 as const, kind: 'civilian' as const, hp: 0 },
+    ];
+    expect(pursuer.tick(0.2, playerAhead, false, 20, 0, ignored)).toBe(false);
+    const advancedX = pursuer.snapshot()?.x ?? 0;
+    expect(advancedX).toBeGreaterThan(300);
+
+    // Living civilian on the same lane knocks the pursuer back 70 px and pauses him for 1 s.
+    const firstCivilian = [
+      { id: 10, x: advancedX + 10, lane: 1 as const, kind: 'civilian' as const, hp: 70 },
+    ];
+    expect(pursuer.tick(0.1, playerAhead, false, 20, 0, firstCivilian)).toBe(false);
+    const knockedX = pursuer.snapshot()?.x ?? 0;
+    expect(knockedX).toBeCloseTo(advancedX - 70, 5);
+
+    // During the 1 s halt, the pursuer stays stopped while the player widens the gap.
+    expect(pursuer.tick(0.5, { x: 850, lane: 1 }, false, 20, 0, firstCivilian)).toBe(false);
+    expect(pursuer.snapshot()?.x).toBeCloseTo(knockedX, 5);
+    expect(pursuer.tick(0.5, { x: 1000, lane: 1 }, false, 20, 0, firstCivilian)).toBe(false);
+    expect(pursuer.snapshot()?.x).toBeCloseTo(knockedX, 5);
+
+    // Once the 1 s halt finishes, he resumes chasing past the first civilian.
+    expect(pursuer.tick(0.2, { x: 1050, lane: 1 }, false, 20, 0, firstCivilian)).toBe(false);
+    const resumedX = pursuer.snapshot()?.x ?? 0;
+    expect(resumedX).toBeGreaterThan(knockedX);
+
+    // Colliding with a second civilian while chasing left knocks him back to the right as well.
+    const secondCivilian = [
+      { id: 11, x: resumedX - 10, lane: 1 as const, kind: 'civilian' as const, hp: 70 },
+    ];
+    expect(pursuer.tick(0.1, { x: resumedX - 200, lane: 1 }, false, 20, 0, secondCivilian)).toBe(
+      false,
+    );
+    expect(pursuer.snapshot()?.x).toBeCloseTo(resumedX + 70, 5);
+  });
 });
 
 describe('combat, progression and score', () => {

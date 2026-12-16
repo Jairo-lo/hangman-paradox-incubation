@@ -44,7 +44,7 @@
   },
   "score": { "evade": 10, "red": 100, "wave": 500, "cleanWave": 1000, "civilian": -500 },
   "campaign": { "streetSeconds": 300, "buildingSeconds": 240, "hideSeconds": 7, "maxCalmers": 3 },
-  "pursuit": { "baseSpeed": 83, "maxSpeed": 216, "captureDistance": 41, "detectionRange": 1100 },
+  "pursuit": { "baseSpeed": 225, "maxSpeed": 430, "captureDistance": 41, "detectionRange": 1100 },
   "survivor": { "waveSeconds": 36 },
   "shooter": { "waves": [4, 6, 8], "targetSeconds": 2.6, "spawnSeconds": 0.68, "missDamage": 16 }
 }

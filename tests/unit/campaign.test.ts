@@ -325,10 +325,12 @@ describe('campaign through the event bus', () => {
     const captured = start('story', checkpoint);
     captured.step(6);
     expect(captured.frame().outcome).toBe('captured');
-    const timeout = start('story', checkpoint);
+    const timeout = start('story', checkpoint, () => 0.99, {
+      ...world,
+      building: { ...world.building, length: 65000, markers: [] },
+    });
     timeout.lane(-1);
-    timeout.go(2950);
-    timeout.step(240);
+    timeout.step(240.5, 1);
     expect(timeout.frame().outcome).toBe('timeout');
   });
 
@@ -337,11 +339,11 @@ describe('campaign through the event bus', () => {
     const run = start('story', checkpoint, () => 0);
     run.lane(-1);
     run.go(1455);
-    run.step(4);
+    run.step(4, 1);
     expect(run.cues).toContain('shadow');
     expect(run.frame().actors.length).toBeGreaterThan(0);
     expect(run.frame().actors.every((actor) => actor.lane !== 0)).toBe(true);
-    run.step(0.4);
+    run.step(0.4, 1);
     expect(run.frame().elevatorOpen).toBe(true);
   });
 
