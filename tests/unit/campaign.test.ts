@@ -332,6 +332,27 @@ describe('campaign through the event bus', () => {
     expect(timeout.frame().outcome).toBe('timeout');
   });
 
+  it('only brings the police back through an elevator behind the player', () => {
+    for (const elevatorX of [2300, 900]) {
+      const run = start('story', checkpoint, () => 0, {
+        ...world,
+        building: { ...world.building, markers: [marker(1, 'elevator', elevatorX)] },
+      });
+      run.lane(-1);
+      run.go(1600);
+      const before = run.frame();
+      expect(before.pursuer?.tracking).toBe(false);
+      run.step(8.6 - before.elapsed);
+
+      const after = run.frame();
+      expect(after.elevatorOpen).toBe(true);
+      expect(after.pursuer?.tracking).toBe(elevatorX < after.player.x);
+      if (elevatorX > after.player.x) expect(after.pursuer?.x).toBe(before.pursuer?.x);
+      else expect(after.pursuer?.x).toBeGreaterThan(elevatorX);
+      run.game.dispose();
+    }
+  });
+
   // Trazabilidad del caso. REQ-04.1.2 · CA-04.1.2.1 · TSK-04.1.2.1 · TST-04.1.2.1
   it('generates elevator groups and maintains a valid escape corridor', () => {
     const run = start('story', checkpoint, () => 0);
