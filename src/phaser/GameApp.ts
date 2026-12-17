@@ -37,6 +37,16 @@ export const stageScenes: Record<Stage, string> = {
   defeat: '',
 };
 
+const cinematicSkipLabels = {
+  intro: { es: 'Saltar intro', en: 'Skip intro' },
+  story: { es: 'Saltar historia', en: 'Skip story' },
+  survivor: { es: 'Saltar Survivor', en: 'Skip Survivor' },
+  credits: { es: 'Saltar créditos', en: 'Skip credits' },
+  outro: { es: 'Saltar final', en: 'Skip ending' },
+  'gameover-police': { es: 'Saltar derrota', en: 'Skip game over' },
+  'gameover-fracture': { es: 'Saltar derrota', en: 'Skip game over' },
+};
+
 export class GameApp {
   readonly options = new AccessibilityController();
   readonly dialogue = new DialogueTrack();
@@ -50,6 +60,10 @@ export class GameApp {
   private initialCheckpoint: CampaignSave | null = null;
   private retryCheckpoint: CampaignSave | null = null;
   private readonly overlay = element('div', 'overlay');
+  private readonly loadingScreen = element('section', 'startup-screen');
+  private readonly loadingProgress = element('progress');
+  private readonly loadingMessage = element('p', 'startup-message');
+  private startupAction?: () => void;
   private readonly hud = new UIScene();
   private readonly view: HTMLElement;
   private readonly offSettings: () => void;
@@ -62,7 +76,33 @@ export class GameApp {
   private attemptedOutro = false;
   private closeCinematic?: () => void;
 
+  private readonly startFromLoading = (): void => {
+    const start = this.startupAction;
+    if (!start) return;
+    this.startupAction = undefined;
+    this.audio.unlock();
+    start();
+  };
+
+  private readonly syncFullscreen = (): void => {
+    const control = this.overlay.querySelector<HTMLInputElement>('[data-action="fullscreen"]');
+    if (control) control.checked = !!document.fullscreenElement;
+  };
+
   private readonly onKeyDown = (event: KeyboardEvent): void => {
+    if (this.startupAction) {
+      if (
+        event.repeat ||
+        event.ctrlKey ||
+        event.altKey ||
+        event.metaKey ||
+        ['Shift', 'Control', 'Alt', 'Meta'].includes(event.key)
+      )
+        return;
+      event.preventDefault();
+      this.startFromLoading();
+      return;
+    }
     if (event.key === 'Tab' && !this.overlay.hidden) {
       const focusable = this.focusableElements();
       if (focusable.length === 0) return;
@@ -80,7 +120,7 @@ export class GameApp {
       }
       return;
     }
-    if (event.key !== 'Escape' || event.repeat) return;
+    if (event.key !== 'Escape' || event.repeat || document.fullscreenElement) return;
     if (this.dismissOverlay) {
       event.preventDefault();
       this.dismissOverlay();
@@ -104,8 +144,20 @@ export class GameApp {
   constructor(view: HTMLElement) {
     this.view = view;
     this.view.append(this.hud.root, this.overlay);
-    this.overlay.className = 'overlay';
-    this.overlay.append(element('p', 'loading', 'Hangman Paradox'));
+    const spanish = this.settings.language === 'es';
+    this.loadingScreen.setAttribute('aria-labelledby', 'startup-title');
+    this.loadingScreen.setAttribute('aria-describedby', 'startup-message');
+    const title = element('h1', 'hero-title', this.locale.menu.title);
+    title.id = 'startup-title';
+    this.loadingMessage.id = 'startup-message';
+    this.loadingMessage.setAttribute('role', 'status');
+    this.loadingMessage.textContent = spanish ? 'Cargando…' : 'Loading…';
+    this.loadingProgress.max = 1;
+    this.loadingProgress.value = 0;
+    this.loadingProgress.setAttribute('aria-label', this.loadingMessage.textContent);
+    this.loadingScreen.append(title, this.loadingProgress, this.loadingMessage);
+    this.loadingScreen.addEventListener('click', this.startFromLoading);
+    this.replace('cover startup', [this.loadingScreen]);
     this.syncAccessibility();
     this.offSettings = this.options.subscribe(() => {
       this.syncAccessibility();
@@ -126,6 +178,7 @@ export class GameApp {
     });
     window.addEventListener('keydown', this.onKeyDown);
     document.addEventListener('visibilitychange', this.onVisibilityChange);
+    document.addEventListener('fullscreenchange', this.syncFullscreen);
   }
 
   dispose(): void {
@@ -135,6 +188,7 @@ export class GameApp {
     this.offSettings();
     window.removeEventListener('keydown', this.onKeyDown);
     document.removeEventListener('visibilitychange', this.onVisibilityChange);
+    document.removeEventListener('fullscreenchange', this.syncFullscreen);
   }
 
   bind(game: Phaser.Game): void {
@@ -194,6 +248,16 @@ export class GameApp {
     const button = element('button', className, text);
     button.type = 'button';
     if (action) button.dataset.action = action;
+    const menuSound = () => {
+      if (!button.disabled && !this.overlay.classList.contains('cinematic'))
+        this.audio.menuNavigate(this.settings);
+    };
+    button.addEventListener('pointerenter', (event) => {
+      if (event.pointerType === 'mouse') menuSound();
+    });
+    button.addEventListener('focus', (event) => {
+      if (event.relatedTarget && button.matches(':focus-visible')) menuSound();
+    });
     button.addEventListener('click', () => {
       this.audio.unlock();
       callback();
@@ -213,7 +277,28 @@ export class GameApp {
     return panel;
   }
 
+  loadingProgressChanged(progress: number): void {
+    this.loadingProgress.value = progress;
+  }
+
+  readyToStart(start?: () => void): void {
+    this.loadingProgressChanged(1);
+    this.loadingMessage.textContent =
+      this.settings.language === 'es'
+        ? 'Pulsa cualquier tecla o haz clic para iniciar'
+        : 'Press any key or click to start';
+    this.startupAction =
+      start ??
+      (() => {
+        this.showMenu();
+      });
+    this.loadingScreen.classList.add('startup-ready');
+    this.loadingScreen.tabIndex = -1;
+    this.replace('cover startup', [this.loadingScreen], this.loadingScreen);
+  }
+
   loadingFailed(): void {
+    this.startupAction = undefined;
     this.dismissOverlay = undefined;
     this.overlay.replaceChildren(
       element('p', 'loading', 'Hangman Paradox · Error de carga / Loading error'),
@@ -331,9 +416,15 @@ export class GameApp {
   private start(mode: Mode, checkpoint?: CampaignSave): void {
     if (
       !checkpoint &&
-      this.playCinematic('start', this.locale.menu[mode], () => {
-        this.startRun(mode);
-      })
+      this.playCinematic(
+        'start',
+        this.locale.menu[mode],
+        () => {
+          this.startRun(mode);
+        },
+        undefined,
+        mode,
+      )
     )
       return;
     this.startRun(mode, checkpoint);
@@ -522,8 +613,38 @@ export class GameApp {
     });
     const volumeLabel = element('label', 'setting', locale.settings.volume);
     volumeLabel.append(volume);
-    panel.append(volumeLabel, this.button(locale.menu.back, close, '', 'back'));
+    const spanish = this.settings.language === 'es';
+    const fullscreenStatus = element('p', 'status');
+    fullscreenStatus.setAttribute('role', 'status');
+    const screen = this.view.closest('#app') ?? document.documentElement;
+    const fullscreen = element('input');
+    fullscreen.type = 'checkbox';
+    fullscreen.dataset.action = 'fullscreen';
+    fullscreen.disabled = !document.fullscreenEnabled;
+    fullscreen.addEventListener('change', () => {
+      fullscreenStatus.textContent = '';
+      const change = fullscreen.checked ? screen.requestFullscreen() : document.exitFullscreen();
+      void change.catch(() => {
+        this.syncFullscreen();
+        fullscreenStatus.textContent = spanish
+          ? 'No se pudo cambiar el modo de pantalla.'
+          : 'Could not change the display mode.';
+      });
+    });
+    const fullscreenLabel = element(
+      'label',
+      'setting',
+      spanish ? 'Pantalla completa' : 'Full screen',
+    );
+    fullscreenLabel.append(fullscreen);
+    panel.append(
+      volumeLabel,
+      fullscreenLabel,
+      fullscreenStatus,
+      this.button(locale.menu.back, close, '', 'back'),
+    );
     this.replace(inGame ? 'modal' : 'cover modal', [panel], select);
+    this.syncFullscreen();
   }
 
   private credits(): void {
@@ -683,19 +804,28 @@ export class GameApp {
     title: string,
     onEnd: () => void,
     onError: () => void = onEnd,
+    startMode?: Mode,
   ): boolean {
     const source = cinematicSource(key, this.settings.language);
     if (!source) return false;
-    const panel = this.panel(title);
+    const labelKey = key === 'start' ? (startMode ?? 'story') : key;
+    const isIntro = key === 'intro';
+    const panel = element('section', 'cinematic-screen');
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-modal', 'true');
+    panel.setAttribute('aria-label', title);
     const video = element('video', 'cinematic-video');
-    const spanish = this.settings.language === 'es';
-    video.controls = true;
-    video.tabIndex = 0;
+    video.tabIndex = -1;
+    video.disablePictureInPicture = true;
+    video.disableRemotePlayback = true;
     video.playsInline = true;
-    video.muted = this.settings.mute;
-    video.volume = this.settings.volume;
+    video.muted = !isIntro && this.settings.mute;
+    const volume = this.settings.volume;
+    video.volume = isIntro && volume === 0 ? 0.65 : volume;
     video.src = source;
+    let active = true;
     const cleanup = () => {
+      active = false;
       video.removeEventListener('ended', finish);
       video.removeEventListener('error', fail);
       video.pause();
@@ -705,23 +835,54 @@ export class GameApp {
       this.dismissOverlay = undefined;
     };
     const finish = () => {
+      if (!active) return;
       cleanup();
       onEnd();
     };
     const fail = () => {
+      if (!active) return;
       cleanup();
       onError();
     };
     video.addEventListener('ended', finish, { once: true });
     video.addEventListener('error', fail, { once: true });
     this.closeCinematic = cleanup;
-    this.dismissOverlay = finish;
     this.audio.playArea();
-    const skip = this.button(spanish ? 'Saltar vídeo' : 'Skip video', finish);
-    panel.append(video, skip);
-    this.replace('modal cinematic', [panel], skip);
-    // Intro playback can require a gesture. Native controls remain available.
-    void video.play().catch(() => undefined);
+    const language = this.settings.language;
+    const skip = this.button(cinematicSkipLabels[labelKey][language], finish, 'cinematic-skip');
+    const showSkip = () => {
+      if (!active) return;
+      this.dismissOverlay = finish;
+      panel.append(skip);
+      skip.focus({ preventScroll: true });
+    };
+    this.dismissOverlay = isIntro ? undefined : finish;
+    panel.append(video);
+    if (!isIntro) panel.append(skip);
+    this.replace('cinematic cinematic-immersive', [panel], isIntro ? null : skip);
+    void video
+      .play()
+      .then(() => {
+        if (isIntro) showSkip();
+      })
+      .catch((error: unknown) => {
+        if (!active) return;
+        if (!(error instanceof DOMException) || error.name !== 'NotAllowedError') {
+          fail();
+          return;
+        }
+        if (isIntro) {
+          this.readyToStart(() => {
+            this.replace('cinematic cinematic-immersive', [panel]);
+            void video.play().then(showSkip).catch(fail);
+          });
+        } else if (!video.muted) {
+          video.muted = true;
+          void video.play().catch(fail);
+        } else {
+          fail();
+        }
+      });
     return true;
   }
 
@@ -730,6 +891,13 @@ export class GameApp {
     const form = element('form', 'score-form');
     const input = element('input');
     input.name = 'nickname';
+    // Phaser captures movement keys at window level. Keep the form's native editing behavior.
+    for (const type of ['keydown', 'keyup']) {
+      input.addEventListener(type, (event) => {
+        if (event instanceof KeyboardEvent && event.key !== 'Tab' && event.key !== 'Escape')
+          event.stopPropagation();
+      });
+    }
     input.required = true;
     input.minLength = 2;
     input.maxLength = 24;

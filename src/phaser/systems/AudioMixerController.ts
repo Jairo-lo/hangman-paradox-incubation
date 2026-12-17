@@ -178,6 +178,29 @@ export class AudioMixerController {
     }
   }
 
+  menuNavigate(settings: Settings): void {
+    if (settings.mute || settings.volume <= 0) return;
+    this.unlock();
+    const context = this.context;
+    if (!context || context.state !== 'running') return;
+    const now = context.currentTime;
+    const tone = context.createOscillator();
+    const gain = context.createGain();
+    tone.type = 'sine';
+    tone.frequency.setValueAtTime(520, now);
+    tone.frequency.exponentialRampToValueAtTime(740, now + 0.055);
+    gain.gain.setValueAtTime(0, now);
+    gain.gain.linearRampToValueAtTime(settings.volume * 0.045, now + 0.009);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.075);
+    tone.connect(gain).connect(context.destination);
+    tone.onended = () => {
+      tone.disconnect();
+      gain.disconnect();
+    };
+    tone.start(now);
+    tone.stop(now + 0.08);
+  }
+
   stopVoice(): void {
     if (!this.activeVoice) return;
     const current = this.activeVoice;

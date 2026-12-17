@@ -73,6 +73,9 @@ export class BootScene extends Phaser.Scene {
       this.load.image(key, sprites + key + '.png');
     }
     const app = this.registry.get('app') as GameApp;
+    this.load.on(Phaser.Loader.Events.PROGRESS, (progress: number) => {
+      app.loadingProgressChanged(progress);
+    });
     this.load.on(Phaser.Loader.Events.FILE_LOAD_ERROR, () => {
       app.loadingFailed();
     });
@@ -109,6 +112,7 @@ export class BootScene extends Phaser.Scene {
         repeat: ['attack_melee', 'throw_stone', 'hurt', 'death'].includes(key) ? 0 : -1,
       });
     }
-    this.scene.start('MainMenuScene');
+    app.readyToStart();
+    this.scene.stop();
   }
 }
