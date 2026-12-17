@@ -10,8 +10,10 @@ import type { World } from '../../src/domain/state/World';
 import {
   AREA_TRACKS,
   AudioMixerController,
+  MENU_BGM_GAIN,
   SOUND_TABLE,
   VOICE_GAIN,
+  voiceClipName,
 } from '../../src/phaser/systems/AudioMixerController';
 import {
   BUBBLE_BOUNDS,
@@ -376,8 +378,9 @@ describe('dynamic audio mixer and narrative bubbles (EP-05 / FT-05.2)', () => {
     for (const lang of ['es', 'en'] as const) {
       for (const [cue, lines] of Object.entries(VOICED_LINES)) {
         for (const index of lines) {
+          const clip = voiceClipName(lang, `${cue}-${String(index)}`);
           for (const ext of ['ogg', 'mp3'] as const) {
-            const filePath = resolve(audioRoot, 'voice', `${lang}-${cue}-${String(index)}.${ext}`);
+            const filePath = resolve(audioRoot, 'voice', `${clip}.${ext}`);
             expect(existsSync(filePath), `Missing voice ${filePath}`).toBe(true);
             expect(statSync(filePath).size).toBeGreaterThan(0);
           }
@@ -579,5 +582,104 @@ describe('dynamic audio mixer and narrative bubbles (EP-05 / FT-05.2)', () => {
       expect(state.snapshot().stage).toBe('apartment');
       state.dispose();
     }
+  });
+
+  // Trazabilidad del caso. EP-05 · FT-05.3 · REQ-05.3.1 · CA-05.3.1.1 · TSK-05.3.1.1 · TST-05.3.1.1
+  // Trazabilidad del caso. EP-03 · FT-03.3 · REQ-03.3.2 · CA-03.3.2.1 · TSK-03.3.2.1 · TST-03.3.2.1
+  it('plays the real menu theme without overlap and synchronizes the TV news voice with subtitle and mute', async () => {
+    for (const ext of ['ogg', 'mp3'] as const) {
+      const menuPath = resolve(audioRoot, 'bgm', `menu.${ext}`);
+      const newsPath = resolve(audioRoot, 'voice', `news.${ext}`);
+      expect(existsSync(menuPath), `Missing menu BGM ${menuPath}`).toBe(true);
+      expect(statSync(menuPath).size).toBeGreaterThan(0);
+      expect(statSync(menuPath).size).toBeLessThanOrEqual(3 * 1024 * 1024);
+      expect(existsSync(newsPath), `Missing news voice ${newsPath}`).toBe(true);
+      expect(statSync(newsPath).size).toBeGreaterThan(0);
+    }
+
+    const harness = createAudioHarness({
+      durations: {
+        'bgm/menu': 64.05,
+        'bgm/street-normal': 60,
+        'bgm/street-fracture': 60,
+        'voice/news': 9.0,
+      },
+    });
+    const mixer = new AudioMixerController();
+    const settings = {
+      language: 'es' as const,
+      shake: false,
+      flashes: false,
+      mute: false,
+      volume: 0.8,
+      telemetry: false,
+    };
+
+    // Requesting menu theme before AudioContext unlock defers cleanly until first user gesture.
+    mixer.apply(settings, false);
+    mixer.playArea('menu');
+    expect(harness.sources).toHaveLength(0);
+
+    mixer.unlock();
+    await flushAsync();
+    expect(harness.sources).toHaveLength(1);
+    const menuSource = harness.sources[0];
+    expect(menuSource.loop).toBe(true);
+    expect(menuSource.loopStart).toBe(0);
+    expect(menuSource.loopEnd).toBeCloseTo(64.05, 2);
+    expect(mixer.snapshot().area).toBe('menu');
+    expect(harness.gains.at(-1)?.gain.value).toBeCloseTo(MENU_BGM_GAIN, 5);
+
+    // Reopening menu/settings must not restart or overlap the menu theme.
+    mixer.playArea('menu');
+    await flushAsync();
+    expect(harness.sources).toHaveLength(1);
+    expect(menuSource.stoppedCount).toBe(0);
+
+    // Volume and mute controls update master gain immediately.
+    const masterGain = harness.gains[0];
+    mixer.apply({ ...settings, mute: true }, false);
+    expect(masterGain.gain.targetCalls.at(-1)?.target).toBe(0);
+    mixer.apply({ ...settings, mute: false, volume: 0.5 }, false);
+    expect(masterGain.gain.targetCalls.at(-1)?.target).toBeCloseTo(0.5 * 0.75, 5);
+
+    // Starting a run stops the menu theme and starts the level track cleanly.
+    mixer.playArea('street');
+    await flushAsync();
+    expect(menuSource.stoppedCount).toBe(1);
+    expect(mixer.snapshot().area).toBe('street');
+
+    // TV news dialogue plays the real news voice clip once and stops cleanly on mute or area exit.
+    const track = new DialogueTrack();
+    for (const language of ['es', 'en'] as const) {
+      track.reset();
+      track.add('news', locales[language]);
+      const voiced: string[] = [];
+      const line = track.tick(0.2, locales[language], (key) => {
+        voiced.push(key);
+        mixer.voice(language, key);
+      });
+      await flushAsync();
+      expect(line).toBe(locales[language].dialogue.news[0]);
+      expect(voiced).toEqual(['news-0']);
+      expect(mixer.snapshot().lastVoice).toBe('news');
+      const newsSource = harness.sources.at(-1);
+      expect(newsSource?.stoppedCount).toBe(0);
+      // Subtitle remains visible across the 9 s news audio clip.
+      expect(track.tick(8.5, locales[language], () => undefined)).toBe(
+        locales[language].dialogue.news[0],
+      );
+      mixer.apply({ ...settings, language, mute: true }, false);
+      expect(newsSource?.stoppedCount).toBe(1);
+      mixer.apply({ ...settings, language, mute: false }, false);
+    }
+
+    // Returning to menu stops gameplay tracks and resumes menu music without overlap.
+    mixer.playArea('menu');
+    await flushAsync();
+    expect(mixer.snapshot().area).toBe('menu');
+    const reopenedMenu = harness.sources.at(-1);
+    expect(reopenedMenu?.loop).toBe(true);
+    expect(reopenedMenu?.stoppedCount).toBe(0);
   });
 });

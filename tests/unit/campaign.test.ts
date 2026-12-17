@@ -349,6 +349,27 @@ describe('campaign through the event bus', () => {
     expect(timeout.frame().outcome).toBe('timeout');
   });
 
+  it('only brings the police back through an elevator behind the player', () => {
+    for (const elevatorX of [2300, 900]) {
+      const run = start('story', checkpoint, () => 0, {
+        ...world,
+        building: { ...world.building, markers: [marker(1, 'elevator', elevatorX)] },
+      });
+      run.lane(-1);
+      run.go(1600);
+      const before = run.frame();
+      expect(before.pursuer?.tracking).toBe(false);
+      run.step(8.6 - before.elapsed);
+
+      const after = run.frame();
+      expect(after.elevatorOpen).toBe(true);
+      expect(after.pursuer?.tracking).toBe(elevatorX < after.player.x);
+      if (elevatorX > after.player.x) expect(after.pursuer?.x).toBe(before.pursuer?.x);
+      else expect(after.pursuer?.x).toBeGreaterThan(elevatorX);
+      run.game.dispose();
+    }
+  });
+
   // Trazabilidad del caso. REQ-04.1.2 · CA-04.1.2.1 · TSK-04.1.2.1 · TST-04.1.2.1
   it('generates elevator groups and maintains a valid escape corridor', () => {
     const run = start('story', checkpoint, () => 0);
@@ -360,6 +381,42 @@ describe('campaign through the event bus', () => {
     expect(run.frame().actors.every((actor) => actor.lane !== 0)).toBe(true);
     run.step(0.4);
     expect(run.frame().elevatorOpen).toBe(true);
+  });
+
+  it('adds up to two hallway pedestrians beyond the elevator and resets on the next floor', () => {
+    const run = start('story', { ...checkpoint, victims: 0 }, () => 0.99, {
+      ...world,
+      building: {
+        length: 3100,
+        floors: 2,
+        markers: [
+          marker(1, 'elevator', 900),
+          marker(2, 'stairs', 2700),
+          marker(3, 'elevator', 900, 1, 1),
+          marker(4, 'exit', 2700, 1, 1),
+        ],
+      },
+    });
+
+    run.lane(-1);
+    run.go(950);
+    expect(run.frame().actors).toHaveLength(0);
+    run.go(1100);
+    expect(run.frame().actors.map(({ lane }) => lane)).toEqual([1]);
+    run.go(2300);
+    expect(run.frame().actors.map(({ lane }) => lane)).toEqual([1, 2]);
+
+    run.go(2700);
+    run.lane(1);
+    run.interact();
+    expect(run.frame().floor).toBe(1);
+    run.lane(1);
+    run.step(1.1);
+    expect(run.frame().elevatorOpen).toBe(true);
+    expect(run.frame().actors.map(({ lane }) => lane)).toEqual([1]);
+    run.go(1100);
+    expect(run.frame().actors.filter(({ x, lane }) => x > 1200 && lane === 0)).toHaveLength(1);
+    run.game.dispose();
   });
 
   // TST-04.1.3.1 / TST-04.1.3.2: start high-pressure La Calle with the current opening.
