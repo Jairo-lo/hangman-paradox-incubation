@@ -20,6 +20,7 @@ import { isWorldStage } from './World';
 import type { Marker, MarkerKind, World } from './World';
 
 interface Actor extends CombatTarget {
+  maxHp?: number;
   velocity: number;
   struck: boolean;
   touched: boolean;
@@ -556,13 +557,15 @@ export class GameState {
   }
 
   private spawn(x: number, lane: Lane, kind: Actor['kind'], velocity: number): void {
+    const maxHp = kind === 'civilian' ? 70 : 60;
     this.actors.push({
       id: this.serial++,
       x,
       lane,
       kind,
       velocity,
-      hp: kind === 'civilian' ? 70 : 60,
+      hp: maxHp,
+      maxHp,
       struck: false,
       touched: false,
       scored: false,

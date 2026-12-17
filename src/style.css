@@ -333,7 +333,8 @@ th {
 .hud-controls,
 .stage-label,
 .mission,
-.prompt {
+.prompt,
+.weapon-help {
   position: absolute;
 }
 .hud-left,
@@ -498,6 +499,17 @@ progress.mind {
 }
 .prompt:empty {
   display: none;
+}
+.weapon-help {
+  left: 50%;
+  bottom: 9%;
+  transform: translateX(-50%);
+  max-width: min(86%, 64ch);
+  color: #f0d59d;
+  font-size: 0.9em;
+  font-weight: 700;
+  text-align: center;
+  overflow-wrap: break-word;
 }
 @media (max-width: 700px) {
   .hero {

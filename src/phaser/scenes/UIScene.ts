@@ -83,6 +83,7 @@ export class UIScene {
   private readonly rightGroup = element('div', 'hud-right-group');
   private readonly mission = element('div', 'mission');
   private readonly request = element('div', 'prompt');
+  private readonly weaponHelp = element('div', 'weapon-help');
   private readonly status = element('div', 'stage-label');
   private readonly feedback = element('div', 'feedback');
   private fingerprint = '';
@@ -104,6 +105,7 @@ export class UIScene {
       this.rightGroup,
       this.mission,
       this.request,
+      this.weaponHelp,
       this.status,
       this.feedback,
     );
@@ -150,6 +152,7 @@ export class UIScene {
     const mind = clampMeter(frame.reality.value);
     const shooterLife = clampMeter(frame.shooter.life);
     const hint = nearbyHint(frame, locale);
+    const { hud, stage, objective, marker } = locale;
     this.renderControls(frame, locale);
     const key = [
       locale.menu.story,
@@ -180,11 +183,13 @@ export class UIScene {
       Math.round(shooterLife),
       frame.shooter.hits,
       frame.shooter.wave,
+      hud.pickup,
+      hud.attack,
+      frame.stage === 'shooter' ? locale.hud.shooterAttack : locale.hud.attack,
     ].join('|');
     this.root.hidden = false;
     if (key === this.fingerprint) return;
     this.fingerprint = key;
-    const { hud, stage, objective, marker } = locale;
     const notice = frame.notice
       ? hud.medicineLimit.replaceAll('{max}', String(balance.campaign.maxCalmers))
       : frame.tutorialBlocked
@@ -243,7 +248,21 @@ export class UIScene {
     this.mission.textContent = noticeText;
     const interaction =
       frame.stage === 'reveal' ? '[E]' : frame.nearby ? '[E] ' + marker[frame.nearby] : '';
+
+    const pickupKinds = new Set(['bottle', 'branch', 'stone', 'axe', 'calmer']);
+    const nearbyPickup = frame.nearby !== null && pickupKinds.has(frame.nearby);
+    const help = shooting
+      ? hud.shooterAttack
+      : nearbyPickup
+        ? hud.pickup + ' ' + marker[frame.nearby as keyof typeof marker]
+        : frame.inventory.weapon
+          ? hud.attack + ' · ' + marker[frame.inventory.weapon]
+          : '';
+    this.weaponHelp.hidden = !help;
+    this.weaponHelp.textContent = help;
+
     const isTransition = frame.nearby === 'stairs' || frame.nearby === 'exit';
+
     const showInteraction =
       interaction &&
       (isTransition || !message || (!notice && hint === locale.controls.hints.pedestrian));

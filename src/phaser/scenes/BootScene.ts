@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
-import type { Lane } from '../../domain/state/LaneMovementLogic';
 import type { Area, MarkerKind, WorldStage } from '../../domain/state/World';
 import type { GameApp } from '../GameApp';
+import { laneFromIndex } from '../config/LaneConstants';
 
 const names: readonly WorldStage[] = ['street', 'building', 'apartment', 'survivor'];
 
@@ -28,7 +28,7 @@ function readMap(raw: MapData): Area {
       id: obj.id,
       x: obj.x,
       kind: obj.type,
-      lane: Number(property(obj.properties, 'lane')) as Lane,
+      lane: laneFromIndex(Number(property(obj.properties, 'lane'))),
       floor: Number(property(obj.properties, 'floor')),
       label: Number(property(obj.properties, 'label')),
       available: property(obj.properties, 'available') === true,
