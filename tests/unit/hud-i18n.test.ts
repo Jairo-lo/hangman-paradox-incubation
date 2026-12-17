@@ -154,6 +154,8 @@ describe('HUD, bilingual overflow safeguards and live localization', () => {
     expect(message()).toBe('');
     render({ stage: 'building', pursuer: { x: 200, lane: 0, tracking: true } });
     expect(message()).toBe(hints.pursuedBuilding);
+    render({ stage: 'building', nearby: 'stairs', pursuer: { x: 200, lane: 0, tracking: true } });
+    expect(prompt()).toContain(locales.es.marker.stairs);
     render({ hidden: true });
     expect(message()).toBe(hints.leaveHideout);
     render({ actors: [threat], reality, notice: 'calmers-full' });

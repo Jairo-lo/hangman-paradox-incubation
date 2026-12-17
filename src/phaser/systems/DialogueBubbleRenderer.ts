@@ -18,6 +18,7 @@ export interface DialogueBubbleSnapshot {
 
 export const VOICED_LINES: Readonly<Partial<Record<Cue, readonly number[]>>> = {
   wake: [0, 2],
+  news: [0],
   lanes: [1],
   fracture: [1],
   recover: [1],
@@ -79,7 +80,12 @@ export class DialogueTrack {
     if (this.startLine) {
       this.startLine = false;
       const cuyLine = (current.cue === 'axe' || current.cue === 'shooter') && current.line === 0;
-      this.remaining = cuyLine ? 7.2 : Math.max(1.95, Math.min(4.6, text.length / 24 + 0.9));
+      const newsLine = current.cue === 'news' && current.line === 0;
+      this.remaining = cuyLine
+        ? 7.2
+        : newsLine
+          ? 9.2
+          : Math.max(1.95, Math.min(4.6, text.length / 24 + 0.9));
       if (VOICED_LINES[current.cue]?.includes(current.line)) {
         this.currentVoiced = true;
         this.stopVoicePending = false;
