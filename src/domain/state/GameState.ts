@@ -472,11 +472,7 @@ export class GameState {
       if (elevator && row.length > 0) {
         this.elevatorOpen = 1.25;
         this.events.emit('sound', 'elevator');
-        if (
-          this.victims >= 2 &&
-          !this.pursuer.snapshot()?.tracking &&
-          Math.abs(x - player.x) > 340
-        ) {
+        if (this.victims >= 2 && !this.pursuer.snapshot()?.tracking && player.x - x > 340) {
           this.pursuer.reset({ x, lane: row[0] });
         }
       }
