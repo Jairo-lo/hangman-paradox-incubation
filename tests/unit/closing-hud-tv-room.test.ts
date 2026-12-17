@@ -51,6 +51,7 @@ function makeFrame(overrides: Partial<GameFrame> = {}): GameFrame {
     length: 15360,
     outcome: null,
     elevatorOpen: false,
+    elevatorRemaining: 0,
     ...overrides,
   };
 }

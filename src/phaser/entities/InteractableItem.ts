@@ -3,6 +3,15 @@ import type { GameFrame } from '../../domain/state/GameState';
 import { laneY } from '../config/LaneConstants';
 
 const iconKeys = new Set(['calmer', 'bottle', 'branch', 'stone', 'axe']);
+const elevatorTop = 343;
+const elevatorWidth = 304;
+const elevatorHeight = 385;
+const elevatorClosingTime = 0.15;
+const elevatorOpeningThreshold = 1.1;
+const buildingDoorTop = 363;
+const buildingDoorHalfWidth = 102;
+const buildingDoorScale = 0.615;
+
 export const TV_STORE_Y = 440;
 export const TV_STORE_FRAMES = ['tv-store-1', 'tv-store-2', 'tv-store-3'] as const;
 
@@ -54,16 +63,49 @@ export class InteractableItems {
         }
         case 'tutorial':
           break;
+        case 'door': {
+          if (frame.stage !== 'building') break;
+          const texture =
+            marker.state === 'occupied' ? 'building-door-open' : 'building-door-closed';
+          // Anchor both files at the left jamb so the wider open pose swings to the right.
+          const left = x - buildingDoorHalfWidth;
+          let door = this.items.get(marker.id);
+          if (!door) {
+            door = this.scene.add.image(left, buildingDoorTop, texture).setOrigin(0).setDepth(9);
+            this.items.set(marker.id, door);
+          }
+          door.setTexture(texture).setPosition(left, buildingDoorTop).setScale(buildingDoorScale);
+          door.setVisible(true);
+          break;
+        }
+        case 'elevator': {
+          const remaining = frame.elevatorRemaining;
+          const transitioning =
+            remaining <= elevatorClosingTime || remaining > elevatorOpeningThreshold;
+          let texture = 'elevator-closed';
+          if (frame.elevatorOpen) texture = transitioning ? 'elevator-ajar' : 'elevator-open';
+          let elevator = this.items.get(marker.id);
+          if (!elevator) {
+            elevator = this.scene.add.image(x, elevatorTop, texture).setOrigin(0.5, 0).setDepth(9);
+            this.items.set(marker.id, elevator);
+          }
+          elevator
+            .setTexture(texture)
+            .setPosition(x, elevatorTop)
+            .setDisplaySize(elevatorWidth, elevatorHeight)
+            .setVisible(true);
+          break;
+        }
         case 'exit':
-        case 'door':
-        case 'elevator':
         case 'stairs': {
-          const wide = marker.kind === 'elevator' ? 145 : marker.kind === 'stairs' ? 133 : 86;
-          const opened =
-            marker.state === 'occupied' || (marker.kind === 'elevator' && frame.elevatorOpen);
+          // The street background supplies the building entrance artwork.
+          if (frame.stage === 'street' && marker.kind === 'exit') break;
+          // The building background supplies the stairs and apartment entrance artwork.
+          if (frame.stage === 'building') break;
+          const wide = marker.kind === 'stairs' ? 133 : 86;
           const top = marker.kind === 'exit' ? 434 : 500;
           g.fillStyle(0x242c34).fillRect(x - wide - 9, top - 11, wide * 2 + 18, 735 - top);
-          g.fillStyle(opened ? 0x10151e : 0x41505a).fillRect(x - wide, top, wide * 2, 719 - top);
+          g.fillStyle(0x41505a).fillRect(x - wide, top, wide * 2, 719 - top);
           g.lineStyle(3, 0x75808a, 0.65).strokeRect(x - wide + 3, top + 3, wide * 2 - 6, 709 - top);
           if (marker.kind === 'stairs') {
             for (let j = 0; j < 10; j++)
@@ -74,9 +116,7 @@ export class InteractableItems {
                 3,
               );
           } else {
-            g.fillStyle(
-              marker.state === 'closed' && marker.kind === 'door' ? 0xb66d72 : 0x93c6b4,
-            ).fillCircle(x + wide - 14, 617, 5);
+            g.fillStyle(0x93c6b4).fillCircle(x + wide - 14, 617, 5);
             g.fillStyle(0x233039).fillRect(x - 2, top + 4, 4, 710 - top);
           }
           if (marker.label) {
