@@ -80,6 +80,35 @@ select:focus-visible,
 .hero-actions {
   max-width: min(100%, 650px);
 }
+
+.startup-screen {
+  box-sizing: border-box;
+  display: grid;
+  align-content: center;
+  gap: clamp(0.7rem, 2vh, 1.5rem);
+  min-height: 100%;
+  padding: clamp(1.5rem, 6vw, 6rem);
+  background: linear-gradient(90deg, #0a1017f2, #0a10178c 58%, #0a101724);
+}
+
+.startup-screen:focus {
+  outline: none;
+}
+
+.startup-screen progress {
+  width: min(100%, 28rem);
+  height: 0.8rem;
+  accent-color: #e9c46a;
+}
+
+.startup-message {
+  margin: 0;
+  font-size: clamp(1rem, 3vw, 1.5rem);
+}
+
+.startup-ready {
+  cursor: pointer;
+}
 .eyebrow {
   margin: 0 0 12px;
   color: #d3be9b;
@@ -510,16 +539,35 @@ progress.mind {
   animation: none !important;
   transition: none !important;
 }
-.cinematic .panel {
-  width: min(92vw, 70rem);
-}
-
 .cinematic-video {
   display: block;
   width: 100%;
-  max-height: 72vh;
   object-fit: contain;
   background: #000;
+}
+
+.overlay.cinematic-immersive {
+  padding: 0;
+  background: #000;
+  z-index: 10;
+}
+
+.cinematic-screen,
+.cinematic-screen .cinematic-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.cinematic-screen .cinematic-video {
+  pointer-events: none;
+}
+
+.cinematic-screen .cinematic-skip {
+  position: absolute;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: max(1rem, env(safe-area-inset-bottom));
 }
 
 .feedback {

@@ -17,7 +17,7 @@ def stage(page, text):
 def dismiss_video(page):
     video = page.locator(".cinematic-video")
     if video.is_visible():
-        page.get_by_role("button", name="Saltar vídeo" if page.locator("html").get_attribute("lang") == "es" else "Skip video").click()
+        page.locator(".cinematic-skip").click()
 
 
 def move(page, key, seconds):
@@ -37,7 +37,15 @@ def menu_checks(page, url, output, expect_api):
     errors = []
     page.on("pageerror", lambda err: errors.append(str(err)))
     page.goto(url, wait_until="domcontentloaded", timeout=65000)
-    page.locator(".cinematic-video, .hero-title").first.wait_for()
+    start = page.locator(".startup-ready")
+    start.wait_for(timeout=65000)
+    assert start.locator("progress").evaluate("(progress) => progress.value === progress.max")
+    assert start.get_by_role("button").count() == 0
+    page.keyboard.press("Enter")
+    page.locator(".cinematic-skip, .hero-title").first.wait_for()
+    intro = page.locator(".cinematic-screen video")
+    if intro.is_visible():
+        assert intro.evaluate("(video) => !video.muted && video.volume > 0")
     dismiss_video(page)
     page.locator(".hero-title").wait_for()
     if output:
@@ -81,20 +89,25 @@ def campaign(page, output):
     page.keyboard.press("e")
     page.clock.run_for(150)
     assert "Bottle" in page.locator(".hud-right").inner_text()
-    page.keyboard.press("w")
     prompt = page.locator(".prompt")
-    for _ in range(60):
-        move(page, "d", 0.25)
+    page.keyboard.press("w")
+    page.clock.run_for(150)
+    move_until(page, "d", lambda: "Enter" in prompt.inner_text(), frames=35)
+    for _ in range(2):
         page.keyboard.press("s")
         page.clock.run_for(120)
-        if "Enter" in prompt.inner_text():
-            break
+        assert "Enter" not in prompt.inner_text()
+        page.keyboard.press("e")
+        page.clock.run_for(120)
+        assert "The Building" not in page.locator(".stage-label strong").all_text_contents()
+    for _ in range(2):
         page.keyboard.press("w")
-    else:
-        raise AssertionError("Street exit not reachable without the tutorial collision")
+        page.clock.run_for(120)
+    assert "Enter" in prompt.inner_text()
     page.keyboard.press("e")
     page.clock.run_for(250)
     stage(page, "The Building")
+    print("Street exit accepted only from the upper lane", flush=True)
     assert "1/3" in page.locator(".hud-right").inner_text()
     for floor in range(3):
         expected_floor = str(floor + 1) + "/3"
@@ -103,6 +116,7 @@ def campaign(page, output):
         away, center = ("w", "s") if floor % 2 == 0 else ("s", "w")
         prompt = page.locator(".prompt")
         for _ in range(72):
+            page.keyboard.press(away)
             page.keyboard.press(away)
             move(page, "d", 0.25)
             page.keyboard.press(center)
@@ -119,6 +133,10 @@ def campaign(page, output):
                 f"Stairs did not change floor {floor + 1}. HUD: {page.locator('.hud').inner_text()}"
             )
             print(f"Reached floor {floor + 2}", flush=True)
+    apartment_and_shooter(page, output)
+
+
+def apartment_and_shooter(page, output):
     stage(page, "The Apartment")
     move_until(page, "d", lambda: "Open drawer" in page.locator(".prompt").inner_text())
     page.keyboard.press("e")
@@ -131,7 +149,11 @@ def campaign(page, output):
             click_canvas(page, x, y)
         page.clock.run_for(230)
         if page.locator(".cinematic-video").is_visible():
+            video = page.locator(".cinematic-screen video")
+            assert video.is_visible() and not video.evaluate("(video) => video.controls")
+            assert page.locator(".cinematic-skip").inner_text() == "Skip ending"
             dismiss_video(page)
+            print("Ending cinematic skipped", flush=True)
             page.clock.run_for(230)
             assert page.get_by_role("heading", name="End of story").is_visible()
             return
@@ -153,7 +175,7 @@ def campaign(page, output):
 def campaign_layout(page):
     """Short traversal distances in the browser smoke without changing release assets."""
     layouts = {
-        "street": (3100, {"bottle": 630, "exit": 2990}),
+        "street": (3100, {"bottle": 630, "tutorial": 850, "exit": 1200}),
         "building": (2100, {"exit": 1990, "stairs": 1990, "elevator": 1200}),
         "apartment": (1920, {"drawer": 740}),
     }
