@@ -94,6 +94,10 @@ export class GameApp {
     else this.pause();
   };
 
+  private readonly onUserGesture = (): void => {
+    this.audio.unlock();
+  };
+
   private readonly onVisibilityChange = (): void => {
     if (document.hidden && this.state && !this.paused) {
       const stage = this.state.snapshot().stage;
@@ -125,6 +129,8 @@ export class GameApp {
       if (this.options.current.telemetry) void reportPlaytest(result).catch(() => undefined);
     });
     window.addEventListener('keydown', this.onKeyDown);
+    window.addEventListener('keydown', this.onUserGesture, { passive: true });
+    window.addEventListener('pointerdown', this.onUserGesture, { passive: true });
     document.addEventListener('visibilitychange', this.onVisibilityChange);
   }
 
@@ -132,8 +138,11 @@ export class GameApp {
     this.closeCinematic?.();
     this.state?.dispose();
     this.state = undefined;
+    this.audio.playArea();
     this.offSettings();
     window.removeEventListener('keydown', this.onKeyDown);
+    window.removeEventListener('keydown', this.onUserGesture);
+    window.removeEventListener('pointerdown', this.onUserGesture);
     document.removeEventListener('visibilitychange', this.onVisibilityChange);
   }
 
@@ -227,10 +236,10 @@ export class GameApp {
     this.dismissOverlay = undefined;
     this.hud.hide();
     this.audio.apply(this.settings, false);
-    this.audio.playArea();
     const locale = this.locale;
     if (!this.viewedIntro) {
       this.viewedIntro = true;
+      this.audio.playArea();
       if (
         this.playCinematic('intro', locale.menu.title, () => {
           this.showMenu(focusAction);
@@ -238,6 +247,7 @@ export class GameApp {
       )
         return;
     }
+    this.audio.playArea('menu');
     const page = element('section', 'hero');
     const actions = element('div', 'hero-actions');
     const meta = element('p', 'eyebrow', locale.menu.intro);
@@ -366,6 +376,7 @@ export class GameApp {
     this.overlay.replaceChildren();
     this.restoreGameFocus();
     this.audio.apply(this.settings, false);
+    this.audio.playArea();
     this.game?.scene.stop(previous);
     const next = stageScenes[this.state.snapshot().stage];
     this.game?.scene.start(next);
