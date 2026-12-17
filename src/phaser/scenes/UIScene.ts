@@ -243,8 +243,10 @@ export class UIScene {
     this.mission.textContent = noticeText;
     const interaction =
       frame.stage === 'reveal' ? '[E]' : frame.nearby ? '[E] ' + marker[frame.nearby] : '';
+    const isTransition = frame.nearby === 'stairs' || frame.nearby === 'exit';
     const showInteraction =
-      interaction && (!message || (!notice && hint === locale.controls.hints.pedestrian));
+      interaction &&
+      (isTransition || !message || (!notice && hint === locale.controls.hints.pedestrian));
     const feedback = showInteraction ? '' : message;
     if (this.feedback.textContent !== feedback) this.feedback.textContent = feedback;
     this.request.textContent = showInteraction ? interaction : '';
