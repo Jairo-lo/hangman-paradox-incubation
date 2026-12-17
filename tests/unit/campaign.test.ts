@@ -163,41 +163,24 @@ describe('campaign through the event bus', () => {
   // Trazabilidad de la suite. REQ-04.1.2 · CA-04.1.2.1 · TSK-04.1.2.1 · TST-04.1.2.1
   // Trazabilidad de la suite. REQ-01.2.2 · CA-01.2.2.1 · TSK-01.2.2.1 · TST-01.2.2.1
   // Trazabilidad del caso. REQ-01.2.1 · CA-01.2.1.1 · TSK-01.2.1.1 · TST-01.2.1.1
-  it('runs all three levels, including a victim, timeout clocks, hideout, shooter and reveal', () => {
+  it('runs all three levels without requiring a collision, including hideout, shooter and reveal', () => {
     const run = start();
-    expect(run.cues).toEqual(['wake']);
+    expect(run.cues).toEqual([]);
     run.interact();
     run.step(-1);
     run.go(1000);
     run.interact();
+    expect(run.frame().inventory.durability).toBe(3);
+    expect(run.cues.filter((cue) => cue === 'axe')).toHaveLength(1);
     run.hit(1450);
     expect(run.frame().inventory.durability).toBe(3);
     run.lane(-1);
     run.interact();
-    run.lane(1);
-    run.go(1740);
-    expect(run.frame().tutorial).toBe('survive');
-    run.interact();
-    expect(run.frame().stage).toBe('street');
-    run.go(1409);
-    run.hit(1450);
-    run.hit(1450);
-    expect(run.frame().victims).toBe(1);
-    run.step(0.35);
-    run.hit(1450);
-    expect(run.frame().actors.find((actor) => actor.kind === 'civilian')?.hp).toBe(0);
     run.send({ type: 'calm' });
-    expect(run.frame().reality.value).toBe(70);
-    run.lane(-1);
     run.go(1735);
-    run.step(13.5);
-    expect(run.frame().remaining).toBeGreaterThan(285);
-    expect(run.cues).toEqual(
-      expect.arrayContaining(['news', 'lanes', 'fracture', 'recover', 'pursuit']),
-    );
     run.lane(1);
     run.interact();
-    expect(run.frame()).toMatchObject({ stage: 'building', victims: 1, remaining: 240 });
+    expect(run.frame()).toMatchObject({ stage: 'building', victims: 0, remaining: 240 });
     run.go(350);
     run.interact();
     expect(run.frame().hidden).toBe(true);
@@ -211,6 +194,7 @@ describe('campaign through the event bus', () => {
     run.go(300);
     run.interact();
     expect(run.frame().inventory.weapon).toBe('axe');
+    expect(run.cues.filter((cue) => cue === 'axe')).toHaveLength(1);
     run.lane(1);
     run.lane(-1);
     run.go(1020);
@@ -220,8 +204,8 @@ describe('campaign through the event bus', () => {
     run.interact();
     expect(run.frame().stage).toBe('apartment');
     expect(run.saves.map((save) => [save.level, save.victims])).toEqual([
-      [2, 1],
-      [3, 1],
+      [2, 0],
+      [3, 0],
     ]);
     run.go(600);
     run.interact();
@@ -241,7 +225,7 @@ describe('campaign through the event bus', () => {
       points: campaign.points,
       reality: campaign.reality,
       inventory: campaign.inventory,
-      victims: 1,
+      victims: 0,
       shooter: { hits: 18 },
     });
     run.interact();
@@ -294,6 +278,48 @@ describe('campaign through the event bus', () => {
     expect(run.frame()).toMatchObject({ life: 78, points: 100, victims: 2 });
   });
 
+  it('strikes an imagined actor only during a fracture and honors the attack cooldown', () => {
+    const run = start('story', {
+      ...checkpoint,
+      level: 1,
+      inventory: { weapon: 'axe', durability: 3, calmers: 0 },
+      reality: { value: 100, fractures: 1, reality: 'fracture', cooldown: 0, remaining: 13 },
+    });
+    const internals = run.game as unknown as {
+      actors: {
+        id: number;
+        x: number;
+        lane: Lane;
+        kind: 'civilian';
+        hp: number;
+        velocity: number;
+        struck: boolean;
+        touched: boolean;
+        scored: boolean;
+      }[];
+    };
+    internals.actors = [
+      {
+        id: 42,
+        x: 270,
+        lane: 1,
+        kind: 'civilian',
+        hp: 70,
+        velocity: 0,
+        struck: false,
+        touched: false,
+        scored: false,
+      },
+    ];
+    run.hit(270);
+    expect(run.frame().actors[0]).toMatchObject({ hp: 0, struck: true });
+    expect(run.frame().victims).toBe(3);
+    expect(run.frame().inventory.durability).toBe(2);
+    run.hit(270);
+    expect(run.frame().inventory.durability).toBe(2);
+    run.game.dispose();
+  });
+
   // Trazabilidad del caso. REQ-04.2.1 · CA-04.2.1.1 · TSK-04.2.1.1 · TST-04.2.1.1
   it('counts a police capture and an elapsed pursuit timer independently', () => {
     const captured = start('story', checkpoint);
@@ -319,8 +345,44 @@ describe('campaign through the event bus', () => {
     expect(run.frame().elevatorOpen).toBe(true);
   });
 
-  // TST-04.1.3.1 / TST-04.1.3.2: start high-pressure La Calle through the real tutorial.
-  it('keeps a walkable corridor after the street tutorial, including two-lane transitions', () => {
+  it('adds up to two hallway pedestrians beyond the elevator and resets on the next floor', () => {
+    const run = start('story', { ...checkpoint, victims: 0 }, () => 0.99, {
+      ...world,
+      building: {
+        length: 3100,
+        floors: 2,
+        markers: [
+          marker(1, 'elevator', 900),
+          marker(2, 'stairs', 2700),
+          marker(3, 'elevator', 900, 1, 1),
+          marker(4, 'exit', 2700, 1, 1),
+        ],
+      },
+    });
+
+    run.lane(-1);
+    run.go(950);
+    expect(run.frame().actors).toHaveLength(0);
+    run.go(1100);
+    expect(run.frame().actors.map(({ lane }) => lane)).toEqual([1]);
+    run.go(2300);
+    expect(run.frame().actors.map(({ lane }) => lane)).toEqual([1, 2]);
+
+    run.go(2700);
+    run.lane(1);
+    run.interact();
+    expect(run.frame().floor).toBe(1);
+    run.lane(1);
+    run.step(1.1);
+    expect(run.frame().elevatorOpen).toBe(true);
+    expect(run.frame().actors.map(({ lane }) => lane)).toEqual([1]);
+    run.go(1100);
+    expect(run.frame().actors.filter(({ x, lane }) => x > 1200 && lane === 0)).toHaveLength(1);
+    run.game.dispose();
+  });
+
+  // TST-04.1.3.1 / TST-04.1.3.2: start high-pressure La Calle with the current opening.
+  it('keeps a walkable corridor on the street, including two-lane transitions', () => {
     const run = start(
       'story',
       {
@@ -333,12 +395,6 @@ describe('campaign through the event bus', () => {
       () => 0,
       { ...world, street: { ...world.street, length: 25000 } },
     );
-    run.go(1450);
-    expect(run.frame().tutorial).toBe('survive');
-    run.lane(-1);
-    run.step(balance.instability.fractureSeconds + 1);
-    expect(run.frame().tutorial).toBe('done');
-
     const routes = followCorridor(run, 32);
     expect(new Set(routes)).toEqual(new Set(lanes));
     expect(

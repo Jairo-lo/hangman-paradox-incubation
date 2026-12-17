@@ -14,6 +14,12 @@ def stage(page, text):
     print(text, flush=True)
 
 
+def dismiss_video(page):
+    video = page.locator(".cinematic-video")
+    if video.is_visible():
+        page.get_by_role("button", name="Saltar vídeo" if page.locator("html").get_attribute("lang") == "es" else "Skip video").click()
+
+
 def move(page, key, seconds):
     page.keyboard.down(key)
     page.clock.run_for(int(seconds * 1000))
@@ -31,7 +37,9 @@ def menu_checks(page, url, output, expect_api):
     errors = []
     page.on("pageerror", lambda err: errors.append(str(err)))
     page.goto(url, wait_until="domcontentloaded", timeout=65000)
-    page.get_by_role("heading", name="HANGMAN PARADOX").wait_for()
+    page.locator(".cinematic-video, .hero-title").first.wait_for()
+    dismiss_video(page)
+    page.locator(".hero-title").wait_for()
     if output:
         page.screenshot(path=str(output / "menu.png"))
     page.get_by_role("button", name="EN", exact=True).click()
@@ -45,6 +53,7 @@ def menu_checks(page, url, output, expect_api):
         assert "unavailable" not in page.locator(".rankings").inner_text()
         page.get_by_role("button", name="Back").click()
     page.get_by_role("button", name="Story", exact=False).first.click()
+    dismiss_video(page)
     stage(page, "The Street")
     if output:
         page.screenshot(path=str(output / "street.png"))
@@ -72,31 +81,30 @@ def campaign(page, output):
     page.keyboard.press("e")
     page.clock.run_for(150)
     assert "Bottle" in page.locator(".hud-right").inner_text()
-    move_until(page, "d", lambda: page.locator(".stage-label span").inner_text() == "Fracture")
-    if output:
-        page.screenshot(path=str(output / "fracture.png"))
     page.keyboard.press("w")
-    page.clock.run_for(250)
-    move(page, "d", 13)
-    for _ in range(30):
-        if page.locator(".stage-label span").inner_text() == "Reality":
+    prompt = page.locator(".prompt")
+    for _ in range(60):
+        move(page, "d", 0.25)
+        page.keyboard.press("s")
+        page.clock.run_for(120)
+        if "Enter" in prompt.inner_text():
             break
-        page.clock.run_for(240)
-    assert page.locator(".stage-label span").inner_text() == "Reality"
-    page.keyboard.press("s")
-    page.clock.run_for(170)
+        page.keyboard.press("w")
+    else:
+        raise AssertionError("Street exit not reachable without the tutorial collision")
     page.keyboard.press("e")
     page.clock.run_for(250)
     stage(page, "The Building")
     assert "1/3" in page.locator(".hud-right").inner_text()
     for floor in range(3):
-        assert str(floor + 1) + "/3" in page.locator(".hud-right").inner_text()
+        expected_floor = str(floor + 1) + "/3"
+        assert expected_floor in page.locator(".hud-right").inner_text(), page.locator(".hud").inner_text()
         action = "Enter" if floor == 2 else "Take stairs"
         away, center = ("w", "s") if floor % 2 == 0 else ("s", "w")
         prompt = page.locator(".prompt")
-        for _ in range(18):
+        for _ in range(72):
             page.keyboard.press(away)
-            move(page, "d", 1)
+            move(page, "d", 0.25)
             page.keyboard.press(center)
             page.clock.run_for(170)
             if action in prompt.inner_text():
@@ -105,6 +113,12 @@ def campaign(page, output):
             raise AssertionError(f"Floor {floor + 1}: expected {action}. {page.locator('.hud').inner_text()}")
         page.keyboard.press("e")
         page.clock.run_for(260)
+        if floor < 2:
+            actual_floor = page.locator(".hud-right").inner_text()
+            assert str(floor + 2) + "/3" in actual_floor, (
+                f"Stairs did not change floor {floor + 1}. HUD: {page.locator('.hud').inner_text()}"
+            )
+            print(f"Reached floor {floor + 2}", flush=True)
     stage(page, "The Apartment")
     move_until(page, "d", lambda: "Open drawer" in page.locator(".prompt").inner_text())
     page.keyboard.press("e")
@@ -116,7 +130,13 @@ def campaign(page, output):
         for x, y in ((425, 477), (960, 415), (1500, 598)):
             click_canvas(page, x, y)
         page.clock.run_for(230)
-        if page.locator(".stage-label strong").text_content() == "The Voice":
+        if page.locator(".cinematic-video").is_visible():
+            dismiss_video(page)
+            page.clock.run_for(230)
+            assert page.get_by_role("heading", name="End of story").is_visible()
+            return
+        stage_label = page.locator(".stage-label strong")
+        if stage_label.count() and stage_label.text_content() == "The Voice":
             break
     stage(page, "The Voice")
     if output:
@@ -126,13 +146,14 @@ def campaign(page, output):
         page.clock.run_for(190)
         if page.get_by_role("heading", name="End of story").is_visible():
             break
+    dismiss_video(page)
     assert page.get_by_role("heading", name="End of story").is_visible()
 
 
 def campaign_layout(page):
     """Short traversal distances in the browser smoke without changing release assets."""
     layouts = {
-        "street": (3100, {"tutorial": 900, "bottle": 630, "exit": 2990}),
+        "street": (3100, {"bottle": 630, "exit": 2990}),
         "building": (2100, {"exit": 1990, "stairs": 1990, "elevator": 1200}),
         "apartment": (1920, {"drawer": 740}),
     }

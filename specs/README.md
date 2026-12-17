@@ -1,6 +1,6 @@
 # Especificación y trazabilidad de Hangman Paradox
 
-La línea base funcional se conserva. Los activos incorporados son provisionales. Cada responsable audita y refina su dominio desde `develop`. Las ramas de trabajo de esta matriz son asignaciones para el equipo. Cada PR enlaza sus seis identificadores, adjunta la verificación de los CA correspondientes y requiere dos aprobaciones y CI verde.
+La línea base funcional se conserva. Los activos incorporados son provisionales. Cada responsable audita y refina su dominio desde `develop`. Las ramas de trabajo de esta matriz son asignaciones para el equipo. Cada PR enlaza sus seis identificadores, adjunta la verificación de los CA correspondientes y requiere una aprobación de otro Code Owner y CI verde.
 
 Las correcciones finales, nuevas asignaciones y trazabilidad EP → FT → REQ → CA → TSK → TST se detallan en la [matriz de correcciones de cierre](../docs/correcciones-cierre.md#matriz-de-trazabilidad). Sus tareas están pendientes y sustituyen las instrucciones de tutorial o HUD que entren en conflicto.
 
@@ -17,7 +17,8 @@ Cada fila enlaza el caso y sus evidencias. `REQ`, `CA`, `TSK` y `TST` comparten 
 | [EP-01](#ep-01) | [FT-01.2](#ft-012) | [REQ-01.2.1](#req-0121) | [CA-01.2.1.1](#ca-01211) | [TSK-01.2.1.1](#tsk-01211) | [TST-01.2.1.1](#tst-01211) | `feat/jairo-ft01.2-campana-survivor`               | `src/domain/progression/LevelFlow.ts`                                                                            | Jairo    | —                                     | [FASE-2](../planning/roadmap.md#fase-2) | Regresiones verificadas      |
 | [EP-01](#ep-01) | [FT-01.2](#ft-012) | [REQ-01.2.1](#req-0121) | [CA-01.2.1.2](#ca-01212) | [TSK-01.2.1.2](#tsk-01212) | [TST-01.2.1.2](#tst-01212) | `feat/jairo-ft01.2-campana-survivor`               | `src/domain/progression/LevelFlow.ts`, `src/phaser/scenes/PlayScene.ts`                                          | Jairo    | —                                     | [FASE-2](../planning/roadmap.md#fase-2) | Restauración verificada      |
 | [EP-01](#ep-01) | [FT-01.2](#ft-012) | [REQ-01.2.2](#req-0122) | [CA-01.2.2.1](#ca-01221) | [TSK-01.2.2.1](#tsk-01221) | [TST-01.2.2.1](#tst-01221) | `feat/jairo-ft01.2-campana-survivor`               | `src/domain/progression/SurvivorModeManager.ts`, `src/domain/progression/ScoreCalculator.ts`                     | Jairo    | —                                     | [FASE-3](../planning/roadmap.md#fase-3) | Regresiones verificadas      |
-| [EP-01](#ep-01) | [FT-01.2](#ft-012) | [REQ-01.2.2](#req-0122) | [CA-01.2.2.2](#ca-01222) | [TSK-01.2.2.2](#tsk-01222) | [TST-01.2.2.2](#tst-01222) | `feat/jairo-ft01.2-campana-survivor`               | `backend/src/api.ts`, `src/services/TelemetryClient.ts`                                                          | Jairo    | —                                     | [FASE-3](../planning/roadmap.md#fase-3) | API verificada con Compose   |
+| [EP-01](#ep-01) | [FT-01.3](#ft-013) | [REQ-01.3.1](#req-0131) | [CA-01.3.1.1](#ca-01311) | [TSK-01.3.1.1](#tsk-01311) | [TST-01.3.1.1](#tst-01311) | `codex/jairo-cierre-jugable`                       | `src/phaser/GameApp.ts`, `src/phaser/systems/CinematicAssets.ts`, `src/media/cinematics/`                        | Jairo    | —                                     | [FASE-4](../planning/roadmap.md#fase-4) | Pruebas unitarias y smoke    |
+| [EP-01](#ep-01) | [FT-01.4](#ft-014) | [REQ-01.4.1](#req-0141) | [CA-01.4.1.1](#ca-01411) | [TSK-01.4.1.1](#tsk-01411) | [TST-01.4.1.1](#tst-01411) | `codex/jairo-cierre-jugable`                       | `vercel.mjs`, `backend/src/index.ts`, `tools/smoke-browser.py`                                                   | Jairo    | Configuración del servicio API        | [FASE-4](../planning/roadmap.md#fase-4) | Build y smoke configurados   |
 | [EP-02](#ep-02) | [FT-02.1](#ft-021) | [REQ-02.1.1](#req-0211) | [CA-02.1.1.1](#ca-02111) | [TSK-02.1.1.1](#tsk-02111) | [TST-02.1.1.1](#tst-02111) | `feat/janine-ft02.1-lane-physics`                  | `src/domain/state/LaneMovementLogic.ts`                                                                          | Janine   | —                                     | [FASE-1](../planning/roadmap.md#fase-1) | Base unitaria                |
 | [EP-02](#ep-02) | [FT-02.1](#ft-021) | [REQ-02.1.1](#req-0211) | [CA-02.1.1.2](#ca-02112) | [TSK-02.1.1.2](#tsk-02112) | [TST-02.1.1.2](#tst-02112) | `feat/janine-ft02.1-lane-physics`                  | `src/domain/state/LaneMovementLogic.ts`                                                                          | Janine   | —                                     | [FASE-1](../planning/roadmap.md#fase-1) | Prueba automatizada          |
 | [EP-02](#ep-02) | [FT-02.1](#ft-021) | [REQ-02.1.2](#req-0212) | [CA-02.1.2.1](#ca-02121) | [TSK-02.1.2.1](#tsk-02121) | [TST-02.1.2.1](#tst-02121) | `feat/janine-ft02.1-lane-physics`                  | `src/phaser/entities/PlayerSprite.ts`, `src/phaser/config/LaneConstants.ts`                                      | Janine   | Mely y Leonardo                       | [FASE-1](../planning/roadmap.md#fase-1) | Prueba automatizada          |
@@ -52,14 +53,16 @@ Cada fila enlaza el caso y sus evidencias. `REQ`, `CA`, `TSK` y `TST` comparten 
 | [EP-05](#ep-05) | [FT-05.1](#ft-051) | [REQ-05.1.2](#req-0512) | [CA-05.1.2.2](#ca-05122) | [TSK-05.1.2.2](#tsk-05122) | [TST-05.1.2.2](#tst-05122) | `feat/leonardo-ft05.1-realidad-activos`            | `src/phaser/systems/PostFXPipeline.ts`                                                                           | Leonardo | Mely; mapas con Guion                 | [FASE-3](../planning/roadmap.md#fase-3) | Pendiente de ejecución       |
 | [EP-05](#ep-05) | [FT-05.2](#ft-052) | [REQ-05.2.1](#req-0521) | [CA-05.2.1.1](#ca-05211) | [TSK-05.2.1.1](#tsk-05211) | [TST-05.2.1.1](#tst-05211) | `feat/leonardo-ft05.2-audio-narrativa`             | `src/phaser/systems/AudioMixerController.ts`, `public/assets/audio/bgm/`                                         | Leonardo | Angel y Amaru                         | [FASE-3](../planning/roadmap.md#fase-3) | Pendiente de ejecución       |
 | [EP-05](#ep-05) | [FT-05.2](#ft-052) | [REQ-05.2.1](#req-0521) | [CA-05.2.1.2](#ca-05212) | [TSK-05.2.1.2](#tsk-05212) | [TST-05.2.1.2](#tst-05212) | `feat/leonardo-ft05.2-audio-narrativa`             | `src/phaser/systems/AudioMixerController.ts`, `public/assets/audio/sfx/`, `public/assets/audio/voice/`           | Leonardo | Angel y Amaru                         | [FASE-3](../planning/roadmap.md#fase-3) | Pendiente de ejecución       |
+| [EP-05](#ep-05) | [FT-05.3](#ft-053) | [REQ-05.3.1](#req-0531) | [CA-05.3.1.1](#ca-05311) | [TSK-05.3.1.1](#tsk-05311) | [TST-05.3.1.1](#tst-05311) | `codex/jairo-cierre-jugable`                       | `src/phaser/GameApp.ts`, `public/assets/audio/voice/`                                                            | Jairo    | Voz provista por equipo creativo      | [FASE-4](../planning/roadmap.md#fase-4) | Pruebas unitarias y partida  |
+| [EP-05](#ep-05) | [FT-05.4](#ft-054) | [REQ-05.4.1](#req-0541) | [CA-05.4.1.1](#ca-05411) | [TSK-05.4.1.1](#tsk-05411) | [TST-05.4.1.1](#tst-05411) | `codex/jairo-cierre-jugable`                       | `src/phaser/scenes/PlayScene.ts`, `src/phaser/scenes/UIScene.ts`, `src/style.css`                                | Jairo    | Capas transparentes de arte           | [FASE-4](../planning/roadmap.md#fase-4) | Pruebas unitarias y partida  |
 | [EP-05](#ep-05) | [FT-05.2](#ft-052) | [REQ-05.2.2](#req-0522) | [CA-05.2.2.1](#ca-05221) | [TSK-05.2.2.1](#tsk-05221) | [TST-05.2.2.1](#tst-05221) | `feat/leonardo-ft05.2-audio-narrativa`             | `src/phaser/systems/DialogueBubbleRenderer.ts`                                                                   | Leonardo | Guion, Angel y Amaru                  | [FASE-3](../planning/roadmap.md#fase-3) | Pendiente de ejecución       |
 | [EP-05](#ep-05) | [FT-05.2](#ft-052) | [REQ-05.2.2](#req-0522) | [CA-05.2.2.2](#ca-05222) | [TSK-05.2.2.2](#tsk-05222) | [TST-05.2.2.2](#tst-05222) | `feat/leonardo-ft05.2-audio-narrativa`             | `src/phaser/systems/DialogueBubbleRenderer.ts`, `public/assets/audio/voice/`                                     | Leonardo | Guion, Angel y Amaru                  | [FASE-4](../planning/roadmap.md#fase-4) | Pendiente de ejecución       |
 
-## Propiedad exclusiva
+## Responsables por dominio
 
-Se aplica un solo titular por archivo. Jairo mantiene la infraestructura, la integración y `src/domain/events/TypedEventBus.ts`. Los sistemas coordinan cambios a través de eventos tipados. El titular autoriza las modificaciones de su dominio durante la revisión del PR. Si un cambio requiere ajustar `balance.json`, niveles Tiled o un punto de integración de otro dominio, se coordina con el titular de esa ruta.
+Los cinco integrantes son Code Owners de todas las rutas. La asignación por dominio indica quién mantiene cada sistema y con quién coordinar cambios de balance, niveles Tiled o puntos de integración. Jairo mantiene la infraestructura, la integración y `src/domain/events/TypedEventBus.ts`. Los sistemas se coordinan mediante eventos tipados.
 
-La tabla asigna la titularidad del proyecto. Las cuentas necesitan acceso de escritura para que GitHub las resuelva como Code Owners.
+La tabla identifica responsables técnicos por dominio. Las cuentas necesitan acceso de escritura para que GitHub las resuelva como Code Owners.
 
 | Titular  | GitHub          | Rutas asignadas                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | -------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -156,7 +159,7 @@ Emisión y baja de un listener. Vincula [REQ-01.1.2](#req-0112), [CA-01.1.2.1](#
 
 - **Dado** Un PR apunta a main o develop.
 - **Cuando** GitHub evalúa su fusión.
-- **Entonces** exige dos aprobaciones, Code Owners, conversaciones resueltas y checks; main exige origen develop.
+- **Entonces** exige una aprobación de un Code Owner distinto de quien abre el PR, conversaciones resueltas y los checks Validación Docker y Origen de promoción. Los PR a main salen de develop del mismo repositorio.
 
 ###### TSK-01.1.2.2
 
@@ -233,6 +236,50 @@ Validar clasificación y persistencia a través del proxy. Titular Jairo. Objeti
 ###### TST-01.2.2.2
 
 Smoke Nginx y PostgreSQL; ejecutar tools/smoke-api.py. Vincula [REQ-01.2.2](#req-0122), [CA-01.2.2.2](#ca-01222) y [TSK-01.2.2.2](#tsk-01222). Verificado con Nginx y PostgreSQL. La [prueba de API](../tools/smoke-api.py) comprueba envíos concurrentes, reintento idéntico, conflicto de contenido para el mismo ID y una única entrada persistida.
+
+### FT-01.3
+
+Inicio audiovisual y resultados de campaña. Épica [EP-01](#ep-01). Titular Jairo. Rama `codex/jairo-cierre-jugable`. Requisito [REQ-01.3.1](#req-0131).
+
+#### REQ-01.3.1
+
+La campaña presenta medios de inicio y cierre disponibles con controles de reproducción, omisión y recuperación cuando un vídeo no puede reproducirse. Criterios [CA-01.3.1.1](#ca-01311). [Volver a la matriz](#matriz-maestra).
+
+##### CA-01.3.1.1
+
+- **Dado** El medio de inicio, créditos, derrota o victoria está disponible o falla su carga.
+- **Cuando** se muestra la secuencia correspondiente.
+- **Entonces** se puede continuar con la acción adecuada y el juego conserva su flujo hacia menú, reintento o cierre.
+
+###### TSK-01.3.1.1
+
+Integrar la selección de cinemáticas y sus rutas de continuación y fallback. Titular Jairo. Objetivos `src/phaser/GameApp.ts`, `src/phaser/systems/CinematicAssets.ts`, `src/media/cinematics/`. Dependencia —. Fase [FASE-4](../planning/roadmap.md#fase-4). Verifica [CA-01.3.1.1](#ca-01311) para [REQ-01.3.1](#req-0131).
+
+###### TST-01.3.1.1
+
+Pruebas unitarias de campaña y smoke automatizado de Chromium. Vincula [REQ-01.3.1](#req-0131), [CA-01.3.1.1](#ca-01311) y [TSK-01.3.1.1](#tsk-01311). Aceptación de reproducción, proporción y audio queda pendiente de recorrido humano.
+
+### FT-01.4
+
+Publicación web y servicio de clasificación. Épica [EP-01](#ep-01). Titular Jairo. Rama `codex/jairo-cierre-jugable`. Requisito [REQ-01.4.1](#req-0141).
+
+#### REQ-01.4.1
+
+La aplicación puede construirse para alojamiento web estático y enrutar solicitudes de API al servicio configurado, con validación explícita del origen en producción. Criterios [CA-01.4.1.1](#ca-01411). [Volver a la matriz](#matriz-maestra).
+
+##### CA-01.4.1.1
+
+- **Dado** Se define el origen de API requerido para producción.
+- **Cuando** se construye y se usa la aplicación desplegada.
+- **Entonces** la compilación aplica la configuración y las solicitudes `/api/*` se enrutan al origen configurado.
+
+###### TSK-01.4.1.1
+
+Configurar la compilación, el proxy de API y el arranque del backend para el entorno publicado. Titular Jairo. Objetivos `vercel.mjs`, `backend/src/index.ts`, `tools/smoke-browser.py`. Dependencia servicio API configurado. Fase [FASE-4](../planning/roadmap.md#fase-4). Verifica [CA-01.4.1.1](#ca-01411) para [REQ-01.4.1](#req-0141).
+
+###### TST-01.4.1.1
+
+Build y smoke configurados en el repositorio. Vincula [REQ-01.4.1](#req-0141), [CA-01.4.1.1](#ca-01411) y [TSK-01.4.1.1](#tsk-01411). La disponibilidad de un despliegue remoto depende de configurar y verificar el servicio.
 
 ## EP-02
 
@@ -793,6 +840,50 @@ Auditar PostFX en modo estándar y reducido con María. Titular Leonardo. Objeti
 ###### TST-05.1.2.2
 
 Verificación visual y de accesibilidad. Vincula [REQ-05.1.2](#req-0512), [CA-05.1.2.2](#ca-05122) y [TSK-05.1.2.2](#tsk-05122). Estado de evidencia: Pendiente de ejecución.
+
+### FT-05.3
+
+Voz contextual del cuy. Épica [EP-05](#ep-05). Titular Jairo. Rama `codex/jairo-cierre-jugable`. Requisito [REQ-05.3.1](#req-0531).
+
+#### REQ-05.3.1
+
+La voz del cuy acompaña una interacción de juego elegida y no se repite de forma no intencionada durante la partida. Criterios [CA-05.3.1.1](#ca-05311). [Volver a la matriz](#matriz-maestra).
+
+##### CA-05.3.1.1
+
+- **Dado** La partida activa no ha reproducido la indicación de voz contextual.
+- **Cuando** se recoge un arma.
+- **Entonces** se reproduce el clip asociado una vez y la recogida de otros objetos no dispara esa línea.
+
+###### TSK-05.3.1.1
+
+Integrar el clip de voz del cuy y vincularlo al evento de recogida de arma. Titular Jairo. Objetivos `src/phaser/GameApp.ts`, `public/assets/audio/voice/`. Dependencia voz provista por equipo creativo. Fase [FASE-4](../planning/roadmap.md#fase-4). Verifica [CA-05.3.1.1](#ca-05311) para [REQ-05.3.1](#req-0531).
+
+###### TST-05.3.1.1
+
+Pruebas unitarias de deduplicación y selección de clip. Vincula [REQ-05.3.1](#req-0531), [CA-05.3.1.1](#ca-05311) y [TSK-05.3.1.1](#tsk-05311). La mezcla audible y sincronía final requieren verificación durante una partida.
+
+### FT-05.4
+
+Cámara, capas y presentación durante el juego. Épica [EP-05](#ep-05). Titular Jairo. Rama `codex/jairo-cierre-jugable`. Requisito [REQ-05.4.1](#req-0541).
+
+#### REQ-05.4.1
+
+La cámara y las capas de presentación acompañan el movimiento y responden a las preferencias de accesibilidad sin desalinear los elementos de juego. Criterios [CA-05.4.1.1](#ca-05411). [Volver a la matriz](#matriz-maestra).
+
+##### CA-05.4.1.1
+
+- **Dado** La cámara se desplaza y están habilitados los ajustes de movimiento.
+- **Cuando** el jugador se mueve, recibe un golpe o cambia de realidad.
+- **Entonces** el temblor se aplica según preferencia y las capas de juego conservan su alineación.
+
+###### TSK-05.4.1.1
+
+Integrar el comportamiento de cámara y presentación asociado a la campaña. Titular Jairo. Objetivos `src/phaser/scenes/PlayScene.ts`, `src/phaser/scenes/UIScene.ts`, `src/style.css`. Dependencia capas transparentes de arte para el efecto de parallax. Fase [FASE-4](../planning/roadmap.md#fase-4). Verifica [CA-05.4.1.1](#ca-05411) para [REQ-05.4.1](#req-0541).
+
+###### TST-05.4.1.1
+
+Pruebas unitarias de preferencias, capas y cámara. Vincula [REQ-05.4.1](#req-0541), [CA-05.4.1.1](#ca-05411) y [TSK-05.4.1.1](#tsk-05411). Alineación visual durante movimiento queda pendiente de partida humana.
 
 ### FT-05.2
 

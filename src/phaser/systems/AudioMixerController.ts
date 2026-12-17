@@ -2,7 +2,7 @@ import type { Sound } from '../../domain/state/GameState';
 import type { Settings } from './AccessibilityController';
 import type { Language } from './i18n';
 
-export type AudioArea = 'street' | 'building' | 'apartment';
+export type AudioArea = 'menu' | 'street' | 'building' | 'apartment';
 export type AudioCodec = 'ogg' | 'mp3';
 
 export interface AreaTrackSpec {
@@ -33,6 +33,7 @@ export interface AudioMixerSnapshot {
 }
 
 export const AREA_TRACKS: Readonly<Record<AudioArea, AreaTrackSpec>> = {
+  menu: { bpm: 96, crossfadeBeats: 0.5, loopStart: 0 },
   street: { bpm: 96, crossfadeBeats: 0.5, loopStart: 0 },
   building: { bpm: 96, crossfadeBeats: 0.5, loopStart: 0 },
   apartment: { bpm: 96, crossfadeBeats: 0.5, loopStart: 0 },
@@ -72,9 +73,22 @@ export const SOUND_TABLE: Readonly<Record<Sound, SoundSpec>> = {
   glass: { clip: 'glass', gain: 0.42, minIntervalSeconds: 0.1, maxLatencySeconds: 0.42 },
   fracture: { clip: 'fracture', gain: 0.46, minIntervalSeconds: 0.25, maxLatencySeconds: 0.42 },
   footstep: { clip: 'footstep', gain: 0.21, minIntervalSeconds: 0.15, maxLatencySeconds: 0.42 },
+  'npc-footstep': {
+    clip: 'footstep',
+    gain: 0.13,
+    minIntervalSeconds: 0.45,
+    maxLatencySeconds: 0.2,
+  },
 };
 
+export const MENU_BGM_GAIN = 0.72;
 export const VOICE_GAIN = 0.72;
+
+export function voiceClipName(language: Language, key: string): string {
+  if (key === 'axe-0' || key === 'shooter-0') return 'cuy-angelo';
+  if (key === 'news-0') return 'news';
+  return `${language}-${key}`;
+}
 
 export class AudioMixerController {
   private context?: AudioContext;
@@ -89,6 +103,7 @@ export class AudioMixerController {
   private decoded = new Map<string, Promise<AudioBuffer>>();
   private lastPlayedAt = new Map<string, number>();
   private area?: AudioArea;
+  private pendingArea?: AudioArea;
   private version = 0;
   private voiceSerial = 0;
   private heartbeat = 0;
@@ -121,6 +136,7 @@ export class AudioMixerController {
 
   unlock(): void {
     if (!this.context) {
+      if (typeof AudioContext === 'undefined') return;
       const ctx = new AudioContext();
       const master = ctx.createGain();
       const low = ctx.createBiquadFilter();
@@ -150,8 +166,14 @@ export class AudioMixerController {
       this.reverb = reverb;
       this.distortion = distortion;
       master.gain.value = 0;
+      if (this.settings) this.apply(this.settings, false);
     }
     void this.context.resume().catch(() => undefined);
+    if (this.pendingArea && this.pendingArea !== this.area) {
+      const next = this.pendingArea;
+      this.pendingArea = undefined;
+      this.playArea(next);
+    }
   }
 
   apply(settings: Settings, paused: boolean): void {
@@ -210,7 +232,13 @@ export class AudioMixerController {
   playArea(area?: AudioArea): void {
     const ctx = this.context;
     const low = this.low;
-    if (!ctx || !low || area === this.area) return;
+    const master = this.master;
+    if (!ctx || !low || !master) {
+      this.pendingArea = area;
+      return;
+    }
+    this.pendingArea = undefined;
+    if (area === this.area) return;
     this.area = area;
     const generation = ++this.version;
     this.voiceSerial += 1;
@@ -223,8 +251,41 @@ export class AudioMixerController {
       }
     }
     this.sources = [];
+    this.normal = undefined;
+    this.fracture = undefined;
     this.loopEnd = 0;
     if (!area) return;
+    if (area === 'menu') {
+      this.blend = 0;
+      this.normalGain = 1;
+      this.fractureGain = 0;
+      void this.load('bgm/menu')
+        .then((buffer) => {
+          if (generation !== this.version) return;
+          const gain = ctx.createGain();
+          gain.gain.value = MENU_BGM_GAIN;
+          gain.connect(master);
+          const source = ctx.createBufferSource();
+          source.buffer = buffer;
+          source.loop = true;
+          source.loopStart = 0;
+          if (buffer.duration > 0) {
+            source.loopEnd = buffer.duration;
+            this.loopEnd = buffer.duration;
+          }
+          source.connect(gain);
+          source.onended = () => {
+            source.disconnect();
+            gain.disconnect();
+          };
+          source.start(ctx.currentTime + 0.05, 0);
+          this.sources.push(source);
+        })
+        .catch(() => {
+          if (generation === this.version) this.area = undefined;
+        });
+      return;
+    }
     const track = AREA_TRACKS[area];
     void Promise.all([this.load('bgm/' + area + '-normal'), this.load('bgm/' + area + '-fracture')])
       .then(([normal, fracture]) => {
@@ -296,11 +357,14 @@ export class AudioMixerController {
   sound(sound: Sound): void {
     const ctx = this.context;
     const spec = SOUND_TABLE[sound];
-    const clip = sound === 'footstep' && this.area !== 'street' ? 'footstep-wood' : spec.clip;
+    const clip =
+      (sound === 'footstep' || sound === 'npc-footstep') && this.area !== 'street'
+        ? 'footstep-wood'
+        : spec.clip;
     if (ctx) {
-      const previous = this.lastPlayedAt.get(clip);
+      const previous = this.lastPlayedAt.get(sound);
       if (previous !== undefined && ctx.currentTime - previous < spec.minIntervalSeconds) return;
-      this.lastPlayedAt.set(clip, ctx.currentTime);
+      this.lastPlayedAt.set(sound, ctx.currentTime);
     }
     this.lastSound = clip;
     this.effect('sfx/' + clip, spec.gain, false, spec.maxLatencySeconds);
@@ -310,7 +374,7 @@ export class AudioMixerController {
     const serial = ++this.voiceSerial;
     this.stopVoice();
     if (!key) return;
-    const clip = language + '-' + key;
+    const clip = voiceClipName(language, key);
     this.lastVoice = clip;
     this.effect('voice/' + clip, VOICE_GAIN, true, Number.POSITIVE_INFINITY, serial);
   }
