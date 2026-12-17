@@ -13,7 +13,7 @@ import type { Level, Mode, Stage } from '../progression/LevelFlow';
 import { pointsFor } from '../progression/ScoreCalculator';
 import { SurvivorModeManager } from '../progression/SurvivorModeManager';
 import { InstabilityManager } from './InstabilityManager';
-import { LaneMovementLogic } from './LaneMovementLogic';
+import { LaneMovementLogic, lanes } from './LaneMovementLogic';
 import type { Direction, Lane } from './LaneMovementLogic';
 import type { RealitySnapshot } from './RealityState';
 import { isWorldStage } from './World';
@@ -114,6 +114,7 @@ export interface GameFrame {
   length: number;
   outcome: Outcome | null;
   elevatorOpen: boolean;
+  elevatorRemaining: number;
   notice?: 'calmers-full';
   tutorialBlocked?: boolean;
 }
@@ -139,6 +140,7 @@ export class GameState {
   private floor = 0;
   private elapsed = 0;
   private spawnIn = 0;
+  private hallwaySpawnCount = 0;
   private crowdThreatPending = false;
   private attackIn = 0;
   private stepIn = 0;
@@ -214,6 +216,7 @@ export class GameState {
       length: this.area().length,
       outcome: this.outcome,
       elevatorOpen: this.elevatorOpen > 0,
+      elevatorRemaining: this.elevatorOpen,
       notice: this.noticeIn > 0 ? 'calmers-full' : undefined,
       tutorialBlocked: this.tutorialBlocked,
     };
@@ -259,6 +262,7 @@ export class GameState {
     this.floor = 0;
     this.timer = null;
     this.spawnIn = 0;
+    this.hallwaySpawnCount = 0;
     this.crowdThreatPending = false;
     this.elevatorOpen = 0;
     this.noticeIn = 0;
@@ -350,7 +354,7 @@ export class GameState {
     this.stepIn -= seconds;
     this.npcStepIn -= seconds;
     this.noticeIn = Math.max(0, this.noticeIn - seconds);
-    this.elevatorOpen -= seconds;
+    this.elevatorOpen = Math.max(0, this.elevatorOpen - seconds);
     this.hideout.tick(seconds);
     const previous = this.mind.snapshot().reality;
     this.mind.tick(seconds);
@@ -456,13 +460,16 @@ export class GameState {
     if (this.spawnIn <= 0 && rotating) {
       this.spawnRotatingCrowd(player.x, fractured, rowDensity, wave, velocity);
     } else if (this.spawnIn <= 0) {
-      this.spawnIn = 4.2;
+      this.spawnIn = this.floor >= 2 ? 3 : this.floor === 1 ? 3.5 : 4.2;
       const elevator = this.area().markers.find(
         (marker) => marker.floor === this.floor && marker.kind === 'elevator',
       );
       const x = elevator ? elevator.x : player.x + 1400;
       const direction = !elevator || player.x < x ? -1 : 1;
-      const row = this.crowd.row(rowDensity, this.reserved);
+      const floorDensity = Math.min(96, rowDensity + this.floor * 25);
+      const row = this.crowd.row(floorDensity, this.reserved);
+      // Upper floors always get a group, with the reserved lane kept clear.
+      if (this.floor > 0 && row.length === 0) row.push(this.reserved === 1 ? 0 : 1);
       if (elevator && row.length > 0) {
         this.elevatorOpen = 1.25;
         this.events.emit('sound', 'elevator');
@@ -483,6 +490,8 @@ export class GameState {
         );
       }
     }
+
+    if (this.flow.stage === 'building') this.spawnBuildingHallwayPedestrian(player.x, velocity);
 
     for (const actor of this.actors) {
       if (actor.hp <= 0) continue;
@@ -526,6 +535,29 @@ export class GameState {
       this.events.emit('sound', 'npc-footstep');
       this.npcStepIn = 0.5;
     }
+  }
+
+  private spawnBuildingHallwayPedestrian(playerX: number, velocity: number): void {
+    const spawnCount = 2;
+    if (this.hallwaySpawnCount >= spawnCount) return;
+
+    const markers = this.area().markers;
+    const elevator = markers.find(
+      (marker) => marker.floor === this.floor && marker.kind === 'elevator',
+    );
+    const destination = markers.find(
+      (marker) =>
+        marker.floor === this.floor && (marker.kind === 'stairs' || marker.kind === 'exit'),
+    );
+    if (!elevator || !destination || destination.x <= elevator.x) return;
+
+    const fraction = (this.hallwaySpawnCount + 1) / (spawnCount + 1);
+    const x = elevator.x + (destination.x - elevator.x) * fraction;
+    if (playerX <= elevator.x || playerX < x - 520) return;
+
+    const available = lanes.filter((lane) => lane !== this.reserved);
+    this.spawn(x, available[this.hallwaySpawnCount], 'civilian', -velocity);
+    this.hallwaySpawnCount += 1;
   }
 
   private spawn(x: number, lane: Lane, kind: Actor['kind'], velocity: number): void {
@@ -606,6 +638,7 @@ export class GameState {
           this.actors = [];
           this.elevatorOpen = 0;
           this.spawnIn = 1;
+          this.hallwaySpawnCount = 0;
           this.reserved = this.floor % 2 === 0 ? 0 : 2;
           this.movement.place({ x: 210, lane: 1 });
           this.pursuer.reset({ x: 105 - 360, lane: 1 });
