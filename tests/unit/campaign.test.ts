@@ -345,6 +345,42 @@ describe('campaign through the event bus', () => {
     expect(run.frame().elevatorOpen).toBe(true);
   });
 
+  it('adds up to two hallway pedestrians beyond the elevator and resets on the next floor', () => {
+    const run = start('story', { ...checkpoint, victims: 0 }, () => 0.99, {
+      ...world,
+      building: {
+        length: 3100,
+        floors: 2,
+        markers: [
+          marker(1, 'elevator', 900),
+          marker(2, 'stairs', 2700),
+          marker(3, 'elevator', 900, 1, 1),
+          marker(4, 'exit', 2700, 1, 1),
+        ],
+      },
+    });
+
+    run.lane(-1);
+    run.go(950);
+    expect(run.frame().actors).toHaveLength(0);
+    run.go(1100);
+    expect(run.frame().actors.map(({ lane }) => lane)).toEqual([1]);
+    run.go(2300);
+    expect(run.frame().actors.map(({ lane }) => lane)).toEqual([1, 2]);
+
+    run.go(2700);
+    run.lane(1);
+    run.interact();
+    expect(run.frame().floor).toBe(1);
+    run.lane(1);
+    run.step(1.1);
+    expect(run.frame().elevatorOpen).toBe(true);
+    expect(run.frame().actors.map(({ lane }) => lane)).toEqual([1]);
+    run.go(1100);
+    expect(run.frame().actors.filter(({ x, lane }) => x > 1200 && lane === 0)).toHaveLength(1);
+    run.game.dispose();
+  });
+
   // TST-04.1.3.1 / TST-04.1.3.2: start high-pressure La Calle with the current opening.
   it('keeps a walkable corridor on the street, including two-lane transitions', () => {
     const run = start(
