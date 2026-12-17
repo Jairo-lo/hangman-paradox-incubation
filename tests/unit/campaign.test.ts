@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import streetMap from '../../public/assets/tilemaps/street.json';
 import balance from '../../src/domain/config/balance.json';
 import { TypedEventBus } from '../../src/domain/events/TypedEventBus';
 import { GameState } from '../../src/domain/state/GameState';
@@ -18,6 +19,10 @@ function marker(
   return { id, kind, x, lane, floor, available, label: id };
 }
 
+const streetExitLane = streetMap.layers[0].objects
+  .find((object) => object.type === 'exit')
+  ?.properties.find((property) => property.name === 'lane')?.value as Lane;
+
 const world: World = {
   street: {
     length: 2700,
@@ -27,7 +32,7 @@ const world: World = {
       marker(2, 'tv', 617),
       marker(3, 'bottle', 1000),
       marker(4, 'tutorial', 1450),
-      marker(5, 'exit', 1740),
+      marker(5, 'exit', 1740, streetExitLane),
       marker(6, 'calmer', 1010, 0),
       marker(7, 'stone', 1400, 0),
       marker(8, 'branch', 2200, 0),
@@ -180,7 +185,19 @@ describe('campaign through the event bus', () => {
     run.go(1735);
     run.lane(1);
     run.interact();
-    expect(run.frame()).toMatchObject({ stage: 'building', victims: 0, remaining: 240 });
+    expect(run.frame()).toMatchObject({ stage: 'street', player: { lane: 1 } });
+    run.lane(1);
+    run.interact();
+    expect(run.frame()).toMatchObject({ stage: 'street', player: { lane: 2 } });
+    run.lane(-1);
+    run.lane(-1);
+    run.interact();
+    expect(run.frame()).toMatchObject({
+      stage: 'building',
+      victims: 0,
+      remaining: 240,
+      inventory: { weapon: 'bottle', durability: 3 },
+    });
     run.go(350);
     run.interact();
     expect(run.frame().hidden).toBe(true);

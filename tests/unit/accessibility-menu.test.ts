@@ -74,6 +74,60 @@ describe('accessibility preferences and keyboard navigation', () => {
     vi.restoreAllMocks();
   });
 
+  it('waits until loading has completed before activating the menu flow', () => {
+    app = new GameApp(view);
+    const start = vi.spyOn(app, 'showMenu').mockImplementation(() => undefined);
+    vi.spyOn(app.audio, 'unlock').mockImplementation(() => undefined);
+    const screen = view.querySelector<HTMLElement>('.startup-screen');
+    app.loadingProgressChanged(0.5);
+    screen?.click();
+    expect(start).not.toHaveBeenCalled();
+    expect(view.querySelector('progress')?.value).toBe(0.5);
+    app.readyToStart();
+    expect(view.querySelector('progress')?.value).toBe(1);
+    expect(view.querySelector('button')).toBeNull();
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', cancelable: true }));
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', cancelable: true }));
+    expect(start).toHaveBeenCalledTimes(1);
+  });
+
+  it('lets Survivor nickname editing bypass global gameplay key capture', () => {
+    app = new GameApp(view);
+    vi.spyOn(app.audio, 'unlock').mockImplementation(() => undefined);
+    app.world = emptyWorld;
+    app.showMenu();
+    view.querySelector<HTMLButtonElement>('[data-action="survivor"]')?.click();
+    const frame = app.state?.snapshot();
+    if (!frame) throw new Error('Survivor did not start');
+    app.events.emit('result', {
+      mode: 'survivor',
+      level: 1,
+      outcome: 'life',
+      seconds: 12,
+      score: 30,
+      victims: 0,
+      wave: 1,
+    });
+    app.frame({ ...frame, stage: 'defeat', outcome: 'life' }, 'SurvivorScene');
+    const field = view.querySelector<HTMLInputElement>('input[name="nickname"]');
+    if (!field) throw new Error('Score form did not appear');
+    const capture = vi.fn((event: Event) => {
+      event.preventDefault();
+    });
+    window.addEventListener('keydown', capture);
+    try {
+      for (const key of ['a', 'A', 'd', 'D', 'ArrowLeft', 'Backspace']) {
+        const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
+        expect(field.dispatchEvent(event)).toBe(true);
+      }
+      expect(capture).not.toHaveBeenCalled();
+      view.dispatchEvent(new KeyboardEvent('keydown', { key: 'd', bubbles: true }));
+      expect(capture).toHaveBeenCalledTimes(1);
+    } finally {
+      window.removeEventListener('keydown', capture);
+    }
+  });
+
   // Trazabilidad del caso. REQ-03.1.2 · CA-03.1.2.1 · TSK-03.1.2.1 · TST-03.1.2.1
   it('persists visual reduction preferences across reloads and applies them across fracture transitions', () => {
     Object.defineProperty(window, 'matchMedia', {
