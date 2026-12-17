@@ -248,7 +248,7 @@ export class UIScene {
     this.mission.textContent = noticeText;
     const interaction =
       frame.stage === 'reveal' ? '[E]' : frame.nearby ? '[E] ' + marker[frame.nearby] : '';
-codex/cambios-definitivos-juego
+
     const pickupKinds = new Set(['bottle', 'branch', 'stone', 'axe', 'calmer']);
     const nearbyPickup = frame.nearby !== null && pickupKinds.has(frame.nearby);
     const help = shooting
@@ -262,7 +262,7 @@ codex/cambios-definitivos-juego
     this.weaponHelp.textContent = help;
 
     const isTransition = frame.nearby === 'stairs' || frame.nearby === 'exit';
- develop
+
     const showInteraction =
       interaction &&
       (isTransition || !message || (!notice && hint === locale.controls.hints.pedestrian));
